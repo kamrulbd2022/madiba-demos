@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>CarePoint Clinic — Appointment Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4f6; --surface:#ffffff; --surface2:#f2f8f9; --ink:#102a33; --muted:#5b7480;
+  --line:#d7e5e9; --brand:#0b7a75; --brand2:#0a5e63; --brandSoft:#e0f2f1;
+  --accent:#f59e0b; --accentSoft:#fef3d8; --danger:#dc2626; --dangerSoft:#fdecec;
+  --ok:#15803d; --okSoft:#e3f4e8; --blue:#2563eb; --blueSoft:#e6effe;
+  --shadow:0 8px 28px rgba(10,70,80,.10); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b171b;--surface:#12242b;--surface2:#162d36;--ink:#e8f2f4;--muted:#9db8c0;
+  --line:#23404b;--brand:#2bb3a3;--brand2:#35c9b8;--brandSoft:#123a3c;--accentSoft:#3a2d10;
+  --dangerSoft:#3d1a1a;--okSoft:#14301f;--blueSoft:#172c4d;--shadow:0 8px 28px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans","Noto Sans Bengali","Noto Sans Arabic","Noto Sans Devanagari",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+html[lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Sans Arabic",serif;line-height:2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+/* header */
+.topbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(140deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff}
+.brand h1{font-size:1.15rem;margin:0;line-height:1.2}
+.brand p{margin:1px 0 0;font-size:.78rem;color:var(--muted)}
+.sample-badge{background:var(--accentSoft);color:#92580a;border:1px solid var(--accent);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.sample-badge{color:#fbbf24}}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.lang-btn{min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-weight:600;font-size:.88rem}
+.lang-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* hero */
+.hero{margin-top:18px;background:linear-gradient(135deg,#0a5e63,#0b7a75 55%,#12a594);color:#fff;border-radius:22px;padding:26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline-end:-50px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero h2{margin:0 0 8px;font-size:clamp(1.45rem,4.5vw,2.2rem);line-height:1.25;max-width:640px;position:relative;z-index:1}
+.hero p{margin:0;opacity:.92;max-width:600px;line-height:1.6;position:relative;z-index:1}
+.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px;position:relative;z-index:1}
+@media(min-width:720px){.hero-stats{grid-template-columns:repeat(4,1fr)}}
+.hstat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:13px 15px}
+.hstat b{display:block;font-size:1.45rem;line-height:1.15}
+.hstat span{font-size:.8rem;opacity:.9}
+/* nav */
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+@media(min-width:820px){.nav{grid-template-columns:repeat(6,1fr)}}
+.nav-btn{min-height:48px;padding:9px 6px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center}
+.nav-btn svg{flex:0 0 auto}
+.nav-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:var(--shadow)}
+/* generic */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 4px;font-size:1.15rem}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px;line-height:1.55}
+.grid{display:grid;gap:14px}
+@media(min-width:680px){.grid.doctors{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.grid.doctors{grid-template-columns:repeat(3,1fr)}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.search{flex:1 1 220px;position:relative}
+.search input[type=text]{width:100%;min-height:46px;padding:10px 14px;padding-inline-start:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.search svg{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+select,input[type=text],input[type=tel],input[type=number],input[type=date],textarea{
+  min-height:46px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);width:100%}
+textarea{min-height:76px;resize:vertical}
+label.fl{display:block;font-size:.85rem;font-weight:700;margin:0 0 6px}
+.field{margin-bottom:14px}
+.btn{min-height:46px;padding:10px 20px;border-radius:12px;border:1px solid var(--brand);background:var(--brand);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.small{min-height:40px;padding:7px 14px;font-size:.88rem}
+.btn.warn{background:var(--accent);border-color:var(--accent);color:#3a2a00}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.pill.teal{background:var(--brandSoft);color:var(--brand2)}
+.pill.amber{background:var(--accentSoft);color:#92580a}
+.pill.green{background:var(--okSoft);color:var(--ok)}
+.pill.blue{background:var(--blueSoft);color:var(--blue)}
+.pill.red{background:var(--dangerSoft);color:var(--danger)}
+.pill.grey{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+@media(prefers-color-scheme:dark){.pill.amber{color:#fbbf24}}
+/* doctor card */
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.doc-head{display:flex;gap:13px;align-items:center}
+.avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff}
+.doc h4{margin:0;font-size:1.05rem;line-height:1.3}
+.doc .qual{color:var(--muted);font-size:.82rem;margin-top:2px}
+.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.85rem}
+.doc-meta div{background:var(--surface2);border-radius:10px;padding:8px 11px}
+.doc-meta span{display:block;color:var(--muted);font-size:.72rem;font-weight:600}
+.doc-meta b{font-size:.92rem}
+.doc .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.fee{font-size:1.25rem;font-weight:800;color:var(--brand2)}
+.fee small{font-size:.72rem;color:var(--muted);font-weight:600;display:block}
+/* booking */
+.book-grid{display:grid;gap:16px}
+@media(min-width:900px){.book-grid{grid-template-columns:1.6fr 1fr;align-items:start}}
+.two{display:grid;gap:0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-height:44px;padding:8px 15px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);font-weight:700;font-size:.9rem}
+.slot.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.slot.booked{opacity:.42;text-decoration:line-through;cursor:not-allowed}
+.radio-row{display:flex;flex-wrap:wrap;gap:8px}
+.radio-row label{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font-weight:600;font-size:.9rem;cursor:pointer}
+.radio-row input{width:18px;height:18px;accent-color:var(--brand)}
+.sum-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+.sum-line.total{border-bottom:0;font-weight:800;font-size:1.08rem;color:var(--brand2)}
+.err{display:none;background:var(--dangerSoft);color:var(--danger);border-radius:11px;padding:11px 14px;font-weight:600;font-size:.9rem;margin-bottom:14px}
+.err.show{display:block}
+.success{text-align:center;padding:8px 0}
+.serial-big{display:inline-grid;place-items:center;width:118px;height:118px;border-radius:50%;background:var(--brandSoft);border:3px dashed var(--brand);color:var(--brand2);font-size:1.9rem;font-weight:800;margin:10px 0}
+.success .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+/* queue */
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:linear-gradient(135deg,#0a5e63,#0b7a75);color:#fff;border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.now .big{font-size:2.1rem;font-weight:800;line-height:1}
+.now .lbl{font-size:.8rem;opacity:.88}
+.now .sp{flex:1}
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.qrow .serial{width:56px;height:56px;flex:0 0 56px;border-radius:14px;background:var(--brandSoft);color:var(--brand2);display:grid;place-items:center;font-weight:800}
+.qrow .who{flex:1 1 180px;min-width:0}
+.qrow .who b{display:block}
+.qrow .who span{color:var(--muted);font-size:.85rem}
+.qrow .acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--surface)}
+/* prescription / receipt paper */
+.paper{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:26px 24px;box-shadow:var(--shadow);max-width:760px;margin:0 auto}
+.paper-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:16px}
+.paper-head h4{margin:0;font-size:1.25rem;color:var(--brand2)}
+.paper-head p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.paper .meta{display:grid;gap:6px 22px;font-size:.93rem;margin-bottom:16px}
+@media(min-width:560px){.paper .meta{grid-template-columns:1fr 1fr}}
+.paper .meta b{color:var(--muted);font-weight:600}
+.rx{font-size:1.6rem;font-weight:800;color:var(--brand);font-style:italic}
+.med-table{width:100%;border-collapse:collapse;font-size:.93rem;margin:10px 0 16px}
+.med-table th,.med-table td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:start;vertical-align:top}
+.med-table th{color:var(--muted);font-size:.78rem}
+.med-edit{display:grid;gap:8px;margin-bottom:10px}
+@media(min-width:640px){.med-edit{grid-template-columns:2fr 1.2fr 1fr auto}}
+.sign{margin-top:34px;text-align:end}
+.sign .line{display:inline-block;border-top:1px solid var(--ink);padding-top:5px;min-width:190px;font-size:.88rem;color:var(--muted)}
+.disclaimer{margin-top:18px;background:var(--accentSoft);border-radius:11px;padding:11px 14px;font-size:.85rem;font-weight:600}
+.paper-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+/* admin */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+@media(min-width:820px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+.stat .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:9px}
+.stat b{display:block;font-size:1.55rem;line-height:1.15}
+.stat span{color:var(--muted);font-size:.83rem;font-weight:600}
+.admin-grid{display:grid;gap:16px}
+@media(min-width:900px){.admin-grid{grid-template-columns:1.35fr 1fr;align-items:start}}
+.bar-row{display:grid;grid-template-columns:118px 1fr 34px;gap:10px;align-items:center;margin-bottom:11px;font-size:.88rem}
+.bar-track{height:15px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),#12a594)}
+.recent{display:grid;gap:0}
+.recent .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.recent .r:last-child{border-bottom:0}
+.recent small{color:var(--muted);display:block}
+footer{margin-top:30px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
+.toast{position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;background:#0a3f42;color:#fff;border-radius:13px;padding:14px 18px;font-weight:700;box-shadow:0 14px 36px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s;max-width:520px;margin:0 auto;text-align:center}
+.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ============ i18n ============ */
+var LANGS=[["en","English"],["ar","العربية"],["hi","हिन्दी"],["ur","اردو"],["fr","Français"],["bn","বাংলা"]];
+var LOCALES={en:"en-GB",ar:"ar-EG",hi:"hi-IN",ur:"ur-PK",fr:"fr-FR",bn:"bn-BD"};
+var T={
+en:{tag:"Clinic Appointment System",sample:"Sample demo data",heroT:"Book a doctor appointment in minutes",heroS:"Choose a department, pick a doctor and time slot, and get your serial number instantly — no waiting in line at the counter.",
+navDoctors:"Doctors",navBook:"Book Appointment",navQueue:"Patient Queue",navRx:"Prescription",navReceipt:"Fee Receipt",navAdmin:"Admin",
+statDoctors:"Doctors",statToday:"Appointments today",statWaiting:"Waiting now",statRevenue:"Revenue today",
+doctorsT:"Our Doctors",doctorsS:"Search by name or filter by department. Tap Book to reserve a serial.",searchPh:"Search doctor name…",allDepts:"All departments",
+fee:"Consultation fee",chamber:"Chamber",experience:"Experience",years:"years",available:"Available",bookNow:"Book",rating:"Rating",noDoctors:"No doctor found. Try another search.",
+bookT:"Book an Appointment",bookS:"Fill in the patient details and choose a time slot. You will receive a serial number right away.",
+patientName:"Patient name",patientNamePh:"e.g. Ahmed Rahman",phone:"Mobile number",phonePh:"e.g. 01712 345678",age:"Age",gender:"Gender",male:"Male",female:"Female",other:"Other",
+selectDoctor:"Select doctor",date:"Appointment date",timeSlot:"Choose a time slot",visitType:"Visit type",firstVisit:"First visit",followUp:"Follow-up",reportReview:"Report review",
+reason:"Reason for visit (optional)",reasonPh:"e.g. Fever for two days",confirm:"Confirm Booking",summary:"Fee Summary",regFee:"Registration fee",total:"Total payable",
+required:"Please fill in patient name, mobile number, doctor, date and a time slot.",
+confirmedT:"Appointment Confirmed",confirmedS:"Your serial number is below. Please arrive 10 minutes before your slot and show this number at the reception.",
+serial:"Serial No.",viewQueue:"View Queue",viewReceipt:"View Receipt",bookAnother:"Book Another",
+queueT:"Today's Patient Queue",queueS:"Live serial board for today. Reception can call the next patient from here.",nowServing:"Now serving",callNext:"Call Next Patient",
+waiting:"Waiting",inConsult:"In consultation",done:"Completed",cancelled:"Cancelled",start:"Start",finish:"Finish",cancel:"Cancel",noQueue:"No patients in the queue.",
+queueDone:"All patients have been seen. Queue is empty.",nextCalled:"Next patient called.",
+rxT:"Prescription Preview",rxS:"A sample prescription layout. Edit the medicines below and download a copy.",selectPatient:"Select patient",diagnosis:"Diagnosis (sample)",
+medicines:"Medicines",medName:"Medicine name",dose:"Dose",duration:"Duration",addMed:"Add Medicine",advice:"Advice / notes",downloadRx:"Download Prescription",
+doctorSign:"Doctor's signature",disclaimer:"Demo sample only — this is not medical advice. Always follow your own doctor's prescription.",
+receiptT:"Fee Receipt",receiptS:"Payment receipt for the selected appointment.",receiptNo:"Receipt No.",payment:"Payment method",cash:"Cash",card:"Card",mobile:"Mobile banking",
+paid:"PAID",downloadReceipt:"Download Receipt",thankYou:"Thank you for visiting CarePoint Clinic.",patient:"Patient",doctor:"Doctor",department:"Department",dateLbl:"Date",timeLbl:"Time",
+adminT:"Admin Dashboard",adminS:"Today's clinic overview, department load and doctor management.",addDoctor:"Add New Doctor",doctorName:"Doctor name",doctorNamePh:"e.g. Dr. John Smith",
+qualification:"Qualification",qualPh:"e.g. MBBS, MD",chamberNo:"Chamber no.",addBtn:"Add Doctor",deptLoad:"Appointments by Department",recent:"Recent Appointments",
+doctorAdded:"Doctor added successfully.",fillDoctor:"Please fill in doctor name, qualification, chamber and fee.",
+footer:"CarePoint Clinic — Appointment Management System (demo). All doctors, patients and fees shown are sample data.",
+dept:{general:"General Medicine",cardiology:"Cardiology",pediatrics:"Pediatrics",gynecology:"Gynecology",orthopedics:"Orthopedics",dermatology:"Dermatology",dentistry:"Dentistry",eye:"Eye Care"},
+days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},
+ar:{tag:"نظام حجز مواعيد العيادة",sample:"بيانات تجريبية",heroT:"احجز موعدًا مع الطبيب في دقائق",heroS:"اختر القسم والطبيب والوقت المناسب، واحصل على رقمك التسلسلي فورًا — دون انتظار عند مكتب الاستقبال.",
+navDoctors:"الأطباء",navBook:"حجز موعد",navQueue:"قائمة المرضى",navRx:"الوصفة الطبية",navReceipt:"إيصال الرسوم",navAdmin:"الإدارة",
+statDoctors:"الأطباء",statToday:"مواعيد اليوم",statWaiting:"في الانتظار الآن",statRevenue:"إيرادات اليوم",
+doctorsT:"أطباؤنا",doctorsS:"ابحث بالاسم أو صفِّ حسب القسم. اضغط «احجز» لحجز رقمك.",searchPh:"ابحث عن اسم الطبيب…",allDepts:"كل الأقسام",
+fee:"رسوم الكشف",chamber:"الغرفة",experience:"الخبرة",years:"سنة",available:"أيام العمل",bookNow:"احجز",rating:"التقييم",noDoctors:"لم يتم العثور على طبيب. جرّب بحثًا آخر.",
+bookT:"حجز موعد",bookS:"أدخل بيانات المريض واختر الوقت المناسب، وستحصل على الرقم التسلسلي مباشرة.",
+patientName:"اسم المريض",patientNamePh:"مثال: أحمد رحمن",phone:"رقم الجوال",phonePh:"مثال: 01712 345678",age:"العمر",gender:"الجنس",male:"ذكر",female:"أنثى",other:"أخرى",
+selectDoctor:"اختر الطبيب",date:"تاريخ الموعد",timeSlot:"اختر الوقت",visitType:"نوع الزيارة",firstVisit:"زيارة أولى",followUp:"متابعة",reportReview:"مراجعة تقارير",
+reason:"سبب الزيارة (اختياري)",reasonPh:"مثال: حمى منذ يومين",confirm:"تأكيد الحجز",summary:"ملخص الرسوم",regFee:"رسوم التسجيل",total:"الإجمالي المستحق",
+required:"يرجى إدخال اسم المريض ورقم الجوال والطبيب والتاريخ والوقت.",
+confirmedT:"تم تأكيد الموعد",confirmedS:"رقمك التسلسلي بالأسفل. يرجى الحضور قبل موعدك بـ10 دقائق وإظهار هذا الرقم عند الاستقبال.",
+serial:"الرقم التسلسلي",viewQueue:"عرض القائمة",viewReceipt:"عرض الإيصال",bookAnother:"حجز آخر",
+queueT:"قائمة مرضى اليوم",queueS:"لوحة الأرقام المباشرة لليوم. يمكن للاستقبال مناداة المريض التالي من هنا.",nowServing:"يُخدم الآن",callNext:"مناداة المريض التالي",
+waiting:"في الانتظار",inConsult:"قيد الكشف",done:"اكتمل",cancelled:"أُلغي",start:"بدء",finish:"إنهاء",cancel:"إلغاء",noQueue:"لا يوجد مرضى في القائمة.",
+queueDone:"تمت معاينة جميع المرضى. القائمة فارغة.",nextCalled:"تمت مناداة المريض التالي.",
+rxT:"معاينة الوصفة الطبية",rxS:"نموذج وصفة تجريبي. عدّل الأدوية بالأسفل ثم حمّل نسخة.",selectPatient:"اختر المريض",diagnosis:"التشخيص (تجريبي)",
+medicines:"الأدوية",medName:"اسم الدواء",dose:"الجرعة",duration:"المدة",addMed:"إضافة دواء",advice:"نصائح / ملاحظات",downloadRx:"تحميل الوصفة",
+doctorSign:"توقيع الطبيب",disclaimer:"نموذج تجريبي فقط — هذه ليست نصيحة طبية. اتبع دائمًا وصفة طبيبك.",
+receiptT:"إيصال الرسوم",receiptS:"إيصال دفع للموعد المحدد.",receiptNo:"رقم الإيصال",payment:"طريقة الدفع",cash:"نقدًا",card:"بطاقة",mobile:"محفظة إلكترونية",
+paid:"مدفوع",downloadReceipt:"تحميل الإيصال",thankYou:"شكرًا لزيارتكم عيادة كير بوينت.",patient:"المريض",doctor:"الطبيب",department:"القسم",dateLbl:"التاريخ",timeLbl:"الوقت",
+adminT:"لوحة الإدارة",adminS:"نظرة عامة على عيادة اليوم وضغط الأقسام وإدارة الأطباء.",addDoctor:"إضافة طبيب جديد",doctorName:"اسم الطبيب",doctorNamePh:"مثال: د. جون سميث",
+qualification:"المؤهل",qualPh:"مثال: MBBS, MD",chamberNo:"رقم الغرفة",addBtn:"إضافة الطبيب",deptLoad:"المواعيد حسب القسم",recent:"أحدث المواعيد",
+doctorAdded:"تمت إضافة الطبيب بنجاح.",fillDoctor:"يرجى إدخال اسم الطبيب والمؤهل والغرفة والرسوم.",
+footer:"عيادة كير بوينت — نظام إدارة المواعيد (تجريبي). جميع الأطباء والمرضى والرسوم المعروضة بيانات تجريبية.",
+dept:{general:"الطب العام",cardiology:"أمراض القلب",pediatrics:"طب الأطفال",gynecology:"النساء والتوليد",orthopedics:"العظام",dermatology:"الجلدية",dentistry:"طب الأسنان",eye:"طب العيون"},
+days:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]},
+hi:{tag:"क्लिनिक अपॉइंटमेंट सिस्टम",sample:"नमूना डेमो डेटा",heroT:"मिनटों में डॉक्टर की अपॉइंटमेंट बुक करें",heroS:"विभाग चुनें, डॉक्टर और समय चुनें, और तुरंत अपना सीरियल नंबर पाएं — काउंटर पर लाइन में खड़े होने की ज़रूरत नहीं।",
+navDoctors:"डॉक्टर",navBook:"अपॉइंटमेंट बुक करें",navQueue:"मरीजों की कतार",navRx:"पर्चा (प्रिस्क्रिप्शन)",navReceipt:"फीस रसीद",navAdmin:"एडमिन",
+statDoctors:"डॉक्टर",statToday:"आज की अपॉइंटमेंट",statWaiting:"अभी प्रतीक्षा में",statRevenue:"आज की आय",
+doctorsT:"हमारे डॉक्टर",doctorsS:"नाम से खोजें या विभाग के अनुसार छाँटें। सीरियल बुक करने के लिए «बुक करें» दबाएं।",searchPh:"डॉक्टर का नाम खोजें…",allDepts:"सभी विभाग",
+fee:"परामर्श फीस",chamber:"चेंबर",experience:"अनुभव",years:"वर्ष",available:"उपलब्ध दिन",bookNow:"बुक करें",rating:"रेटिंग",noDoctors:"कोई डॉक्टर नहीं मिला। दूसरी खोज आज़माएं।",
+bookT:"अपॉइंटमेंट बुक करें",bookS:"मरीज की जानकारी भरें और समय चुनें। आपको तुरंत सीरियल नंबर मिलेगा।",
+patientName:"मरीज का नाम",patientNamePh:"जैसे: Ahmed Rahman",phone:"मोबाइल नंबर",phonePh:"जैसे: 01712 345678",age:"उम्र",gender:"लिंग",male:"पुरुष",female:"महिला",other:"अन्य",
+selectDoctor:"डॉक्टर चुनें",date:"अपॉइंटमेंट की तारीख",timeSlot:"समय चुनें",visitType:"विज़िट का प्रकार",firstVisit:"पहली विज़िट",followUp:"फॉलो-अप",reportReview:"रिपोर्ट समीक्षा",
+reason:"विज़िट का कारण (वैकल्पिक)",reasonPh:"जैसे: दो दिन से बुखार",confirm:"बुकिंग पक्की करें",summary:"फीस सारांश",regFee:"पंजीकरण फीस",total:"कुल देय",
+required:"कृपया मरीज का नाम, मोबाइल नंबर, डॉक्टर, तारीख और समय भरें।",
+confirmedT:"अपॉइंटमेंट पक्की हो गई",confirmedS:"आपका सीरियल नंबर नीचे है। कृपया अपने समय से 10 मिनट पहले आएं और रिसेप्शन पर यह नंबर दिखाएं।",
+serial:"सीरियल नं.",viewQueue:"कतार देखें",viewReceipt:"रसीद देखें",bookAnother:"एक और बुक करें",
+queueT:"आज के मरीजों की कतार",queueS:"आज का लाइव सीरियल बोर्ड। रिसेप्शन यहाँ से अगले मरीज को बुला सकता है।",nowServing:"अभी चल रहा है",callNext:"अगले मरीज को बुलाएं",
+waiting:"प्रतीक्षा में",inConsult:"जाँच चल रही है",done:"पूरा हुआ",cancelled:"रद्द",start:"शुरू करें",finish:"समाप्त करें",cancel:"रद्द करें",noQueue:"कतार में कोई मरीज नहीं है।",
+queueDone:"सभी मरीज देख लिए गए। कतार खाली है।",nextCalled:"अगले मरीज को बुला लिया गया।",
+rxT:"पर्चे का पूर्वावलोकन",rxS:"एक नमूना पर्चे का प्रारूप। नीचे दवाएं बदलें और एक प्रति डाउनलोड करें।",selectPatient:"मरीज चुनें",diagnosis:"निदान (नमूना)",
+medicines:"दवाएं",medName:"दवा का नाम",dose:"खुराक",duration:"अवधि",addMed:"दवा जोड़ें",advice:"सलाह / नोट",downloadRx:"पर्चा डाउनलोड करें",
+doctorSign:"डॉक्टर के हस्ताक्षर",disclaimer:"केवल डेमो नमूना — यह चिकित्सा सलाह नहीं है। हमेशा अपने डॉक्टर के पर्चे का पालन करें।",
+receiptT:"फीस रसीद",receiptS:"चुनी गई अपॉइंटमेंट की भुगतान रसीद।",receiptNo:"रसीद नं.",payment:"भुगतान का तरीका",cash:"नकद",card:"कार्ड",mobile:"मोबाइल बैंकिंग",
+paid:"भुगतान हुआ",downloadReceipt:"रसीद डाउनलोड करें",thankYou:"CarePoint Clinic आने के लिए धन्यवाद।",patient:"मरीज",doctor:"डॉक्टर",department:"विभाग",dateLbl:"तारीख",timeLbl:"समय",
+adminT:"एडमिन डैशबोर्ड",adminS:"आज का क्लिनिक सारांश, विभागों का भार और डॉक्टर प्रबंधन।",addDoctor:"नया डॉक्टर जोड़ें",doctorName:"डॉक्टर का नाम",doctorNamePh:"जैसे: Dr. John Smith",
+qualification:"योग्यता",qualPh:"जैसे: MBBS, MD",chamberNo:"चेंबर नं.",addBtn:"डॉक्टर जोड़ें",deptLoad:"विभाग अनुसार अपॉइंटमेंट",recent:"हाल की अपॉइंटमेंट",
+doctorAdded:"डॉक्टर सफलतापूर्वक जोड़ा गया।",fillDoctor:"कृपया डॉक्टर का नाम, योग्यता, चेंबर और फीस भरें।",
+footer:"CarePoint Clinic — अपॉइंटमेंट प्रबंधन सिस्टम (डेमो)। दिखाए गए सभी डॉक्टर, मरीज और फीस नमूना डेटा हैं।",
+dept:{general:"सामान्य चिकित्सा",cardiology:"हृदय रोग",pediatrics:"बाल रोग",gynecology:"स्त्री रोग",orthopedics:"हड्डी रोग",dermatology:"त्वचा रोग",dentistry:"दंत चिकित्सा",eye:"नेत्र चिकित्सा"},
+days:["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"]},
+ur:{tag:"کلینک اپائنٹمنٹ سسٹم",sample:"نمونہ ڈیمو ڈیٹا",heroT:"منٹوں میں ڈاکٹر کی اپائنٹمنٹ بک کریں",heroS:"شعبہ منتخب کریں، ڈاکٹر اور وقت چنیں، اور فوراً اپنا سیریل نمبر حاصل کریں — کاؤنٹر پر قطار میں کھڑے ہونے کی ضرورت نہیں۔",
+navDoctors:"ڈاکٹرز",navBook:"اپائنٹمنٹ بک کریں",navQueue:"مریضوں کی قطار",navRx:"نسخہ",navReceipt:"فیس کی رسید",navAdmin:"ایڈمن",
+statDoctors:"ڈاکٹرز",statToday:"آج کی اپائنٹمنٹس",statWaiting:"اس وقت انتظار میں",statRevenue:"آج کی آمدنی",
+doctorsT:"ہمارے ڈاکٹرز",doctorsS:"نام سے تلاش کریں یا شعبے کے مطابق چھانٹیں۔ سیریل بک کرنے کے لیے «بک کریں» دبائیں۔",searchPh:"ڈاکٹر کا نام تلاش کریں…",allDepts:"تمام شعبے",
+fee:"معائنہ فیس",chamber:"چیمبر",experience:"تجربہ",years:"سال",available:"دستیاب دن",bookNow:"بک کریں",rating:"درجہ بندی",noDoctors:"کوئی ڈاکٹر نہیں ملا۔ کوئی اور تلاش آزمائیں۔",
+bookT:"اپائنٹمنٹ بک کریں",bookS:"مریض کی تفصیلات بھریں اور وقت منتخب کریں۔ آپ کو فوراً سیریل نمبر مل جائے گا۔",
+patientName:"مریض کا نام",patientNamePh:"مثلاً: Ahmed Rahman",phone:"موبائل نمبر",phonePh:"مثلاً: 01712 345678",age:"عمر",gender:"جنس",male:"مرد",female:"عورت",other:"دیگر",
+selectDoctor:"ڈاکٹر منتخب کریں",date:"اپائنٹمنٹ کی تاریخ",timeSlot:"وقت منتخب کریں",visitType:"وزٹ کی قسم",firstVisit:"پہلا وزٹ",followUp:"فالو اپ",reportReview:"رپورٹ کا جائزہ",
+reason:"وزٹ کی وجہ (اختیاری)",reasonPh:"مثلاً: دو دن سے بخار",confirm:"بکنگ کی تصدیق کریں",summary:"فیس کا خلاصہ",regFee:"رجسٹریشن فیس",total:"کل قابل ادائیگی",
+required:"براہ کرم مریض کا نام، موبائل نمبر، ڈاکٹر، تاریخ اور وقت بھریں۔",
+confirmedT:"اپائنٹمنٹ کی تصدیق ہو گئی",confirmedS:"آپ کا سیریل نمبر نیچے ہے۔ براہ کرم اپنے وقت سے 10 منٹ پہلے آئیں اور استقبالیہ پر یہ نمبر دکھائیں۔",
+serial:"سیریل نمبر",viewQueue:"قطار دیکھیں",viewReceipt:"رسید دیکھیں",bookAnother:"ایک اور بک کریں",
+queueT:"آج کے مریضوں کی قطار",queueS:"آج کا لائیو سیریل بورڈ۔ استقبالیہ یہاں سے اگلے مریض کو بلا سکتا ہے۔",nowServing:"اب جاری ہے",callNext:"اگلے مریض کو بلائیں",
+waiting:"انتظار میں",inConsult:"معائنہ جاری ہے",done:"مکمل",cancelled:"منسوخ",start:"شروع کریں",finish:"ختم کریں",cancel:"منسوخ کریں",noQueue:"قطار میں کوئی مریض نہیں ہے۔",
+queueDone:"تمام مریض دیکھ لیے گئے۔ قطار خالی ہے۔",nextCalled:"اگلے مریض کو بلا لیا گیا۔",
+rxT:"نسخے کا پیش نظارہ",rxS:"ایک نمونہ نسخے کی ترتیب۔ نیچے دوائیں بدلیں اور ایک نقل ڈاؤن لوڈ کریں۔",selectPatient:"مریض منتخب کریں",diagnosis:"تشخیص (نمونہ)",
+medicines:"دوائیں",medName:"دوا کا نام",dose:"خوراک",duration:"مدت",addMed:"دوا شامل کریں",advice:"مشورہ / نوٹس",downloadRx:"نسخہ ڈاؤن لوڈ کریں",
+doctorSign:"ڈاکٹر کے دستخط",disclaimer:"صرف ڈیمو نمونہ — یہ طبی مشورہ نہیں ہے۔ ہمیشہ اپنے ڈاکٹر کے نسخے پر عمل کریں۔",
+receiptT:"فیس کی رسید",receiptS:"منتخب اپائنٹمنٹ کی ادائیگی کی رسید۔",receiptNo:"رسید نمبر",payment:"ادائیگی کا طریقہ",cash:"نقد",card:"کارڈ",mobile:"موبائل بینکنگ",
+paid:"ادا شدہ",downloadReceipt:"رسید ڈاؤن لوڈ کریں",thankYou:"CarePoint Clinic آنے کا شکریہ۔",patient:"مریض",doctor:"ڈاکٹر",department:"شعبہ",dateLbl:"تاریخ",timeLbl:"وقت",
+adminT:"ایڈمن ڈیش بورڈ",adminS:"آج کا کلینک جائزہ، شعبوں کا بوجھ اور ڈاکٹروں کا انتظام۔",addDoctor:"نیا ڈاکٹر شامل کریں",doctorName:"ڈاکٹر کا نام",doctorNamePh:"مثلاً: Dr. John Smith",
+qualification:"تعلیمی قابلیت",qualPh:"مثلاً: MBBS, MD",chamberNo:"چیمبر نمبر",addBtn:"ڈاکٹر شامل کریں",deptLoad:"شعبے کے مطابق اپائنٹمنٹس",recent:"حالیہ اپائنٹمنٹس",
+doctorAdded:"ڈاکٹر کامیابی سے شامل ہو گیا۔",fillDoctor:"براہ کرم ڈاکٹر کا نام، قابلیت، چیمبر اور فیس بھریں۔",
+footer:"CarePoint Clinic — اپائنٹمنٹ مینجمنٹ سسٹم (ڈیمو)۔ دکھائے گئے تمام ڈاکٹرز، مریض اور فیسیں نمونہ ڈیٹا ہیں۔",
+dept:{general:"جنرل میڈیسن",cardiology:"امراض قلب",pediatrics:"امراض اطفال",gynecology:"امراض نسواں",orthopedics:"ہڈیوں کے امراض",dermatology:"جلدی امراض",dentistry:"دانتوں کا علاج",eye:"آنکھوں کا علاج"},
+days:["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"]},
+fr:{tag:"Système de rendez-vous de la clinique",sample:"Données de démonstration",heroT:"Réservez un rendez-vous médical en quelques minutes",heroS:"Choisissez un service, un médecin et un horaire, et recevez votre numéro de série instantanément — sans faire la queue au comptoir.",
+navDoctors:"Médecins",navBook:"Prendre rendez-vous",navQueue:"File des patients",navRx:"Ordonnance",navReceipt:"Reçu des frais",navAdmin:"Admin",
+statDoctors:"Médecins",statToday:"Rendez-vous aujourd'hui",statWaiting:"En attente",statRevenue:"Recettes du jour",
+doctorsT:"Nos médecins",doctorsS:"Recherchez par nom ou filtrez par service. Touchez Réserver pour obtenir un numéro.",searchPh:"Rechercher un médecin…",allDepts:"Tous les services",
+fee:"Frais de consultation",chamber:"Cabinet",experience:"Expérience",years:"ans",available:"Disponible",bookNow:"Réserver",rating:"Note",noDoctors:"Aucun médecin trouvé. Essayez une autre recherche.",
+bookT:"Prendre un rendez-vous",bookS:"Remplissez les informations du patient et choisissez un horaire. Vous recevrez un numéro de série immédiatement.",
+patientName:"Nom du patient",patientNamePh:"ex. Ahmed Rahman",phone:"Numéro de mobile",phonePh:"ex. 01712 345678",age:"Âge",gender:"Sexe",male:"Homme",female:"Femme",other:"Autre",
+selectDoctor:"Choisir le médecin",date:"Date du rendez-vous",timeSlot:"Choisir un horaire",visitType:"Type de visite",firstVisit:"Première visite",followUp:"Suivi",reportReview:"Lecture des résultats",
+reason:"Motif de la visite (facultatif)",reasonPh:"ex. Fièvre depuis deux jours",confirm:"Confirmer la réservation",summary:"Résumé des frais",regFee:"Frais d'inscription",total:"Total à payer",
+required:"Veuillez saisir le nom du patient, le mobile, le médecin, la date et un horaire.",
+confirmedT:"Rendez-vous confirmé",confirmedS:"Votre numéro de série est ci-dessous. Arrivez 10 minutes avant votre horaire et présentez ce numéro à l'accueil.",
+serial:"N° de série",viewQueue:"Voir la file",viewReceipt:"Voir le reçu",bookAnother:"Réserver un autre",
+queueT:"File des patients du jour",queueS:"Tableau des numéros en direct pour aujourd'hui. L'accueil peut appeler le patient suivant ici.",nowServing:"En cours",callNext:"Appeler le patient suivant",
+waiting:"En attente",inConsult:"En consultation",done:"Terminé",cancelled:"Annulé",start:"Commencer",finish:"Terminer",cancel:"Annuler",noQueue:"Aucun patient dans la file.",
+queueDone:"Tous les patients ont été vus. La file est vide.",nextCalled:"Patient suivant appelé.",
+rxT:"Aperçu de l'ordonnance",rxS:"Modèle d'ordonnance de démonstration. Modifiez les médicaments ci-dessous et téléchargez une copie.",selectPatient:"Choisir le patient",diagnosis:"Diagnostic (exemple)",
+medicines:"Médicaments",medName:"Nom du médicament",dose:"Posologie",duration:"Durée",addMed:"Ajouter un médicament",advice:"Conseils / notes",downloadRx:"Télécharger l'ordonnance",
+doctorSign:"Signature du médecin",disclaimer:"Exemple de démonstration uniquement — ceci n'est pas un avis médical. Suivez toujours l'ordonnance de votre médecin.",
+receiptT:"Reçu des frais",receiptS:"Reçu de paiement du rendez-vous sélectionné.",receiptNo:"N° de reçu",payment:"Mode de paiement",cash:"Espèces",card:"Carte",mobile:"Paiement mobile",
+paid:"PAYÉ",downloadReceipt:"Télécharger le reçu",thankYou:"Merci de votre visite à la clinique CarePoint.",patient:"Patient",doctor:"Médecin",department:"Service",dateLbl:"Date",timeLbl:"Heure",
+adminT:"Tableau de bord admin",adminS:"Vue d'ensemble de la clinique aujourd'hui, charge des services et gestion des médecins.",addDoctor:"Ajouter un médecin",doctorName:"Nom du médecin",doctorNamePh:"ex. Dr John Smith",
+qualification:"Qualification",qualPh:"ex. MBBS, MD",chamberNo:"N° de cabinet",addBtn:"Ajouter le médecin",deptLoad:"Rendez-vous par service",recent:"Rendez-vous récents",
+doctorAdded:"Médecin ajouté avec succès.",fillDoctor:"Veuillez saisir le nom, la qualification, le cabinet et les frais du médecin.",
+footer:"Clinique CarePoint — Système de gestion des rendez-vous (démo). Tous les médecins, patients et frais affichés sont des données d'exemple.",
+dept:{general:"Médecine générale",cardiology:"Cardiologie",pediatrics:"Pédiatrie",gynecology:"Gynécologie",orthopedics:"Orthopédie",dermatology:"Dermatologie",dentistry:"Dentisterie",eye:"Ophtalmologie"},
+days:["dim.","lun.","mar.","mer.","jeu.","ven.","sam."]},
+bn:{tag:"ক্লিনিক অ্যাপয়েন্টমেন্ট সিস্টেম",sample:"নমুনা ডেমো ডেটা",heroT:"কয়েক মিনিটেই ডাক্তারের সিরিয়াল বুক করুন",heroS:"বিভাগ বেছে নিন, ডাক্তার ও সময় ঠিক করুন, আর সঙ্গে সঙ্গে সিরিয়াল নম্বর পেয়ে যান — কাউন্টারে লাইনে দাঁড়াতে হবে না।",
+navDoctors:"ডাক্তার",navBook:"সিরিয়াল বুক করুন",navQueue:"রোগীর সিরিয়াল",navRx:"প্রেসক্রিপশন",navReceipt:"ফি-র রসিদ",navAdmin:"অ্যাডমিন",
+statDoctors:"ডাক্তার",statToday:"আজকের অ্যাপয়েন্টমেন্ট",statWaiting:"এখন অপেক্ষায়",statRevenue:"আজকের আয়",
+doctorsT:"আমাদের ডাক্তারগণ",doctorsS:"নাম দিয়ে খুঁজুন অথবা বিভাগ অনুযায়ী বাছুন। সিরিয়াল নিতে «বুক করুন» চাপুন।",searchPh:"ডাক্তারের নাম খুঁজুন…",allDepts:"সব বিভাগ",
+fee:"ভিজিট ফি",chamber:"চেম্বার",experience:"অভিজ্ঞতা",years:"বছর",available:"বসার দিন",bookNow:"বুক করুন",rating:"রেটিং",noDoctors:"কোনো ডাক্তার পাওয়া যায়নি। অন্য নামে খুঁজুন।",
+bookT:"সিরিয়াল বুক করুন",bookS:"রোগীর তথ্য দিন ও সময় বেছে নিন। সঙ্গে সঙ্গেই সিরিয়াল নম্বর পেয়ে যাবেন।",
+patientName:"রোগীর নাম",patientNamePh:"যেমন: আহমেদ রহমান",phone:"মোবাইল নম্বর",phonePh:"যেমন: ০১৭১২ ৩৪৫৬৭৮",age:"বয়স",gender:"লিঙ্গ",male:"পুরুষ",female:"মহিলা",other:"অন্যান্য",
+selectDoctor:"ডাক্তার বেছে নিন",date:"অ্যাপয়েন্টমেন্টের তারিখ",timeSlot:"সময় বেছে নিন",visitType:"ভিজিটের ধরন",firstVisit:"প্রথম ভিজিট",followUp:"ফলো-আপ",reportReview:"রিপোর্ট দেখানো",
+reason:"আসার কারণ (ঐচ্ছিক)",reasonPh:"যেমন: দুই দিন ধরে জ্বর",confirm:"বুকিং নিশ্চিত করুন",summary:"ফি-র হিসাব",regFee:"রেজিস্ট্রেশন ফি",total:"মোট পরিশোধযোগ্য",
+required:"অনুগ্রহ করে রোগীর নাম, মোবাইল নম্বর, ডাক্তার, তারিখ ও সময় দিন।",
+confirmedT:"অ্যাপয়েন্টমেন্ট নিশ্চিত হয়েছে",confirmedS:"আপনার সিরিয়াল নম্বর নিচে দেওয়া হলো। নির্ধারিত সময়ের ১০ মিনিট আগে এসে রিসেপশনে এই নম্বরটি দেখান।",
+serial:"সিরিয়াল নং",viewQueue:"সিরিয়াল দেখুন",viewReceipt:"রসিদ দেখুন",bookAnother:"আরেকটি বুক করুন",
+queueT:"আজকের রোগীর সিরিয়াল",queueS:"আজকের লাইভ সিরিয়াল বোর্ড। রিসেপশন এখান থেকে পরের রোগীকে ডাকতে পারবে।",nowServing:"এখন চলছে",callNext:"পরের রোগীকে ডাকুন",
+waiting:"অপেক্ষায়",inConsult:"ডাক্তার দেখছেন",done:"সম্পন্ন",cancelled:"বাতিল",start:"শুরু করুন",finish:"শেষ করুন",cancel:"বাতিল করুন",noQueue:"সিরিয়ালে কোনো রোগী নেই।",
+queueDone:"সব রোগী দেখা শেষ। সিরিয়াল খালি।",nextCalled:"পরের রোগীকে ডাকা হয়েছে।",
+rxT:"প্রেসক্রিপশনের নমুনা",rxS:"নমুনা প্রেসক্রিপশনের কাঠামো। নিচে ওষুধ বদলে একটি কপি ডাউনলোড করুন।",selectPatient:"রোগী বেছে নিন",diagnosis:"রোগ নির্ণয় (নমুনা)",
+medicines:"ওষুধসমূহ",medName:"ওষুধের নাম",dose:"খাওয়ার নিয়ম",duration:"কত দিন",addMed:"ওষুধ যোগ করুন",advice:"পরামর্শ / নোট",downloadRx:"প্রেসক্রিপশন ডাউনলোড করুন",
+doctorSign:"ডাক্তারের স্বাক্ষর",disclaimer:"শুধু ডেমো নমুনা — এটি চিকিৎসা পরামর্শ নয়। সবসময় নিজের ডাক্তারের প্রেসক্রিপশন মেনে চলুন।",
+receiptT:"ফি-র রসিদ",receiptS:"নির্বাচিত অ্যাপয়েন্টমেন্টের পেমেন্ট রসিদ।",receiptNo:"রসিদ নং",payment:"পেমেন্টের মাধ্যম",cash:"নগদ",card:"কার্ড",mobile:"মোবাইল ব্যাংকিং",
+paid:"পরিশোধিত",downloadReceipt:"রসিদ ডাউনলোড করুন",thankYou:"CarePoint Clinic-এ আসার জন্য ধন্যবাদ।",patient:"রোগী",doctor:"ডাক্তার",department:"বিভাগ",dateLbl:"তারিখ",timeLbl:"সময়",
+adminT:"অ্যাডমিন ড্যাশবোর্ড",adminS:"আজকের ক্লিনিকের সারসংক্ষেপ, বিভাগের চাপ ও ডাক্তার ব্যবস্থাপনা।",addDoctor:"নতুন ডাক্তার যোগ করুন",doctorName:"ডাক্তারের নাম",doctorNamePh:"যেমন: Dr. John Smith",
+qualification:"যোগ্যতা",qualPh:"যেমন: MBBS, MD",chamberNo:"চেম্বার নং",addBtn:"ডাক্তার যোগ করুন",deptLoad:"বিভাগ অনুযায়ী অ্যাপয়েন্টমেন্ট",recent:"সাম্প্রতিক অ্যাপয়েন্টমেন্ট",
+doctorAdded:"ডাক্তার সফলভাবে যোগ হয়েছে।",fillDoctor:"অনুগ্রহ করে ডাক্তারের নাম, যোগ্যতা, চেম্বার ও ফি দিন।",
+footer:"CarePoint Clinic — অ্যাপয়েন্টমেন্ট ব্যবস্থাপনা সিস্টেম (ডেমো)। দেখানো সব ডাক্তার, রোগী ও ফি নমুনা ডেটা।",
+dept:{general:"মেডিসিন",cardiology:"হৃদরোগ",pediatrics:"শিশু রোগ",gynecology:"গাইনি",orthopedics:"হাড় ও জোড়া",dermatology:"চর্ম রোগ",dentistry:"দন্ত চিকিৎসা",eye:"চক্ষু চিকিৎসা"},
+days:["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"]}
+};
+/* ============ data (sample) ============ */
+var DEPTS=["general","cardiology","pediatrics","gynecology","orthopedics","dermatology","dentistry","eye"];
+var DEPT_PREFIX={general:"G",cardiology:"C",pediatrics:"P",gynecology:"Y",orthopedics:"O",dermatology:"D",dentistry:"T",eye:"E"};
+var COLORS=["#0b7a75","#2563eb","#db2777","#7c3aed","#ea580c","#0891b2","#65a30d","#b45309","#0f766e","#9333ea"];
+var SLOTS=["09:00 AM","09:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","04:00 PM","04:30 PM","05:00 PM","05:30 PM","06:00 PM","06:30 PM","07:00 PM"];
+function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+var state={
+  lang:"en",view:"doctors",search:"",deptFilter:"all",
+  doctors:[
+    {id:1,name:"Dr. Sarah Mitchell",dept:"cardiology",qual:"MBBS, MD (Cardiology)",chamber:"201",fee:50,rating:"4.9",exp:14,days:[1,3,6]},
+    {id:2,name:"Dr. James Carter",dept:"general",qual:"MBBS, FCPS (Medicine)",chamber:"101",fee:30,rating:"4.8",exp:11,days:[0,1,2,3,4,6]},
+    {id:3,name:"Dr. Ayesha Khan",dept:"pediatrics",qual:"MBBS, DCH (Child Health)",chamber:"105",fee:35,rating:"4.9",exp:9,days:[0,2,4,6]},
+    {id:4,name:"Dr. Maria Garcia",dept:"gynecology",qual:"MBBS, MS (Gynecology)",chamber:"202",fee:45,rating:"4.8",exp:13,days:[1,2,4,6]},
+    {id:5,name:"Dr. David Lee",dept:"orthopedics",qual:"MBBS, MS (Orthopedics)",chamber:"110",fee:45,rating:"4.7",exp:12,days:[0,3,5]},
+    {id:6,name:"Dr. Priya Sharma",dept:"dermatology",qual:"MBBS, DDV (Dermatology)",chamber:"108",fee:40,rating:"4.8",exp:8,days:[1,3,4,6]},
+    {id:7,name:"Dr. Omar Farouk",dept:"dentistry",qual:"BDS, MDS (Dental Surgery)",chamber:"115",fee:35,rating:"4.9",exp:10,days:[0,1,2,3,4,6]},
+    {id:8,name:"Dr. Emily Chen",dept:"eye",qual:"MBBS, MS (Ophthalmology)",chamber:"120",fee:40,rating:"4.8",exp:9,days:[2,4,6]}
+  ],
+  appointments:[],nextApptId:100,lastBooking:null,receiptId:null,rxId:null,payMethod:"cash",
+  form:{name:"",phone:"",age:"",gender:"male",doctorId:2,date:todayISO(),slot:"",visit:"firstVisit",reason:""},
+  newDoc:{name:"",dept:"general",qual:"",chamber:"",fee:""},
+  rx:{diagnosis:"Viral fever (sample)",advice:"Drink plenty of water and take rest. (sample)",meds:[
+    {name:"Paracetamol 500 mg",dose:"1 + 0 + 1",duration:"5 days"},
+    {name:"Cetirizine 10 mg",dose:"0 + 0 + 1",duration:"3 days"},
+    {name:"Vitamin C 500 mg",dose:"1 + 0 + 0",duration:"7 days"}]}
+};
+(function seed(){
+  var t=todayISO();
+  var rows=[
+    ["Ahmed Rahman",34,"male",2,"09:00 AM","done","firstVisit"],
+    ["Fatima Noor",28,"female",4,"09:30 AM","done","followUp"],
+    ["John Smith",52,"male",1,"10:00 AM","inConsult","firstVisit"],
+    ["Layla Hassan",7,"female",3,"10:30 AM","waiting","firstVisit"],
+    ["Michael Brown",45,"male",5,"11:00 AM","waiting","followUp"],
+    ["Sofia Rossi",31,"female",6,"11:30 AM","waiting","firstVisit"],
+    ["Yusuf Ali",19,"male",7,"12:00 PM","waiting","reportReview"],
+    ["Anna Novak",63,"female",8,"04:00 PM","waiting","followUp"]
+  ];
+  var counters={};
+  rows.forEach(function(r,i){
+    var doc=state.doctors.filter(function(d){return d.id===r[3];})[0];
+    var p=DEPT_PREFIX[doc.dept];counters[p]=(counters[p]||0)+1;
+    state.appointments.push({id:i+1,serial:p+"-"+String(counters[p]).padStart(2,"0"),patient:r[0],age:r[1],gender:r[2],
+      doctorId:r[3],date:t,time:r[4],status:r[5],visit:r[6],fee:doc.fee,phone:"01712 00000"+(i+1),reason:""});
+  });
+  state.receiptId=3;state.rxId=3;
+})();
+/* ============ helpers ============ */
+function t(){return T[state.lang];}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function num(n){try{return Number(n).toLocaleString(LOCALES[state.lang]);}catch(e){return String(n);}}
+function money(n){return "$"+num(n);}
+function docById(id){return state.doctors.filter(function(d){return d.id===Number(id);})[0];}
+function apptById(id){return state.appointments.filter(function(a){return a.id===Number(id);})[0];}
+function initials(name){return name.replace(/^Dr\.\s*/,"").split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();}
+function fmtDate(iso){try{return new Date(iso+"T00:00:00").toLocaleDateString(LOCALES[state.lang],{weekday:"short",day:"numeric",month:"short",year:"numeric"});}catch(e){return iso;}}
+function waitingCount(){return state.appointments.filter(function(a){return a.status==="waiting";}).length;}
+function revenueToday(){return state.appointments.filter(function(a){return a.date===todayISO()&&a.status!=="cancelled";}).reduce(function(s,a){return s+a.fee+5;},0);}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(el._h);el._h=setTimeout(function(){el.classList.remove("show");},3200);}
+var ICONS={
+  cross:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+  users:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 2.9 4.6"/></svg>',
+  cal:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  queue:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  rx:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9.5 12h6M9.5 16h6"/></svg>',
+  receipt:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
+  chart:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
+  star:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  download:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>',
+  plus:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+  bell:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/></svg>'
+};
+function statusPill(s){var map={waiting:"amber",inConsult:"blue",done:"green",cancelled:"red"};
+  return '<span class="pill '+map[s]+'">'+esc(t()[s])+'</span>';}
+/* ============ views ============ */
+function doctorCard(d){
+  var L=t();
+  return '<article class="doc"><div class="doc-head"><div class="avatar" style="background:'+COLORS[(d.id-1)%COLORS.length]+'">'+esc(initials(d.name))+'</div>'+
+  '<div><h4>'+esc(d.name)+'</h4><div class="qual">'+esc(d.qual)+'</div>'+
+  '<span class="pill teal" style="margin-top:5px">'+esc(L.dept[d.dept])+'</span> '+
+  '<span class="pill amber">'+ICONS.star+' '+esc(d.rating)+'</span></div></div>'+
+  '<div class="doc-meta"><div><span>'+esc(L.chamber)+'</span><b>'+esc(num(d.chamber))+'</b></div>'+
+  '<div><span>'+esc(L.experience)+'</span><b>'+esc(num(d.exp))+' '+esc(L.years)+'</b></div>'+
+  '<div style="grid-column:1/-1"><span>'+esc(L.available)+'</span><b>'+d.days.map(function(x){return L.days[x];}).join(" · ")+'</b></div></div>'+
+  '<div class="row"><div class="fee">'+money(d.fee)+'<small>'+esc(L.fee)+'</small></div>'+
+  '<button class="btn" onclick="bookDoctor('+d.id+')">'+ICONS.cal+' '+esc(L.bookNow)+'</button></div></article>';
+}
+function filteredDoctors(){
+  return state.doctors.filter(function(d){
+    return (state.deptFilter==="all"||d.dept===state.deptFilter)&&
+      d.name.toLowerCase().indexOf(state.search.toLowerCase())>-1;});
+}
+function viewDoctors(){
+  var L=t(),list=filteredDoctors();
+  var opts='<option value="all"'+(state.deptFilter==="all"?" selected":"")+'>'+esc(L.allDepts)+'</option>'+
+    DEPTS.map(function(k){return '<option value="'+k+'"'+(state.deptFilter===k?" selected":"")+'>'+esc(L.dept[k])+'</option>';}).join("");
+  return '<section><div class="panel" style="margin-bottom:16px"><h3>'+esc(L.doctorsT)+'</h3><p class="sub">'+esc(L.doctorsS)+'</p>'+
+  '<div class="toolbar" style="margin:0"><div class="search">'+ICONS.search+'<input type="text" id="docSearch" placeholder="'+esc(L.searchPh)+'" value="'+esc(state.search)+'" oninput="onSearch(this.value)"></div>'+
+  '<select style="flex:0 1 230px" onchange="state.deptFilter=this.value;render()">'+opts+'</select></div></div>'+
+  '<div class="grid doctors" id="docGrid">'+(list.length?list.map(doctorCard).join(""):'<div class="empty" style="grid-column:1/-1">'+esc(L.noDoctors)+'</div>')+'</div></section>';
+}
+function bookedSlots(doctorId,date){
+  return state.appointments.filter(function(a){return a.doctorId===Number(doctorId)&&a.date===date&&a.status!=="cancelled";})
+    .map(function(a){return a.time;});
+}
+function viewBook(){
+  var L=t(),f=state.form,doc=docById(f.doctorId)||state.doctors[0];
+  if(state.lastBooking){
+    var a=state.lastBooking,d=docById(a.doctorId);
+    return '<section class="panel success"><span class="pill green">'+ICONS.check+' '+esc(L.confirmedT)+'</span>'+
+    '<div><div class="serial-big">'+esc(a.serial)+'</div></div><p class="sub" style="max-width:520px;margin:0 auto 14px">'+esc(L.confirmedS)+'</p>'+
+    '<div style="max-width:460px;margin:0 auto;text-align:start">'+
+    '<div class="sum-line"><span>'+esc(L.patient)+'</span><b>'+esc(a.patient)+'</b></div>'+
+    '<div class="sum-line"><span>'+esc(L.doctor)+'</span><b>'+esc(d.name)+' · '+esc(L.dept[d.dept])+'</b></div>'+
+    '<div class="sum-line"><span>'+esc(L.dateLbl)+' / '+esc(L.timeLbl)+'</span><b>'+esc(fmtDate(a.date))+' · '+esc(a.time)+'</b></div>'+
+    '<div class="sum-line total"><span>'+esc(L.total)+'</span><span>'+money(a.fee+5)+'</span></div></div>'+
+    '<div class="acts"><button class="btn" onclick="go(\'queue\')">'+esc(L.viewQueue)+'</button>'+
+    '<button class="btn ghost" onclick="state.receiptId='+a.id+';go(\'receipt\')">'+esc(L.viewReceipt)+'</button>'+
+    '<button class="btn ghost" onclick="state.lastBooking=null;render()">'+esc(L.bookAnother)+'</button></div></section>';
+  }
+  var taken=bookedSlots(doc.id,f.date);
+  var docOpts=state.doctors.map(function(d){return '<option value="'+d.id+'"'+(d.id===doc.id?" selected":"")+'>'+esc(d.name)+' — '+esc(L.dept[d.dept])+' ('+money(d.fee)+')</option>';}).join("");
+  var slots=SLOTS.map(function(s){
+    var isTaken=taken.indexOf(s)>-1;
+    return '<button type="button" class="slot'+(f.slot===s?" on":"")+(isTaken?" booked":"")+'" '+(isTaken?"disabled":"")+' onclick="pickSlot(this,\''+s+'\')">'+esc(s)+'</button>';}).join("");
+  function radio(name,val,label){return '<label><input type="radio" name="'+name+'" value="'+val+'"'+(f[name]===val?" checked":"")+' onchange="state.form.'+name+'=this.value">'+esc(label)+'</label>';}
+  return '<section class="book-grid"><div class="panel"><h3>'+esc(L.bookT)+'</h3><p class="sub">'+esc(L.bookS)+'</p>'+
+  '<div class="err" id="bookErr">'+esc(L.required)+'</div>'+
+  '<div class="two"><div class="field"><label class="fl">'+esc(L.patientName)+' *</label><input type="text" value="'+esc(f.name)+'" placeholder="'+esc(L.patientNamePh)+'" oninput="state.form.name=this.value"></div>'+
+  '<div class="field"><label class="fl">'+esc(L.phone)+' *</label><input type="tel" value="'+esc(f.phone)+'" placeholder="'+esc(L.phonePh)+'" oninput="state.form.phone=this.value"></div></div>'+
+  '<div class="two"><div class="field"><label class="fl">'+esc(L.age)+'</label><input type="number" min="0" max="120" value="'+esc(f.age)+'" oninput="state.form.age=this.value"></div>'+
+  '<div class="field"><label class="fl">'+esc(L.gender)+'</label><div class="radio-row">'+radio("gender","male",L.male)+radio("gender","female",L.female)+radio("gender","other",L.other)+'</div></div></div>'+
+  '<div class="field"><label class="fl">'+esc(L.selectDoctor)+' *</label><select onchange="state.form.doctorId=Number(this.value);state.form.slot=\'\';render()">'+docOpts+'</select></div>'+
+  '<div class="field"><label class="fl">'+esc(L.date)+' *</label><input type="date" min="'+todayISO()+'" value="'+esc(f.date)+'" onchange="state.form.date=this.value;state.form.slot=\'\';render()"></div>'+
+  '<div class="field"><label class="fl">'+esc(L.timeSlot)+' *</label><div class="slots">'+slots+'</div></div>'+
+  '<div class="field"><label class="fl">'+esc(L.visitType)+'</label><div class="radio-row">'+radio("visit","firstVisit",L.firstVisit)+radio("visit","followUp",L.followUp)+radio("visit","reportReview",L.reportReview)+'</div></div>'+
+  '<div class="field"><label class="fl">'+esc(L.reason)+'</label><input type="text" value="'+esc(f.reason)+'" placeholder="'+esc(L.reasonPh)+'" oninput="state.form.reason=this.value"></div>'+
+  '<button class="btn" style="width:100%" onclick="confirmBooking()">'+ICONS.check+' '+esc(L.confirm)+'</button></div>'+
+  '<aside class="panel"><h3>'+esc(L.summary)+'</h3><p class="sub">'+esc(doc.name)+' · '+esc(L.dept[doc.dept])+'<br>'+esc(L.chamber)+' '+esc(num(doc.chamber))+' · '+esc(fmtDate(f.date))+(f.slot?' · '+esc(f.slot):'')+'</p>'+
+  '<div class="sum-line"><span>'+esc(L.fee)+'</span><b>'+money(doc.fee)+'</b></div>'+
+  '<div class="sum-line"><span>'+esc(L.regFee)+'</span><b>'+money(5)+'</b></div>'+
+  '<div class="sum-line total"><span>'+esc(L.total)+'</span><span>'+money(doc.fee+5)+'</span></div>'+
+  '<p class="sub" style="margin-top:14px"><span class="pill amber">'+esc(L.sample)+'</span></p></aside></section>';
+}
+function viewQueue(){
+  var L=t();
+  var list=state.appointments.filter(function(a){return a.date===todayISO();});
+  var serving=list.filter(function(a){return a.status==="inConsult";})[0];
+  var head='<section><div class="now"><div><div class="lbl">'+esc(L.nowServing)+'</div><div class="big">'+(serving?esc(serving.serial):"—")+'</div></div>'+
+    '<div class="sp"><b>'+(serving?esc(serving.patient):esc(L.noQueue))+'</b>'+(serving?'<div class="lbl">'+esc(docById(serving.doctorId).name)+' · '+esc(serving.time)+'</div>':"")+'</div>'+
+    '<button class="btn warn" onclick="callNext()">'+ICONS.bell+' '+esc(L.callNext)+'</button></div>'+
+    '<div class="panel" style="margin-bottom:14px"><h3>'+esc(L.queueT)+'</h3><p class="sub" style="margin:0">'+esc(L.queueS)+' · '+esc(fmtDate(todayISO()))+'</p></div>';
+  if(!list.length)return head+'<div class="empty">'+esc(L.noQueue)+'</div></section>';
+  var rows=list.map(function(a){
+    var d=docById(a.doctorId),acts="";
+    if(a.status==="waiting")acts='<button class="btn small" onclick="setStatus('+a.id+',\'inConsult\')">'+esc(L.start)+'</button><button class="btn small danger" onclick="setStatus('+a.id+',\'cancelled\')">'+esc(L.cancel)+'</button>';
+    else if(a.status==="inConsult")acts='<button class="btn small" onclick="setStatus('+a.id+',\'done\')">'+esc(L.finish)+'</button>';
+    return '<div class="qrow"><div class="serial">'+esc(a.serial)+'</div><div class="who"><b>'+esc(a.patient)+(a.age?' · '+esc(num(a.age)):"")+'</b>'+
+    '<span>'+esc(d.name)+' · '+esc(L.dept[d.dept])+' · '+esc(a.time)+' · '+esc(L[a.visit])+'</span></div>'+statusPill(a.status)+'<div class="acts">'+acts+'</div></div>';
+  }).join("");
+  return head+rows+'</section>';
+}
+function patientOptions(selected){
+  return state.appointments.filter(function(a){return a.status!=="cancelled";}).map(function(a){
+    return '<option value="'+a.id+'"'+(a.id===Number(selected)?" selected":"")+'>'+esc(a.serial)+' — '+esc(a.patient)+' ('+esc(docById(a.doctorId).name)+')</option>';}).join("");
+}
+function viewRx(){
+  var L=t(),a=apptById(state.rxId)||state.appointments[0],d=docById(a.doctorId);
+  var medRows=state.rx.meds.map(function(m,i){
+    return '<div class="med-edit"><input type="text" value="'+esc(m.name)+'" placeholder="'+esc(L.medName)+'" oninput="state.rx.meds['+i+'].name=this.value;syncRx()">'+
+    '<input type="text" value="'+esc(m.dose)+'" placeholder="'+esc(L.dose)+'" oninput="state.rx.meds['+i+'].dose=this.value;syncRx()">'+
+    '<input type="text" value="'+esc(m.duration)+'" placeholder="'+esc(L.duration)+'" oninput="state.rx.meds['+i+'].duration=this.value;syncRx()">'+
+    '<button class="btn small danger" onclick="state.rx.meds.splice('+i+',1);render()" aria-label="Remove">✕</button></div>';}).join("");
+  var paperMeds=state.rx.meds.map(function(m,i){return '<tr><td>'+num(i+1)+'. '+esc(m.name)+'</td><td>'+esc(m.dose)+'</td><td>'+esc(m.duration)+'</td></tr>';}).join("");
+  return '<section><div class="panel" style="margin-bottom:16px"><h3>'+esc(L.rxT)+'</h3><p class="sub">'+esc(L.rxS)+'</p>'+
+  '<div class="two"><div class="field"><label class="fl">'+esc(L.selectPatient)+'</label><select onchange="state.rxId=Number(this.value);render()">'+patientOptions(state.rxId)+'</select></div>'+
+  '<div class="field"><label class="fl">'+esc(L.diagnosis)+'</label><input type="text" value="'+esc(state.rx.diagnosis)+'" oninput="state.rx.diagnosis=this.value;syncRx()"></div></div>'+
+  '<label class="fl">'+esc(L.medicines)+'</label>'+medRows+
+  '<button class="btn ghost small" onclick="state.rx.meds.push({name:\'\',dose:\'\',duration:\'\'});render()">'+ICONS.plus+' '+esc(L.addMed)+'</button>'+
+  '<div class="field" style="margin-top:14px"><label class="fl">'+esc(L.advice)+'</label><textarea oninput="state.rx.advice=this.value;syncRx()">'+esc(state.rx.advice)+'</textarea></div></div>'+
+  '<div class="paper"><div class="paper-head"><div><h4>CarePoint Clinic</h4><p>'+esc(L.tag)+'</p></div>'+
+  '<div style="text-align:end"><b>'+esc(d.name)+'</b><p>'+esc(d.qual)+'<br>'+esc(L.dept[d.dept])+' · '+esc(L.chamber)+' '+esc(num(d.chamber))+'</p></div></div>'+
+  '<div class="meta"><div><b>'+esc(L.patient)+':</b> '+esc(a.patient)+(a.age?' ('+esc(num(a.age))+')':"")+'</div>'+
+  '<div><b>'+esc(L.serial)+':</b> '+esc(a.serial)+'</div>'+
+  '<div><b>'+esc(L.dateLbl)+':</b> '+esc(fmtDate(a.date))+'</div>'+
+  '<div><b>'+esc(L.diagnosis)+':</b> <span id="rxDiag">'+esc(state.rx.diagnosis)+'</span></div></div>'+
+  '<div class="rx">Rx</div><table class="med-table"><thead><tr><th>'+esc(L.medName)+'</th><th>'+esc(L.dose)+'</th><th>'+esc(L.duration)+'</th></tr></thead><tbody id="rxMeds">'+paperMeds+'</tbody></table>'+
+  '<p style="font-size:.93rem"><b>'+esc(L.advice)+':</b> <span id="rxAdvice">'+esc(state.rx.advice)+'</span></p>'+
+  '<div class="sign"><span class="line">'+esc(d.name)+'<br>'+esc(L.doctorSign)+'</span></div>'+
+  '<div class="disclaimer">'+esc(L.disclaimer)+'</div></div>'+
+  '<div class="paper-acts"><button class="btn" onclick="downloadRx()">'+ICONS.download+' '+esc(L.downloadRx)+'</button></div></section>';
+}
+function viewReceipt(){
+  var L=t(),a=apptById(state.receiptId)||state.appointments[0],d=docById(a.doctorId);
+  var pays=["cash","card","mobile"].map(function(p){
+    return '<label><input type="radio" name="pay" value="'+p+'"'+(state.payMethod===p?" checked":"")+' onchange="state.payMethod=this.value;render()">'+esc(L[p])+'</label>';}).join("");
+  return '<section><div class="panel" style="margin-bottom:16px"><h3>'+esc(L.receiptT)+'</h3><p class="sub">'+esc(L.receiptS)+'</p>'+
+  '<div class="two"><div class="field"><label class="fl">'+esc(L.selectPatient)+'</label><select onchange="state.receiptId=Number(this.value);render()">'+patientOptions(state.receiptId)+'</select></div>'+
+  '<div class="field"><label class="fl">'+esc(L.payment)+'</label><div class="radio-row">'+pays+'</div></div></div></div>'+
+  '<div class="paper"><div class="paper-head"><div><h4>CarePoint Clinic</h4><p>'+esc(L.receiptT)+'</p></div>'+
+  '<span class="pill green" style="font-size:.9rem;padding:7px 16px">'+esc(L.paid)+'</span></div>'+
+  '<div class="meta"><div><b>'+esc(L.receiptNo)+':</b> RCPT-'+String(a.id).padStart(4,"0")+'</div>'+
+  '<div><b>'+esc(L.dateLbl)+':</b> '+esc(fmtDate(a.date))+' · '+esc(a.time)+'</div>'+
+  '<div><b>'+esc(L.patient)+':</b> '+esc(a.patient)+'</div>'+
+  '<div><b>'+esc(L.serial)+':</b> '+esc(a.serial)+'</div>'+
+  '<div><b>'+esc(L.doctor)+':</b> '+esc(d.name)+'</div>'+
+  '<div><b>'+esc(L.department)+':</b> '+esc(L.dept[d.dept])+'</div></div>'+
+  '<div class="sum-line"><span>'+esc(L.fee)+'</span><b>'+money(a.fee)+'</b></div>'+
+  '<div class="sum-line"><span>'+esc(L.regFee)+'</span><b>'+money(5)+'</b></div>'+
+  '<div class="sum-line"><span>'+esc(L.payment)+'</span><b>'+esc(L[state.payMethod])+'</b></div>'+
+  '<div class="sum-line total"><span>'+esc(L.total)+'</span><span>'+money(a.fee+5)+'</span></div>'+
+  '<p class="sub" style="text-align:center;margin:18px 0 0">'+esc(L.thankYou)+'</p></div>'+
+  '<div class="paper-acts"><button class="btn" onclick="downloadReceipt()">'+ICONS.download+' '+esc(L.downloadReceipt)+'</button></div></section>';
+}
+function viewAdmin(){
+  var L=t(),nd=state.newDoc;
+  var today=state.appointments.filter(function(a){return a.date===todayISO()&&a.status!=="cancelled";});
+  var byDept=DEPTS.map(function(k){
+    return {k:k,n:today.filter(function(a){return docById(a.doctorId).dept===k;}).length};}).filter(function(x){return x.n>0;});
+  var max=Math.max.apply(null,byDept.map(function(x){return x.n;}).concat([1]));
+  var bars=byDept.map(function(x){
+    return '<div class="bar-row"><span>'+esc(L.dept[x.k])+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(x.n/max*100)+'%"></div></div><b>'+num(x.n)+'</b></div>';}).join("");
+  var recent=state.appointments.slice(-6).reverse().map(function(a){
+    var d=docById(a.doctorId);
+    return '<div class="r"><div><b>'+esc(a.serial)+' · '+esc(a.patient)+'</b><small>'+esc(d.name)+' · '+esc(fmtDate(a.date))+' · '+esc(a.time)+'</small></div><div>'+statusPill(a.status)+' <b>'+money(a.fee+5)+'</b></div></div>';}).join("");
+  function stat(icon,color,val,label){return '<div class="stat"><div class="ic" style="background:'+color+'22;color:'+color+'">'+icon+'</div><b>'+val+'</b><span>'+esc(label)+'</span></div>';}
+  var deptOpts=DEPTS.map(function(k){return '<option value="'+k+'"'+(nd.dept===k?" selected":"")+'>'+esc(L.dept[k])+'</option>';}).join("");
+  return '<section><div class="panel" style="margin-bottom:16px"><h3>'+esc(L.adminT)+'</h3><p class="sub" style="margin:0">'+esc(L.adminS)+'</p></div>'+
+  '<div class="stats">'+stat(ICONS.users,"#0b7a75",num(state.doctors.length),L.statDoctors)+
+  stat(ICONS.cal,"#2563eb",num(today.length),L.statToday)+
+  stat(ICONS.queue,"#d97706",num(waitingCount()),L.statWaiting)+
+  stat(ICONS.receipt,"#15803d",money(revenueToday()),L.statRevenue)+'</div>'+
+  '<div class="admin-grid"><div><div class="panel" style="margin-bottom:16px"><h3>'+esc(L.deptLoad)+'</h3><p class="sub">'+esc(fmtDate(todayISO()))+'</p>'+bars+'</div>'+
+  '<div class="panel"><h3>'+esc(L.recent)+'</h3><div class="recent">'+recent+'</div></div></div>'+
+  '<div class="panel"><h3>'+esc(L.addDoctor)+'</h3><p class="sub">'+esc(L.sample)+'</p>'+
+  '<div class="err" id="docErr">'+esc(L.fillDoctor)+'</div>'+
+  '<div class="field"><label class="fl">'+esc(L.doctorName)+' *</label><input type="text" value="'+esc(nd.name)+'" placeholder="'+esc(L.doctorNamePh)+'" oninput="state.newDoc.name=this.value"></div>'+
+  '<div class="field"><label class="fl">'+esc(L.department)+'</label><select onchange="state.newDoc.dept=this.value">'+deptOpts+'</select></div>'+
+  '<div class="field"><label class="fl">'+esc(L.qualification)+' *</label><input type="text" value="'+esc(nd.qual)+'" placeholder="'+esc(L.qualPh)+'" oninput="state.newDoc.qual=this.value"></div>'+
+  '<div class="two"><div class="field"><label class="fl">'+esc(L.chamberNo)+' *</label><input type="text" value="'+esc(nd.chamber)+'" oninput="state.newDoc.chamber=this.value"></div>'+
+  '<div class="field"><label class="fl">'+esc(L.fee)+' ($) *</label><input type="number" min="1" value="'+esc(nd.fee)+'" oninput="state.newDoc.fee=this.value"></div></div>'+
+  '<button class="btn" style="width:100%" onclick="addDoctor()">'+ICONS.plus+' '+esc(L.addBtn)+'</button></div></div></section>';
+}
+/* ============ actions ============ */
+function go(view){state.view=view;render();window.scrollTo({top:0,behavior:"smooth"});}
+function setLang(lang){state.lang=lang;render();}
+function onSearch(v){state.search=v;var list=filteredDoctors(),L=t();
+  document.getElementById("docGrid").innerHTML=list.length?list.map(doctorCard).join(""):'<div class="empty" style="grid-column:1/-1">'+esc(L.noDoctors)+'</div>';}
+function bookDoctor(id){state.form.doctorId=id;state.form.slot="";state.lastBooking=null;go("book");}
+function pickSlot(el,slot){state.form.slot=slot;
+  var all=el.parentNode.querySelectorAll(".slot");for(var i=0;i<all.length;i++)all[i].classList.remove("on");el.classList.add("on");}
+function confirmBooking(){
+  var f=state.form,L=t();
+  if(!f.name.trim()||!f.phone.trim()||!f.date||!f.slot){document.getElementById("bookErr").classList.add("show");return;}
+  var doc=docById(f.doctorId),prefix=DEPT_PREFIX[doc.dept];
+  var count=state.appointments.filter(function(a){return a.doctorId===doc.id&&a.date===f.date&&a.status!=="cancelled";}).length;
+  var appt={id:state.nextApptId++,serial:prefix+"-"+String(count+1).padStart(2,"0"),patient:f.name.trim(),
+    age:f.age?Number(f.age):"",gender:f.gender,doctorId:doc.id,date:f.date,time:f.slot,
+    status:"waiting",visit:f.visit,fee:doc.fee,phone:f.phone.trim(),reason:f.reason.trim()};
+  state.appointments.push(appt);state.lastBooking=appt;state.receiptId=appt.id;state.rxId=appt.id;
+  state.form.name="";state.form.phone="";state.form.age="";state.form.slot="";state.form.reason="";
+  render();window.scrollTo({top:0,behavior:"smooth"});
+}
+function setStatus(id,status){
+  if(status==="inConsult")state.appointments.forEach(function(a){if(a.status==="inConsult")a.status="done";});
+  var a=apptById(id);if(a)a.status=status;render();
+}
+function callNext(){
+  var L=t(),next=state.appointments.filter(function(a){return a.date===todayISO()&&a.status==="waiting";})[0];
+  if(!next){toast(L.queueDone);return;}
+  state.appointments.forEach(function(a){if(a.status==="inConsult")a.status="done";});
+  next.status="inConsult";render();toast(L.nextCalled+" "+next.serial+" — "+next.patient);
+}
+function addDoctor(){
+  var nd=state.newDoc,L=t();
+  if(!nd.name.trim()||!nd.qual.trim()||!nd.chamber.trim()||!Number(nd.fee)){
+    document.getElementById("docErr").classList.add("show");return;}
+  var id=Math.max.apply(null,state.doctors.map(function(d){return d.id;}))+1;
+  state.doctors.push({id:id,name:nd.name.trim(),dept:nd.dept,qual:nd.qual.trim(),chamber:nd.chamber.trim(),
+    fee:Number(nd.fee),rating:"5.0",exp:1,days:[0,1,2,3,4,6]});
+  state.newDoc={name:"",dept:"general",qual:"",chamber:"",fee:""};
+  render();toast(L.doctorAdded);
+}
+function syncRx(){
+  var d=document.getElementById("rxDiag"),a=document.getElementById("rxAdvice"),m=document.getElementById("rxMeds");
+  if(d)d.textContent=state.rx.diagnosis;if(a)a.textContent=state.rx.advice;
+  if(m)m.innerHTML=state.rx.meds.map(function(x,i){return '<tr><td>'+num(i+1)+'. '+esc(x.name)+'</td><td>'+esc(x.dose)+'</td><td>'+esc(x.duration)+'</td></tr>';}).join("");
+}
+function downloadText(filename,text){
+  var blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},500);
+}
+function downloadRx(){
+  var L=t(),a=apptById(state.rxId),d=docById(a.doctorId);
+  var lines=["CarePoint Clinic — "+L.rxT,"================================",
+    L.doctor+": "+d.name+" ("+d.qual+")",L.department+": "+L.dept[d.dept]+" · "+L.chamber+" "+d.chamber,
+    L.patient+": "+a.patient+(a.age?" ("+a.age+")":""),L.serial+": "+a.serial,L.dateLbl+": "+fmtDate(a.date),
+    L.diagnosis+": "+state.rx.diagnosis,"","Rx"];
+  state.rx.meds.forEach(function(m,i){lines.push((i+1)+". "+m.name+"  |  "+m.dose+"  |  "+m.duration);});
+  lines.push("",L.advice+": "+state.rx.advice,"",d.name+" — "+L.doctorSign,"",L.disclaimer);
+  downloadText("prescription-"+a.serial+".txt",lines.join("\n"));
+}
+function downloadReceipt(){
+  var L=t(),a=apptById(state.receiptId),d=docById(a.doctorId);
+  var lines=["CarePoint Clinic — "+L.receiptT,"================================",
+    L.receiptNo+": RCPT-"+String(a.id).padStart(4,"0"),L.dateLbl+": "+fmtDate(a.date)+" · "+a.time,
+    L.patient+": "+a.patient,L.serial+": "+a.serial,L.doctor+": "+d.name,L.department+": "+L.dept[d.dept],
+    "--------------------------------",L.fee+": $"+a.fee,L.regFee+": $5",
+    L.payment+": "+L[state.payMethod],L.total+": $"+(a.fee+5),"",L.thankYou];
+  downloadText("receipt-"+a.serial+".txt",lines.join("\n"));
+}
+/* ============ render ============ */
+function render(){
+  var L=t();
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir=(state.lang==="ar"||state.lang==="ur")?"rtl":"ltr";
+  var langs=LANGS.map(function(x){return '<button class="lang-btn'+(state.lang===x[0]?" on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>';}).join("");
+  var nav=[["doctors",ICONS.users,L.navDoctors],["book",ICONS.cal,L.navBook],["queue",ICONS.queue,L.navQueue],
+    ["rx",ICONS.rx,L.navRx],["receipt",ICONS.receipt,L.navReceipt],["admin",ICONS.chart,L.navAdmin]]
+    .map(function(n){return '<button class="nav-btn'+(state.view===n[0]?" on":"")+'" onclick="go(\''+n[0]+'\')">'+n[1]+esc(n[2])+'</button>';}).join("");
+  var todayCount=state.appointments.filter(function(a){return a.date===todayISO()&&a.status!=="cancelled";}).length;
+  var body=state.view==="doctors"?viewDoctors():state.view==="book"?viewBook():state.view==="queue"?viewQueue():
+    state.view==="rx"?viewRx():state.view==="receipt"?viewReceipt():viewAdmin();
+  document.getElementById("app").innerHTML=
+  '<header class="topbar"><div class="topbar-in"><div class="brand"><div class="brand-mark">'+ICONS.cross+'</div>'+
+  '<div><h1>CarePoint Clinic</h1><p>'+esc(L.tag)+'</p></div><span class="sample-badge">'+esc(L.sample)+'</span></div>'+
+  '<div class="langs">'+langs+'</div></div></header>'+
+  '<main class="wrap"><section class="hero"><h2>'+esc(L.heroT)+'</h2><p>'+esc(L.heroS)+'</p>'+
+  '<div class="hero-stats"><div class="hstat"><b>'+num(state.doctors.length)+'</b><span>'+esc(L.statDoctors)+'</span></div>'+
+  '<div class="hstat"><b>'+num(todayCount)+'</b><span>'+esc(L.statToday)+'</span></div>'+
+  '<div class="hstat"><b>'+num(waitingCount())+'</b><span>'+esc(L.statWaiting)+'</span></div>'+
+  '<div class="hstat"><b>'+money(revenueToday())+'</b><span>'+esc(L.statRevenue)+'</span></div></div></section>'+
+  '<nav class="nav">'+nav+'</nav>'+body+
+  '<footer>'+esc(L.footer)+'</footer></main>';
+}
+render();
+</script>
+</body>
+</html>

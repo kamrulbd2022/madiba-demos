@@ -1,0 +1,1682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>NewsDesk Pro — News Portal Demo</title>
+<meta name="description" content="A polished generic news portal demo with ticker, categories, article view, photo-card generator and admin preview. All stories are fictional sample content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,500&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Serif+Arabic:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfaf7; --surface:#ffffff; --surface2:#f2efe8; --ink:#17181c; --muted:#62666f;
+  --line:#dedbd2; --line2:#c9c5b8; --red:#c8102e; --red-dark:#9d0c24; --navy:#14213d;
+  --gold:#b98a1c; --green:#137547; --blue:#1756a9; --purple:#6b3fa0; --teal:#0f766e; --orange:#c2510a;
+  --shadow:0 10px 30px rgba(23,24,28,.08); --radius:14px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#111216;--surface:#1a1b21;--surface2:#22232b;--ink:#f2f1ec;--muted:#a7abb6;--line:#2e303a;--line2:#3d3f4c;--navy:#dbe6ff;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:99}
+.skip:focus{left:8px;top:8px}
+.wrap{width:min(1180px,100% - 32px);max-width:calc(100vw - 32px);margin-inline:auto}
+@media(min-width:720px){.wrap{width:min(1180px,100% - 48px)}}
+
+/* utility bar */
+.utility{background:var(--navy);color:#eef2ff;font-size:.78rem}
+@media(prefers-color-scheme:dark){.utility{background:#0b0c10;color:#dbe6ff;border-bottom:1px solid var(--line)}}
+.utility .wrap{display:flex;align-items:center;gap:10px;min-height:38px;padding-block:4px;flex-wrap:wrap}
+.utility .date{font-weight:600;letter-spacing:.02em}
+.sample-badge{background:#ffd166;color:#3a2a00;font-weight:800;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.utility .spacer{flex:1}
+.util-btn{background:transparent;border:1px solid rgba(255,255,255,.45);color:inherit;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700;font-size:.78rem}
+.util-btn:hover{background:rgba(255,255,255,.14)}
+.util-btn[aria-pressed="true"]{background:#fff;color:#14213d}
+
+/* masthead */
+.masthead{border-bottom:3px double var(--line2);padding:22px 0 16px;text-align:center;position:relative}
+.masthead .kicker{font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin:0 0 4px}
+.logo{font-family:"Newsreader",Georgia,serif;font-weight:800;font-size:clamp(2.4rem,9vw,4.4rem);line-height:.95;letter-spacing:-.02em;margin:0}
+.logo span{color:var(--red)}
+.tagline{margin:8px auto 0;color:var(--muted);font-size:.92rem;max-width:560px}
+.mast-meta{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--muted);font-weight:600}
+.mast-meta b{color:var(--ink)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:4px}
+.nav-scroll{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+.nav-scroll::-webkit-scrollbar{display:none}
+.nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 9px;min-height:44px;font-weight:700;font-size:.86rem;white-space:nowrap;color:var(--muted)}
+.nav button:hover{color:var(--ink)}
+.nav button.active{color:var(--red);border-bottom-color:var(--red)}
+.search-toggle{flex:none;background:var(--ink);color:var(--paper);border:0;border-radius:999px;min-width:44px;min-height:44px;font-size:1.05rem;display:grid;place-items:center;margin:4px 0}
+.searchbar{display:none;border-top:1px solid var(--line);padding:12px 0}
+.searchbar.open{display:block}
+.searchbar .row{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input{flex:1 1 220px;min-height:48px;border:1.5px solid var(--line2);border-radius:10px;background:var(--surface);padding:10px 14px;font-size:1rem}
+.searchbar select{min-height:48px;border:1.5px solid var(--line2);border-radius:10px;background:var(--surface);padding:10px 12px;font-weight:600}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px 20px;min-height:48px;font-weight:800}
+.btn:hover{background:var(--red-dark)}
+.btn.secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--line2)}
+.btn.secondary:hover{border-color:var(--ink)}
+.btn.navy{background:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.btn.navy{background:#2b3d63}}
+
+/* ticker */
+.ticker{display:flex;align-items:stretch;background:var(--ink);color:var(--paper);overflow:hidden}
+.ticker-label{flex:none;background:var(--red);color:#fff;font-weight:900;letter-spacing:.1em;font-size:.75rem;text-transform:uppercase;display:flex;align-items:center;gap:7px;padding:0 14px;min-height:48px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.ticker-headline{flex:1;min-width:0;background:none;border:0;color:inherit;font-weight:600;font-size:.9rem;text-align:start;padding:8px 14px;min-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker-headline:hover{text-decoration:underline}
+.ticker-headline.swap{animation:swap .35s ease}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ticker-next{flex:none;background:none;border:0;border-inline-start:1px solid rgba(128,128,128,.4);color:inherit;min-width:48px;min-height:48px;font-size:1.2rem}
+.ticker-count{flex:none;align-self:center;font-size:.72rem;font-weight:800;opacity:.7;padding-inline-end:4px}
+
+/* sections */
+main{padding-bottom:56px}
+.section{margin-top:34px}
+.section-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}
+.section-head h2{font-family:"Newsreader",Georgia,serif;font-size:1.7rem;margin:0;line-height:1.1}
+.section-head .note{color:var(--muted);font-size:.85rem;margin-inline-start:auto}
+.cat{font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.cat.World{color:var(--blue)} .cat.Business{color:var(--green)} .cat.Technology{color:var(--purple)}
+.cat.Sports{color:var(--orange)} .cat.Culture{color:#b03060} .cat.Local{color:var(--teal)}
+.meta{font-size:.78rem;color:var(--muted);font-weight:600}
+.sample-tag{display:inline-block;background:var(--surface2);border:1px dashed var(--line2);color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;vertical-align:middle}
+
+/* cover art */
+.cover{position:relative;overflow:hidden;border-radius:var(--radius);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;isolation:isolate}
+.cover::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px);z-index:0}
+.cover::after{content:attr(data-letter);position:absolute;inset-inline-end:-6px;top:-28px;font-family:"Newsreader",Georgia,serif;font-weight:800;font-size:9rem;line-height:1;color:rgba(255,255,255,.16);z-index:0}
+.cover>*{position:relative;z-index:1}
+.cover .cover-cat{font-size:.68rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.32);align-self:flex-start;padding:4px 9px;border-radius:999px}
+.cover .cover-note{font-size:.72rem;opacity:.85;margin-top:6px;font-weight:600;max-width:100%;overflow-wrap:break-word}
+.c-World{background:#1756a9}.c-Business{background:#137547}.c-Technology{background:#4c2a85}
+.c-Sports{background:#b34a08}.c-Culture{background:#8e2450}.c-Local{background:#0b5e57}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:24px}
+.hero>*,.grid>*,.split>*,.admin-grid>*,.features>*,.gen-layout>*{min-width:0}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+.featured{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);text-align:start;padding:0;width:100%;max-width:100%;display:block}
+.featured .cover{border-radius:0;aspect-ratio:16/8.2;min-height:210px}
+.featured-body{padding:20px 22px 22px}
+.featured h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.7rem,5.4vw,2.6rem);line-height:1.08;margin:8px 0 10px;letter-spacing:-.01em;overflow-wrap:break-word}
+.featured p{color:var(--muted);font-size:1.02rem;margin:0 0 14px}
+.featured:hover h1,.card:hover h3,.top-item:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.top-stories{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.top-stories h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px;color:var(--red)}
+.top-item{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;min-height:44px}
+.top-item:first-of-type{border-top:0}
+.top-item .num{font-family:"Newsreader",serif;font-weight:800;color:var(--line2);font-size:1.3rem;float:inline-start;margin-inline-end:12px;line-height:1.1}
+.top-item h3{font-family:"Newsreader",Georgia,serif;font-size:1.08rem;line-height:1.25;margin:3px 0 4px}
+
+/* ad slots */
+.ad{margin-top:26px;border:1.5px dashed var(--line2);border-radius:var(--radius);background:var(--surface2);color:var(--muted);text-align:center;padding:20px 16px}
+.ad .ad-label{font-size:.65rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.ad .ad-size{font-family:"Newsreader",serif;font-size:1.25rem;color:var(--ink);margin:4px 0 2px}
+.ad p{margin:0;font-size:.82rem}
+.ad.leaderboard{padding:26px 16px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:start;padding:0;width:100%;display:flex;flex-direction:column;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .cover{border-radius:0;aspect-ratio:16/8}
+.card .cover::after{font-size:6rem;top:-18px}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{font-family:"Newsreader",Georgia,serif;font-size:1.28rem;line-height:1.2;margin:0}
+.card p{color:var(--muted);font-size:.92rem;margin:0;flex:1}
+.empty{border:1.5px dashed var(--line2);border-radius:16px;padding:36px 20px;text-align:center;color:var(--muted);background:var(--surface)}
+.empty strong{display:block;color:var(--ink);font-family:"Newsreader",serif;font-size:1.3rem;margin-bottom:6px}
+
+/* two col: generator + sidebar */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{font-family:"Newsreader",serif;font-size:1.35rem;margin:0 0 6px}
+.panel .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:700;font-size:.85rem;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;border:1.5px solid var(--line2);border-radius:10px;background:var(--paper);padding:10px 12px;font-size:1rem}
+.field textarea{min-height:84px;resize:vertical}
+.field-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:560px){.field-row{grid-template-columns:1fr 1fr}}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:12px;border:3px solid transparent;padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
+.gen-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:640px){.gen-layout{grid-template-columns:1fr 1fr}}
+.photocard{aspect-ratio:1/1;border-radius:16px;color:#fff;padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
+.photocard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px)}
+.photocard>*{position:relative;z-index:1}
+.pc-brand{display:flex;justify-content:space-between;align-items:center;font-family:"Newsreader",serif;font-weight:800;font-size:1.15rem}
+.pc-brand .pc-cat{font-family:"Libre Franklin",sans-serif;font-size:.65rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.35);padding:4px 9px;border-radius:999px}
+.pc-headline{font-family:"Newsreader",serif;font-weight:700;font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.18;margin:auto 0 12px}
+.pc-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.45);padding-top:12px;font-size:.8rem;font-weight:700;flex-wrap:wrap}
+.gen-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* newsletter */
+.newsletter{background:var(--navy);color:#eef2ff;border-radius:18px;padding:24px 20px}
+@media(prefers-color-scheme:dark){.newsletter{background:#1c2a4a}}
+.newsletter h3{font-family:"Newsreader",serif;font-size:1.5rem;margin:0 0 6px;color:#fff}
+.newsletter p{color:#c6d2ee;font-size:.92rem;margin:0 0 16px}
+.newsletter .row{display:flex;gap:8px;flex-wrap:wrap}
+.newsletter input{flex:1 1 200px;min-height:48px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;padding:10px 14px}
+.newsletter input::placeholder{color:#aebadd}
+.form-msg{font-size:.85rem;font-weight:700;margin:12px 0 0;min-height:1.2em}
+.side-ad{margin-top:18px}
+
+/* features strip */
+.features{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:620px){.features{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.features{grid-template-columns:repeat(4,1fr)}}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.feature .f-icon{width:42px;height:42px;border-radius:11px;background:var(--surface2);display:grid;place-items:center;font-size:1.25rem;margin-bottom:10px}
+.feature h3{margin:0 0 4px;font-size:1rem}
+.feature p{margin:0;color:var(--muted);font-size:.88rem}
+
+/* article view */
+[hidden]{display:none!important}
+.back-btn{background:none;border:1.5px solid var(--line2);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:800;margin:22px 0 18px}
+.back-btn:hover{border-color:var(--ink)}
+.article{max-width:760px;margin-inline:auto}
+.article h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;margin:10px 0 12px;letter-spacing:-.01em}
+.article .standfirst{font-size:1.15rem;color:var(--muted);font-family:"Newsreader",serif;font-style:italic;margin:0 0 18px}
+.byline{display:flex;align-items:center;gap:12px;border-block:1px solid var(--line);padding:12px 0;margin-bottom:20px;flex-wrap:wrap}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+@media(prefers-color-scheme:dark){.avatar{background:#2b3d63}}
+.byline .who{font-weight:800}
+.byline .when{color:var(--muted);font-size:.82rem}
+.article .cover{aspect-ratio:16/8.5;margin-bottom:24px}
+.article .cover::after{font-size:11rem}
+.article-body{font-family:"Newsreader",Georgia,serif;font-size:1.14rem;line-height:1.75}
+.article-body p{margin:0 0 1.1em}
+.article-body p:first-of-type::first-letter{font-size:3.1em;float:inline-start;line-height:.85;padding:4px 0 0 0;padding-inline-end:10px;font-weight:800;color:var(--red)}
+.pullquote{border-block:2px solid var(--ink);padding:16px 4px;margin:26px 0;font-family:"Newsreader",serif;font-size:1.45rem;line-height:1.35;font-weight:600;text-align:center}
+.related{margin-top:38px}
+
+/* admin */
+.admin-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 6px}
+.admin-head h1{font-family:"Newsreader",serif;font-size:2rem;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+@media(min-width:820px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat .n{font-family:"Newsreader",serif;font-size:2rem;font-weight:800;line-height:1}
+.stat .l{color:var(--muted);font-size:.8rem;font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:.07em}
+.stat .d{font-size:.8rem;font-weight:700;color:var(--green);margin-top:3px}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:920px){.admin-grid{grid-template-columns:1.7fr 1fr}}
+.admin-list{display:flex;flex-direction:column}
+.admin-row{display:flex;gap:12px;align-items:center;padding:13px 2px;border-top:1px solid var(--line)}
+.admin-row:first-child{border-top:0}
+.admin-row .thumb{width:52px;height:52px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-family:"Newsreader",serif;font-weight:800;font-size:1.3rem}
+.admin-row .grow{flex:1;min-width:0}
+.admin-row h4{margin:2px 0;font-size:.98rem;line-height:1.3}
+.status{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;flex:none}
+.status.Published{background:#e2f2e7;color:#0d5c34}
+.status.Draft{background:var(--surface2);color:var(--muted);border:1px solid var(--line2)}
+@media(prefers-color-scheme:dark){.status.Published{background:#123626;color:#7fd6a4}}
+.icon-btn{background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:1rem;flex:none}
+.icon-btn:hover{border-color:var(--red);color:var(--red)}
+.bar-row{display:grid;grid-template-columns:86px 1fr 34px;gap:10px;align-items:center;font-size:.85rem;font-weight:600;padding:5px 0}
+.bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--red)}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--paper);font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.langbar{background:var(--surface);border-bottom:1px solid var(--line)}
+.langbar .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:10px}
+.langbar .lang-label{font-weight:900;font-size:.85rem;display:flex;align-items:center;gap:6px}
+.lang-btn{background:var(--paper);border:1.5px solid var(--line2);border-radius:999px;padding:10px 18px;min-height:48px;font-weight:800;font-size:.95rem}
+.lang-btn:hover{border-color:var(--ink)}
+.lang-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+html[lang="ar"] body{font-family:"Noto Sans Arabic","Libre Franklin",system-ui,sans-serif}
+html[lang="hi"] body{font-family:"Noto Sans Devanagari","Libre Franklin",system-ui,sans-serif}
+html[lang="bn"] body{font-family:"Noto Sans Bengali","Libre Franklin",system-ui,sans-serif}
+html[lang="ar"] .logo,html[lang="ar"] .featured h1,html[lang="ar"] .card h3,html[lang="ar"] .top-item h3,html[lang="ar"] .section-head h2,html[lang="ar"] .article h1,html[lang="ar"] .article-body,html[lang="ar"] .pc-headline,html[lang="ar"] .panel h3,html[lang="ar"] .newsletter h3,html[lang="ar"] .admin-head h1,html[lang="ar"] .stat .n,html[lang="ar"] .foot-logo,html[lang="ar"] .ad .ad-size,html[lang="ar"] .empty strong,html[lang="ar"] .pullquote{font-family:"Noto Serif Arabic",Georgia,serif}
+html[lang="hi"] .logo,html[lang="hi"] .featured h1,html[lang="hi"] .card h3,html[lang="hi"] .top-item h3,html[lang="hi"] .section-head h2,html[lang="hi"] .article h1,html[lang="hi"] .article-body,html[lang="hi"] .pc-headline,html[lang="hi"] .panel h3,html[lang="hi"] .newsletter h3,html[lang="hi"] .admin-head h1,html[lang="hi"] .stat .n,html[lang="hi"] .foot-logo,html[lang="hi"] .ad .ad-size,html[lang="hi"] .empty strong,html[lang="hi"] .pullquote{font-family:"Noto Serif Devanagari",Georgia,serif}
+html[lang="bn"] .logo,html[lang="bn"] .featured h1,html[lang="bn"] .card h3,html[lang="bn"] .top-item h3,html[lang="bn"] .section-head h2,html[lang="bn"] .article h1,html[lang="bn"] .article-body,html[lang="bn"] .pc-headline,html[lang="bn"] .panel h3,html[lang="bn"] .newsletter h3,html[lang="bn"] .admin-head h1,html[lang="bn"] .stat .n,html[lang="bn"] .foot-logo,html[lang="bn"] .ad .ad-size,html[lang="bn"] .empty strong,html[lang="bn"] .pullquote{font-family:"Noto Serif Bengali",Georgia,serif}
+html[lang="ar"] *,html[lang="hi"] *,html[lang="bn"] *,html[lang="ur"] *{letter-spacing:normal!important}
+html[lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Sans Arabic",system-ui,sans-serif;line-height:2}
+html[lang="ur"] .logo,html[lang="ur"] .featured h1,html[lang="ur"] .card h3,html[lang="ur"] .top-item h3,html[lang="ur"] .section-head h2,html[lang="ur"] .article h1,html[lang="ur"] .article-body,html[lang="ur"] .pc-headline,html[lang="ur"] .panel h3,html[lang="ur"] .newsletter h3,html[lang="ur"] .admin-head h1,html[lang="ur"] .stat .n,html[lang="ur"] .foot-logo,html[lang="ur"] .ad .ad-size,html[lang="ur"] .empty strong,html[lang="ur"] .pullquote,html[lang="ur"] .sec-item h3,html[lang="ur"] .op-card h3,html[lang="ur"] .video-body h3{font-family:"Noto Nastaliq Urdu",serif;line-height:1.9}
+html[lang="ur"] .nav button,html[lang="ur"] .ticker-headline,html[lang="ur"] .lang-btn{line-height:1.9}
+html[lang="ur"] .article-body p:first-of-type::first-letter{font-size:1em;float:none;padding:0;color:inherit;font-weight:inherit}
+footer{border-top:3px double var(--line2);margin-top:10px;padding:28px 0 40px;color:var(--muted);font-size:.88rem}
+footer .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:760px){footer .cols{grid-template-columns:2fr 1fr 1fr}}
+footer h4{color:var(--ink);margin:0 0 8px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+footer button{background:none;border:0;padding:6px 0;min-height:36px;color:var(--muted);font-weight:600;text-align:start}
+footer button:hover{color:var(--red)}
+.foot-logo{font-family:"Newsreader",serif;font-weight:800;font-size:1.7rem;color:var(--ink)}
+.foot-logo span{color:var(--red)}
+.legal{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+
+/* realistic newsroom additions */
+.edition{opacity:.85;font-weight:600}
+.live-clock{font-variant-numeric:tabular-nums;font-weight:800}
+.infostrip{border-bottom:1px solid var(--line);background:var(--surface);font-size:.82rem}
+.infostrip .wrap{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.info-item{display:flex;align-items:center;gap:7px;padding:9px 14px;border-inline-end:1px solid var(--line);font-weight:600;min-height:44px}
+.info-item:first-child{padding-inline-start:0}
+.info-item .lab{color:var(--muted);font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.up{color:var(--green);font-weight:800}.down{color:var(--red);font-weight:800}
+.infostrip .sample-tag{align-self:center;margin-inline-start:auto}
+.ticker-time{font-variant-numeric:tabular-nums;opacity:.75;font-weight:800;margin-inline-end:8px}
+.secondary{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:18px;border-block:2px solid var(--ink)}
+@media(min-width:820px){.secondary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sec-item{display:flex;gap:12px;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:14px 4px;min-height:44px;width:100%}
+@media(min-width:820px){.sec-item{border-top:0;border-inline-start:1px solid var(--line);padding:14px 16px}.sec-item:first-child{border-inline-start:0;padding-inline-start:4px}}
+.sec-item .thumb{width:76px;height:64px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-family:"Newsreader",serif;font-weight:800;font-size:1.5rem}
+.sec-item h3{font-family:"Newsreader",Georgia,serif;font-size:1.05rem;line-height:1.25;margin:2px 0 4px}
+.sec-item:hover h3{text-decoration:underline;text-underline-offset:3px}
+.live-box{margin-top:16px;border-top:2px solid var(--red);padding-top:12px}
+.live-box h2{color:var(--red)}
+.live-item{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px dotted var(--line2);font-size:.88rem;width:100%;text-align:start;background:none;border-inline:0;border-bottom:0;min-height:44px}
+.live-item:first-of-type{border-top:0}
+.live-item time{font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+.live-item:hover span{text-decoration:underline;text-underline-offset:3px}
+.op-photo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:900px){.op-photo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.op-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:620px){.op-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.op-card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:16px;text-align:start;width:100%}
+.op-card h3{font-family:"Newsreader",Georgia,serif;font-size:1.18rem;line-height:1.25;margin:8px 0 6px}
+.op-card p{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.op-who{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.88rem}
+.op-who .avatar{width:38px;height:38px;font-size:.85rem;background:var(--gold)}
+.op-who small{display:block;color:var(--muted);font-weight:600}
+.photo-day{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0}
+.photo-day svg{display:block;width:100%;height:auto}
+.photo-day figcaption{padding:12px 16px 16px;font-size:.88rem;color:var(--muted)}
+.photo-day figcaption b{color:var(--ink);font-family:"Newsreader",serif;font-size:1.05rem;display:block;margin-bottom:3px}
+.video-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:720px){.video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.video-card{background:#101116;color:#fff;border:0;border-radius:16px;overflow:hidden;text-align:start;padding:0;width:100%}
+.video-thumb{position:relative;aspect-ratio:16/9;display:grid;place-items:center}
+.video-thumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 14px)}
+.play{position:relative;width:58px;height:58px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:1.3rem;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.video-card:hover .play{background:var(--red-dark)}
+.duration{position:absolute;bottom:10px;inset-inline-end:10px;background:rgba(0,0,0,.75);padding:2px 8px;border-radius:6px;font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums}
+.video-body{padding:14px 16px 16px;display:block}
+.video-body h3{font-family:"Newsreader",Georgia,serif;font-size:1.12rem;line-height:1.3;margin:4px 0 5px;color:#fff}
+.video-body .meta{color:#a7abb6}
+.cat-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:860px){.cat-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.cat-list{display:flex;flex-direction:column}
+.cat-list .sec-item{border-top:1px solid var(--line)}
+.cat-list .sec-item:first-child{border-top:0}
+.more-link{background:none;border:0;color:var(--red);font-weight:900;padding:10px 0;min-height:44px;text-align:start}
+.dark-band{background:#14151c;color:#f2f1ec;border-radius:18px;padding:22px 20px}
+.dark-band .section-head{border-bottom-color:#f2f1ec}
+.dark-band .card{background:#1e1f28;border-color:#33343f;color:#f2f1ec}
+.dark-band .card p,.dark-band .meta{color:#a7abb6}
+.share-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share-row .share-lab{font-weight:900;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.share-btn{border:1.5px solid var(--line2);background:var(--surface);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:800;font-size:.88rem}
+.share-btn:hover{border-color:var(--ink)}
+.dateline{font-weight:900;letter-spacing:.06em}
+.foot-links{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:14px}
+.foot-links button{padding:8px 0;min-height:40px}
+@media(min-width:820px){.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap">
+    <span class="date" id="todayDate">Today</span><span class="edition" id="editionLine"></span><span class="live-clock" id="liveClock" aria-hidden="true"></span>
+    <span class="sample-badge" data-t="sampleDemo">Sample demo</span>
+    <span class="spacer"></span>
+    <button class="util-btn" id="navHomeBtn" aria-pressed="true" data-t="frontPage">Front Page</button>
+    <button class="util-btn" id="navAdminBtn" aria-pressed="false" data-t="adminPreview">Admin Preview</button>
+  </div>
+</div>
+
+<div class="langbar">
+  <div class="wrap" role="group" aria-label="Language / اللغة / भाषा / اردو / Langue / ভাষা">
+    <span class="lang-label">🌐 <span data-t="language">Language</span></span>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+    <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+    <button type="button" class="lang-btn" data-lang="ur" aria-pressed="false" lang="ur">اردو</button>
+    <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
+    <button type="button" class="lang-btn" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker" data-t="kicker">Independent · Local · Around the clock</p>
+    <p class="logo">NewsDesk <span>Pro</span></p>
+    <p class="tagline" data-t="tagline">A complete news portal template — front page, categories, article pages, photo cards and an admin desk, ready for your own stories.</p>
+    <div class="mast-meta">
+      <span><b id="metaCount">12</b> <span data-t="metaStories">sample stories</span></span>
+      <span><b>6</b> <span data-t="metaSections">sections</span></span>
+      <span><b>24/7</b> <span data-t="metaTicker">ticker</span></span>
+      <span data-t="metaFictional">All content is fictional</span>
+      <span data-t="metaLangs">6 languages · RTL ready</span><span id="mastWeather"></span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="News sections">
+  <div class="wrap">
+    <div class="nav-scroll" id="catNav" role="tablist" aria-label="Categories"></div>
+    <button class="search-toggle" id="searchToggle" aria-label="Open search" aria-expanded="false">⌕</button>
+  </div>
+  <div class="searchbar" id="searchbar">
+    <div class="wrap">
+      <div class="row">
+        <input type="search" id="searchInput" data-tph="searchPh" data-taria="searchPh" placeholder="Search sample headlines…" aria-label="Search sample headlines">
+        <select id="searchCat" data-taria="filterCat" aria-label="Filter by category"></select>
+        <button class="btn secondary" id="clearSearch" type="button" data-t="clear">Clear</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="ticker" id="ticker" aria-label="Breaking news ticker (sample)">
+  <div class="ticker-label"><span class="live-dot" aria-hidden="true"></span> <span data-t="breaking">Breaking</span></div>
+  <button type="button" class="ticker-headline" id="tickerHeadline"></button>
+  <span class="ticker-count" id="tickerCount" aria-hidden="true"></span>
+  <button type="button" class="ticker-next" id="tickerNext" data-taria="nextHeadline" aria-label="Next breaking headline">›</button>
+</div>
+
+<div class="infostrip" aria-label="Sample market and weather information"><div class="wrap" id="infoStrip"></div></div>
+<main id="main">
+  <!-- ============ FRONT PAGE ============ -->
+  <div id="viewHome" class="wrap">
+    <section class="hero" aria-label="Top stories">
+      <div id="featuredSlot"></div>
+      <aside class="top-stories" aria-label="Most read sample stories">
+        <h2 data-t="mostRead">Most Read</h2>
+        <div id="topList"></div><div class="live-box"><h2 data-t="liveUpdates">Live Updates</h2><div id="liveList"></div></div>
+      </aside>
+    </section>
+    <div class="secondary" id="secondaryRow" aria-label="Secondary stories"></div>
+
+    <div class="ad leaderboard" role="complementary" aria-label="Advertisement placeholder">
+      <div class="ad-label" data-t="adLabel">Advertisement</div>
+      <div class="ad-size" data-t="adLeaderSize">Leaderboard · 970 × 250</div>
+      <p data-t="adLeaderText">Ad placeholder — drop in AdSense, a sponsor banner, or your own promotion.</p>
+    </div>
+
+    <section class="section" aria-labelledby="latestHead">
+      <div class="section-head">
+        <h2 id="latestHead">Latest News</h2>
+        <span class="sample-tag" data-t="sampleData">Sample data</span>
+        <span class="note" id="resultNote" aria-live="polite"></span>
+      </div>
+      <div class="grid" id="newsGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <strong data-t="noMatch">No sample stories match</strong>
+        <span data-t="noMatchText">Try a different keyword or section — or clear the search to see everything again.</span>
+        <div style="margin-top:14px"><button class="btn" id="emptyClear" type="button" data-t="showAll">Show all stories</button></div>
+      </div>
+    </section>
+
+    
+    <section class="section" aria-labelledby="opHead">
+      <div class="section-head"><h2 id="opHead" data-t="opinion">Opinion</h2><span class="sample-tag" data-t="sampleData">Sample data</span><span class="note" data-t="opinionNote">Views are the writers' own — sample columns.</span></div>
+      <div class="op-photo">
+        <div class="op-grid" id="opinionGrid"></div>
+        <figure class="photo-day">
+          <svg viewBox="0 0 640 400" role="img" aria-label="Illustrative sunrise over a river and hills">
+            <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b733"/><stop offset=".55" stop-color="#fc4a1a"/><stop offset="1" stop-color="#7b2d8b"/></linearGradient>
+            <linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b733"/><stop offset="1" stop-color="#1756a9"/></linearGradient></defs>
+            <rect width="640" height="400" fill="url(#sky)"/><circle cx="320" cy="235" r="58" fill="#fff3c4"/>
+            <path d="M0 250 L150 165 L300 250 L450 175 L640 255 L640 400 L0 400 Z" fill="#2c2a4a"/>
+            <path d="M0 300 Q160 270 320 300 T640 300 L640 400 L0 400 Z" fill="url(#riv)" opacity=".92"/>
+            <path d="M120 90 q14-12 28 0 M180 70 q12-10 24 0 M440 80 q14-12 28 0" stroke="#2c2a4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <figcaption><b data-t="photoDay">Photo of the Day</b><span id="photoCaption"></span><br><span class="meta" id="photoCredit"></span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="videoHead">
+      <div class="section-head"><h2 id="videoHead" data-t="videoHead">Video</h2><span class="sample-tag" data-t="sampleData">Sample data</span><span class="note" data-t="videoNote">Demo player — thumbnails are illustrative.</span></div>
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <div id="catSections"></div>
+
+<section class="section" aria-labelledby="genHead">
+      <div class="section-head">
+        <h2 id="genHead" data-t="genHead">Photo-Card Generator</h2>
+        <span class="note" data-t="genNote">Make a shareable headline card, then download it as a PNG.</span>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <div class="gen-layout">
+            <div>
+              <div class="field">
+                <label for="pcArticle" data-t="pcStart">Start from a story</label>
+                <select id="pcArticle"></select>
+              </div>
+              <div class="field">
+                <label for="pcHeadline" data-t="pcHeadlineLabel">Headline on the card</label>
+                <textarea id="pcHeadline" maxlength="140"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pcDate" data-t="pcDateLabel">Date</label>
+                  <input type="date" id="pcDate">
+                </div>
+                <div class="field">
+                  <label for="pcCategory" data-t="pcSectionLabel">Section label</label>
+                  <select id="pcCategory"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label data-t="pcColour">Card colour</label>
+                <div class="swatches" id="pcSwatches" role="group" data-taria="pcColour" aria-label="Card colour"></div>
+              </div>
+            </div>
+            <div>
+              <div class="photocard" id="pcPreview">
+                <div class="pc-brand"><span>NewsDesk Pro</span><span class="pc-cat" id="pcCatLabel">Local</span></div>
+                <p class="pc-headline" id="pcHeadlinePreview"></p>
+                <div class="pc-foot"><span id="pcDatePreview"></span><span data-t="sampleCard">Sample card</span></div>
+              </div>
+              <div class="gen-actions">
+                <button class="btn" id="pcDownload" type="button" data-t="downloadPng">Download PNG</button>
+                <button class="btn secondary" id="pcRandom" type="button" data-t="tryAnother">Try another story</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="newsletter">
+            <h3 data-t="newsletterHead">The Morning Briefing</h3>
+            <p data-t="newsletterText">One email at 7am with the day's top headlines. This box is a demo — nothing is sent or stored.</p>
+            <form id="newsletterForm" novalidate>
+              <div class="row">
+                <input type="email" id="newsletterEmail" placeholder="you@example.com" data-taria="emailLabel" aria-label="Email address" autocomplete="email">
+                <button class="btn" type="submit" data-t="signUp">Sign up</button>
+              </div>
+              <p class="form-msg" id="newsletterMsg" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="ad side-ad" role="complementary" aria-label="Advertisement placeholder">
+            <div class="ad-label" data-t="adLabel">Advertisement</div>
+            <div class="ad-size" data-t="adRectSize">Rectangle · 300 × 250</div>
+            <p data-t="adRectText">Sidebar ad placeholder.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="featHead">
+      <div class="section-head">
+        <h2 id="featHead" data-t="featHead">What's Included</h2>
+        <span class="note" data-t="featNote">Everything below is working on this page — tap around.</span>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="f-icon" aria-hidden="true">⚡</div><h3 data-t="f1t">Breaking ticker</h3><p data-t="f1p">A rotating breaking-headline strip that pauses on hover and opens the story on tap.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">🗂️</div><h3 data-t="f2t">Sections &amp; search</h3><p data-t="f2p">Category navigation with instant keyword search and section filtering.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">📰</div><h3 data-t="f3t">Article pages</h3><p data-t="f3p">Full reading view with byline, standfirst, pull-quote and related stories.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">🖼️</div><h3 data-t="f4t">Photo cards</h3><p data-t="f4p">Turn any headline into a branded square card and download it as a PNG.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">📣</div><h3 data-t="f5t">Ad-ready slots</h3><p data-t="f5p">Leaderboard and rectangle placeholders sized for common ad formats.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">✉️</div><h3 data-t="f6t">Newsletter box</h3><p data-t="f6p">A signup block ready to connect to your mailing-list provider.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">🛠️</div><h3 data-t="f7t">Admin desk</h3><p data-t="f7p">Article list, publishing stats and an add-story form — try it above.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">📱</div><h3 data-t="f8t">Mobile-first</h3><p data-t="f8p">Designed for phones first, with light and dark modes built in.</p></div>
+        <div class="feature"><div class="f-icon" aria-hidden="true">🌐</div><h3 data-t="f9t">Multilingual + RTL</h3><p data-t="f9p">English, Arabic, Hindi, Urdu, French and Bengali built in — Arabic and Urdu flip the whole layout to right-to-left. Try the language switcher at the top.</p></div>
+      </div>
+      <div style="text-align:center;margin-top:22px">
+        <button class="btn navy" id="openAdminCta" type="button" data-t="openAdminCta">Open the Admin Preview →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ ARTICLE VIEW ============ -->
+  <div id="viewArticle" class="wrap" hidden>
+    <button class="back-btn" id="backBtn" type="button" data-t="backFront">← Back to front page</button>
+    <article class="article" id="articleBody"></article>
+    <section class="related" aria-labelledby="relatedHead">
+      <div class="section-head"><h2 id="relatedHead" data-t="related">Related Stories</h2><span class="sample-tag" data-t="sampleData">Sample data</span></div>
+      <div class="grid" id="relatedGrid"></div>
+    </section>
+  </div>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <div id="viewAdmin" class="wrap" hidden>
+    <div class="admin-head">
+      <h1 data-t="adminDesk">Admin Desk</h1>
+      <span class="sample-tag" data-t="adminTag">Preview · sample data</span>
+      <span style="flex:1"></span>
+      <button class="btn secondary" id="adminBack" type="button" data-t="adminBack">← Front page</button>
+    </div>
+    <p style="color:var(--muted);margin:0;max-width:640px" data-t="adminIntro">This is a front-end preview. Adding a story below updates the demo front page instantly — in the full product it would save to your database.</p>
+
+    <div class="stats" id="statCards"></div>
+
+    <div class="admin-grid">
+      <div class="panel">
+        <h3 data-t="articlesHead">Articles</h3>
+        <p class="sub" data-t="articlesSub">Tap a headline to read it. Use the bin to remove a sample story from the demo.</p>
+        <div class="admin-list" id="adminList"></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:18px">
+          <h3 data-t="addStory">Add a story</h3>
+          <p class="sub" data-t="addStorySub">It appears at the top of Latest News right away.</p>
+          <form id="addForm">
+            <div class="field">
+              <label for="addTitle" data-t="headlineLabel">Headline</label>
+              <input id="addTitle" required maxlength="110" data-tph="headlinePh" placeholder="e.g. Riverton library extends evening hours">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="addCat" data-t="sectionLabel">Section</label>
+                <select id="addCat"></select>
+              </div>
+              <div class="field">
+                <label for="addAuthor" data-t="authorLabel">Author</label>
+                <input id="addAuthor" maxlength="40" data-tph="authorPh" placeholder="Your name">
+              </div>
+            </div>
+            <div class="field">
+              <label for="addExcerpt" data-t="summaryLabel">Summary</label>
+              <textarea id="addExcerpt" maxlength="220" data-tph="summaryPh" placeholder="One or two sentences that sell the story…"></textarea>
+            </div>
+            <div class="field">
+              <label for="addStatus" data-t="statusLabel">Status</label>
+              <select id="addStatus"><option value="Published" data-t="published">Published</option><option value="Draft" data-t="draft">Draft</option></select>
+            </div>
+            <button class="btn" type="submit" style="width:100%" data-t="publishBtn">Publish to demo</button>
+            <p class="form-msg" id="addMsg" aria-live="polite" style="color:var(--green)"></p>
+          </form>
+        </div>
+        <div class="panel">
+          <h3 data-t="bySection">Stories by section</h3>
+          <p class="sub" data-t="bySectionSub">Live count from the demo list.</p>
+          <div id="catBars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="foot-logo">NewsDesk <span>Pro</span></div>
+        <p data-t="footDesc">A generic news portal template with multilingual + RTL support (English, Arabic, Hindi, Urdu, French, Bengali). Replace the sample stories, colours and name with your own — the layout, ticker, cards and admin desk are ready to go.</p>
+      </div>
+      <div>
+        <h4 data-t="sectionsHead">Sections</h4>
+        <ul id="footCats"></ul>
+      </div>
+      <div>
+        <h4 data-t="demoHead">Demo</h4>
+        <ul>
+          <li><button type="button" data-goto="home" data-t="frontPage">Front page</button></li>
+          <li><button type="button" data-goto="admin" data-t="adminPreview">Admin preview</button></li>
+          <li><button type="button" data-goto="generator" data-t="genHead">Photo-card generator</button></li>
+        </ul>
+      </div>
+    </div>
+    <nav class="foot-links" aria-label="About and policies"><button type="button" data-foot="aboutUs" data-t="aboutUs">About us</button><button type="button" data-foot="contactUs" data-t="contactUs">Contact</button><button type="button" data-foot="privacy" data-t="privacy">Privacy policy</button><button type="button" data-foot="terms" data-t="terms">Terms</button><button type="button" data-foot="corrections" data-t="corrections">Corrections</button><button type="button" data-foot="advertise" data-t="advertise">Advertise</button></nav>
+    <div class="legal">
+      <span>© <span id="year"></span> <span data-t="legalRights">NewsDesk Pro — demo template.</span></span>
+      <span data-t="legalSample">Every story on this page is fictional sample content.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var LANG = "en";
+var LOCALES = {en:"en-GB", ar:"ar-EG", hi:"hi-IN", ur:"ur-PK", fr:"fr-FR", bn:"bn-BD"};
+var T = {
+en:{sampleDemo:"Sample demo",frontPage:"Front Page",adminPreview:"Admin Preview",language:"Language",
+kicker:"Independent · Local · Around the clock",
+tagline:"A complete news portal template — front page, categories, article pages, photo cards and an admin desk, ready for your own stories.",
+metaStories:"sample stories",metaSections:"sections",metaTicker:"ticker",metaFictional:"All content is fictional",metaLangs:"6 languages · RTL ready",
+searchPh:"Search sample headlines…",filterCat:"Filter by category",clear:"Clear",openSearch:"Open search",closeSearch:"Close search",
+breaking:"Breaking",nextHeadline:"Next breaking headline",mostRead:"Most Read",
+adLabel:"Advertisement",adLeaderSize:"Leaderboard · 970 × 250",adLeaderText:"Ad placeholder — drop in AdSense, a sponsor banner, or your own promotion.",
+adRectSize:"Rectangle · 300 × 250",adRectText:"Sidebar ad placeholder.",
+latestNews:"Latest News",sampleData:"Sample data",sample:"Sample",topStory:"Top story",
+coverNote:"Sample image area — replace with your photo",minRead:"min read",reads:"reads",by:"By",
+minAgo:"min ago",hourAgo:"hour ago",hoursAgo:"hours ago",dayAgo:"day ago",daysAgo:"days ago",
+readStory:"Read sample story: ",featuredAria:"Read featured sample story: ",breakingAria:"Breaking sample story: ",
+allSections:"all sections",matching:"matching",storiesWord:"sample stories",storyWord:"sample story",
+noMatch:"No sample stories match",noMatchText:"Try a different keyword or section — or clear the search to see everything again.",showAll:"Show all stories",
+genHead:"Photo-Card Generator",genNote:"Make a shareable headline card, then download it as a PNG.",
+pcStart:"Start from a story",pcHeadlineLabel:"Headline on the card",pcDateLabel:"Date",pcSectionLabel:"Section label",pcColour:"Card colour",
+downloadPng:"Download PNG",tryAnother:"Try another story",sampleCard:"Sample card",yourHeadline:"Your headline here",pcDownloaded:"Photo card downloaded as PNG.",
+newsletterHead:"The Morning Briefing",newsletterText:"One email at 7am with the day's top headlines. This box is a demo — nothing is sent or stored.",
+emailLabel:"Email address",signUp:"Sign up",newsletterInvalid:"Please enter a valid email address.",
+newsletterDemo:"Demo only — no email was sent or stored. Connect your mailing-list provider here.",
+newsletterToast:"Newsletter box is a demo — nothing was stored.",
+featHead:"What's Included",featNote:"Everything below is working on this page — tap around.",
+f1t:"Breaking ticker",f1p:"A rotating breaking-headline strip that pauses on hover and opens the story on tap.",
+f2t:"Sections & search",f2p:"Category navigation with instant keyword search and section filtering.",
+f3t:"Article pages",f3p:"Full reading view with byline, standfirst, pull-quote and related stories.",
+f4t:"Photo cards",f4p:"Turn any headline into a branded square card and download it as a PNG.",
+f5t:"Ad-ready slots",f5p:"Leaderboard and rectangle placeholders sized for common ad formats.",
+f6t:"Newsletter box",f6p:"A signup block ready to connect to your mailing-list provider.",
+f7t:"Admin desk",f7p:"Article list, publishing stats and an add-story form — try it above.",
+f8t:"Mobile-first",f8p:"Designed for phones first, with light and dark modes built in.",
+f9t:"Multilingual + RTL",f9p:"English, Arabic, Hindi, Urdu, French and Bengali built in — Arabic and Urdu flip the whole layout to right-to-left. Try the language switcher at the top.",
+openAdminCta:"Open the Admin Preview →",backFront:"← Back to front page",related:"Related Stories",fictionalSample:"Fictional sample story",
+adminDesk:"Admin Desk",adminTag:"Preview · sample data",adminBack:"← Front page",
+adminIntro:"This is a front-end preview. Adding a story below updates the demo front page instantly — in the full product it would save to your database.",
+articlesHead:"Articles",articlesSub:"Tap a headline to read it. Use the bin to remove a sample story from the demo.",
+addStory:"Add a story",addStorySub:"It appears at the top of Latest News right away.",
+headlineLabel:"Headline",headlinePh:"e.g. Riverton library extends evening hours",sectionLabel:"Section",
+authorLabel:"Author",authorPh:"Your name",summaryLabel:"Summary",summaryPh:"One or two sentences that sell the story…",
+statusLabel:"Status",published:"Published",draft:"Draft",publishBtn:"Publish to demo",
+bySection:"Stories by section",bySectionSub:"Live count from the demo list.",
+statTotal:"Total stories",statReads:"Sample reads",statSections:"Sections",statToday:"Added today",
+statPubDraft:"{p} published · {d} draft",statAcross:"Across all stories",statWorldLocal:"World to Local",statDemoList:"In this demo list",
+adminEmpty:"No stories yet — add your first one with the form.",readAria:"Read: ",deleteAria:"Delete sample story: ",removedToast:"Removed from demo: ",
+publishedMsg:"Published — it is now at the top of Latest News on the front page.",draftMsg:"Saved as a draft in the demo list.",
+publishedToast:"Story published to the demo front page.",draftToast:"Draft saved in the demo.",
+defaultExcerpt:"A new sample story added from the admin preview. Replace this summary with your own reporting.",
+addedQuote:"Added live from the admin desk.",staffName:"NewsDesk Staff",
+footDesc:"A generic news portal template with multilingual + RTL support (English, Arabic, Hindi, Urdu, French, Bengali). Replace the sample stories, colours and name with your own — the layout, ticker, cards and admin desk are ready to go.",
+sectionsHead:"Sections",demoHead:"Demo",legalRights:"NewsDesk Pro — demo template.",legalSample:"Every story on this page is fictional sample content.",
+catWorld:"World",catBusiness:"Business",catTechnology:"Technology",catSports:"Sports",catCulture:"Culture",catLocal:"Local",
+bodyP2:"Reporting from the scene, our correspondent found a mood that was equal parts relief and excitement. “{quote}” said one of the people at the centre of the story, as onlookers gathered and phones came out to capture the moment.",
+bodyP3:"Officials say the next steps will be announced in the coming days, with a public briefing expected before the weekend. Community groups, meanwhile, are already organising follow-up events and say interest has far exceeded their expectations.",
+bodyP4:"For now, the story continues to develop. NewsDesk Pro will update this article as more details are confirmed. (This is fictional sample content written for the NewsDesk Pro demo — any resemblance to real events is coincidental.)",
+docTitle:"NewsDesk Pro — News Portal Demo",adminDocTitle:"Admin Preview — NewsDesk Pro"},
+ar:{sampleDemo:"عرض تجريبي",frontPage:"الصفحة الرئيسية",adminPreview:"معاينة الإدارة",language:"اللغة",
+kicker:"مستقل · محلي · على مدار الساعة",
+tagline:"قالب بوابة إخبارية متكامل — صفحة رئيسية وأقسام وصفحات مقالات وبطاقات صور ومكتب إدارة، جاهز لقصصك الخاصة.",
+metaStories:"قصة تجريبية",metaSections:"أقسام",metaTicker:"شريط أخبار",metaFictional:"كل المحتوى خيالي",metaLangs:"٦ لغات · يدعم RTL",
+searchPh:"ابحث في العناوين التجريبية…",filterCat:"تصفية حسب القسم",clear:"مسح",openSearch:"فتح البحث",closeSearch:"إغلاق البحث",
+breaking:"عاجل",nextHeadline:"العنوان العاجل التالي",mostRead:"الأكثر قراءة",
+adLabel:"إعلان",adLeaderSize:"لوحة عريضة · 970 × 250",adLeaderText:"مكان إعلاني — ضع AdSense أو بانر راعٍ أو ترويجك الخاص.",
+adRectSize:"مستطيل · 300 × 250",adRectText:"مكان إعلاني في الشريط الجانبي.",
+latestNews:"آخر الأخبار",sampleData:"بيانات تجريبية",sample:"تجريبي",topStory:"القصة الرئيسية",
+coverNote:"منطقة صورة تجريبية — استبدلها بصورتك",minRead:"دقائق قراءة",reads:"قراءة",by:"بقلم",
+minAgo:"دقيقة مضت",hourAgo:"ساعة مضت",hoursAgo:"ساعات مضت",dayAgo:"يوم مضى",daysAgo:"أيام مضت",
+readStory:"اقرأ القصة التجريبية: ",featuredAria:"اقرأ القصة التجريبية الرئيسية: ",breakingAria:"قصة عاجلة تجريبية: ",
+allSections:"كل الأقسام",matching:"مطابقة لـ",storiesWord:"قصة تجريبية",storyWord:"قصة تجريبية",
+noMatch:"لا توجد قصص تجريبية مطابقة",noMatchText:"جرّب كلمة أو قسمًا آخر — أو امسح البحث لرؤية كل شيء من جديد.",showAll:"عرض كل القصص",
+genHead:"مولّد بطاقات الصور",genNote:"اصنع بطاقة عنوان قابلة للمشاركة ثم نزّلها بصيغة PNG.",
+pcStart:"ابدأ من قصة",pcHeadlineLabel:"العنوان على البطاقة",pcDateLabel:"التاريخ",pcSectionLabel:"اسم القسم",pcColour:"لون البطاقة",
+downloadPng:"تنزيل PNG",tryAnother:"جرّب قصة أخرى",sampleCard:"بطاقة تجريبية",yourHeadline:"عنوانك هنا",pcDownloaded:"تم تنزيل بطاقة الصورة بصيغة PNG.",
+newsletterHead:"موجز الصباح",newsletterText:"رسالة واحدة في السابعة صباحًا بأهم عناوين اليوم. هذا الصندوق تجريبي — لا يُرسل ولا يُحفظ شيء.",
+emailLabel:"البريد الإلكتروني",signUp:"اشترك",newsletterInvalid:"يرجى إدخال بريد إلكتروني صحيح.",
+newsletterDemo:"تجريبي فقط — لم يُرسل أو يُحفظ أي بريد. اربط مزوّد قائمتك البريدية هنا.",
+newsletterToast:"صندوق النشرة تجريبي — لم يُحفظ شيء.",
+featHead:"ما الذي يتضمنه القالب",featNote:"كل ما يلي يعمل في هذه الصفحة — جرّب بنفسك.",
+f1t:"شريط عاجل",f1p:"شريط عناوين عاجلة دوّار يتوقف عند التمرير فوقه ويفتح القصة عند النقر.",
+f2t:"الأقسام والبحث",f2p:"تنقّل بين الأقسام مع بحث فوري بالكلمات وتصفية حسب القسم.",
+f3t:"صفحات المقالات",f3p:"عرض قراءة كامل مع اسم الكاتب والمقدمة واقتباس بارز وقصص ذات صلة.",
+f4t:"بطاقات الصور",f4p:"حوّل أي عنوان إلى بطاقة مربعة بهويتك ونزّلها بصيغة PNG.",
+f5t:"أماكن إعلانية",f5p:"أماكن لوحة عريضة ومستطيل بمقاسات الإعلانات الشائعة.",
+f6t:"صندوق النشرة",f6p:"كتلة اشتراك جاهزة للربط بمزوّد قائمتك البريدية.",
+f7t:"مكتب الإدارة",f7p:"قائمة مقالات وإحصاءات نشر ونموذج إضافة قصة — جرّبه في الأعلى.",
+f8t:"الهاتف أولًا",f8p:"مصمم للهواتف أولًا، مع وضعين فاتح وداكن مدمجين.",
+f9t:"متعدد اللغات + RTL",f9p:"الإنجليزية والعربية والهندية والأردية والفرنسية والبنغالية مدمجة — والعربية والأردية تقلبان التخطيط كله إلى اليمين لليسار. جرّب مبدّل اللغة في الأعلى.",
+openAdminCta:"افتح معاينة الإدارة ←",backFront:"→ عودة إلى الصفحة الرئيسية",related:"قصص ذات صلة",fictionalSample:"قصة تجريبية خيالية",
+adminDesk:"مكتب الإدارة",adminTag:"معاينة · بيانات تجريبية",adminBack:"→ الصفحة الرئيسية",
+adminIntro:"هذه معاينة للواجهة الأمامية. إضافة قصة أدناه تحدّث الصفحة الرئيسية التجريبية فورًا — وفي المنتج الكامل ستُحفظ في قاعدة بياناتك.",
+articlesHead:"المقالات",articlesSub:"انقر عنوانًا لقراءته. واستخدم سلة المهملات لإزالة قصة تجريبية من العرض.",
+addStory:"إضافة قصة",addStorySub:"تظهر في أعلى آخر الأخبار فورًا.",
+headlineLabel:"العنوان",headlinePh:"مثال: مكتبة ريفرتون تمدّد ساعات المساء",sectionLabel:"القسم",
+authorLabel:"الكاتب",authorPh:"اسمك",summaryLabel:"الملخص",summaryPh:"جملة أو جملتان تبيعان القصة…",
+statusLabel:"الحالة",published:"منشور",draft:"مسودة",publishBtn:"انشر في العرض التجريبي",
+bySection:"القصص حسب القسم",bySectionSub:"عدّ مباشر من قائمة العرض التجريبي.",
+statTotal:"إجمالي القصص",statReads:"قراءات تجريبية",statSections:"الأقسام",statToday:"أُضيف اليوم",
+statPubDraft:"{p} منشور · {d} مسودة",statAcross:"عبر كل القصص",statWorldLocal:"من العالم إلى المحلي",statDemoList:"في قائمة العرض هذه",
+adminEmpty:"لا قصص بعد — أضف أول قصة بالنموذج.",readAria:"اقرأ: ",deleteAria:"احذف القصة التجريبية: ",removedToast:"أُزيل من العرض: ",
+publishedMsg:"تم النشر — أصبحت الآن في أعلى آخر الأخبار في الصفحة الرئيسية.",draftMsg:"حُفظت كمسودة في قائمة العرض التجريبي.",
+publishedToast:"نُشرت القصة في الصفحة الرئيسية التجريبية.",draftToast:"حُفظت المسودة في العرض.",
+defaultExcerpt:"قصة تجريبية جديدة أُضيفت من معاينة الإدارة. استبدل هذا الملخص بتقريرك الخاص.",
+addedQuote:"أُضيفت مباشرة من مكتب الإدارة.",staffName:"فريق NewsDesk",
+footDesc:"قالب بوابة إخبارية عام مع دعم تعدد اللغات وRTL (الإنجليزية والعربية والهندية والأردية والفرنسية والبنغالية). استبدل القصص التجريبية والألوان والاسم بما يناسبك — التخطيط والشريط والبطاقات ومكتب الإدارة جاهزة.",
+sectionsHead:"الأقسام",demoHead:"العرض التجريبي",legalRights:"NewsDesk Pro — قالب تجريبي.",legalSample:"كل قصة في هذه الصفحة محتوى تجريبي خيالي.",
+catWorld:"العالم",catBusiness:"الأعمال",catTechnology:"التقنية",catSports:"الرياضة",catCulture:"الثقافة",catLocal:"محلي",
+bodyP2:"من موقع الحدث، وجد مراسلنا أجواءً تجمع بين الارتياح والحماس. وقال أحد الأشخاص في قلب القصة: «{quote}» بينما تجمّع المتفرجون وخرجت الهواتف لالتقاط اللحظة.",
+bodyP3:"ويقول المسؤولون إن الخطوات التالية ستُعلن في الأيام المقبلة، مع إحاطة عامة متوقعة قبل نهاية الأسبوع. وفي هذه الأثناء تنظّم مجموعات المجتمع فعاليات متابعة وتقول إن الاهتمام فاق توقعاتها بكثير.",
+bodyP4:"في الوقت الحالي ما تزال القصة تتطور. وسيحدّث NewsDesk Pro هذا المقال كلما تأكدت تفاصيل جديدة. (هذا محتوى تجريبي خيالي كُتب لعرض NewsDesk Pro — وأي تشابه مع أحداث حقيقية محض صدفة.)",
+docTitle:"NewsDesk Pro — عرض بوابة إخبارية",adminDocTitle:"معاينة الإدارة — NewsDesk Pro"},
+hi:{sampleDemo:"नमूना डेमो",frontPage:"मुखपृष्ठ",adminPreview:"एडमिन झलक",language:"भाषा",
+kicker:"स्वतंत्र · स्थानीय · चौबीसों घंटे",
+tagline:"एक संपूर्ण न्यूज़ पोर्टल टेम्पलेट — मुखपृष्ठ, श्रेणियाँ, लेख पृष्ठ, फ़ोटो कार्ड और एडमिन डेस्क, आपकी अपनी कहानियों के लिए तैयार।",
+metaStories:"नमूना कहानियाँ",metaSections:"खंड",metaTicker:"टिकर",metaFictional:"सभी सामग्री काल्पनिक है",metaLangs:"6 भाषाएँ · RTL तैयार",
+searchPh:"नमूना सुर्खियाँ खोजें…",filterCat:"श्रेणी से छाँटें",clear:"साफ़ करें",openSearch:"खोज खोलें",closeSearch:"खोज बंद करें",
+breaking:"ब्रेकिंग",nextHeadline:"अगली ब्रेकिंग सुर्खी",mostRead:"सबसे ज़्यादा पढ़ा गया",
+adLabel:"विज्ञापन",adLeaderSize:"लीडरबोर्ड · 970 × 250",adLeaderText:"विज्ञापन स्थान — AdSense, प्रायोजक बैनर या अपना प्रचार लगाएँ।",
+adRectSize:"आयत · 300 × 250",adRectText:"साइडबार विज्ञापन स्थान।",
+latestNews:"ताज़ा ख़बरें",sampleData:"नमूना डेटा",sample:"नमूना",topStory:"मुख्य कहानी",
+coverNote:"नमूना छवि क्षेत्र — अपनी फ़ोटो लगाएँ",minRead:"मिनट में पढ़ें",reads:"बार पढ़ा गया",by:"लेखक",
+minAgo:"मिनट पहले",hourAgo:"घंटा पहले",hoursAgo:"घंटे पहले",dayAgo:"दिन पहले",daysAgo:"दिन पहले",
+readStory:"नमूना कहानी पढ़ें: ",featuredAria:"मुख्य नमूना कहानी पढ़ें: ",breakingAria:"ब्रेकिंग नमूना कहानी: ",
+allSections:"सभी खंड",matching:"से मेल",storiesWord:"नमूना कहानियाँ",storyWord:"नमूना कहानी",
+noMatch:"कोई नमूना कहानी मेल नहीं खाती",noMatchText:"कोई दूसरा शब्द या खंड आज़माएँ — या खोज साफ़ करके सब फिर देखें।",showAll:"सभी कहानियाँ दिखाएँ",
+genHead:"फ़ोटो-कार्ड जनरेटर",genNote:"साझा करने योग्य सुर्खी कार्ड बनाएँ, फिर PNG में डाउनलोड करें।",
+pcStart:"कहानी से शुरू करें",pcHeadlineLabel:"कार्ड पर सुर्खी",pcDateLabel:"तारीख़",pcSectionLabel:"खंड का नाम",pcColour:"कार्ड का रंग",
+downloadPng:"PNG डाउनलोड करें",tryAnother:"दूसरी कहानी आज़माएँ",sampleCard:"नमूना कार्ड",yourHeadline:"आपकी सुर्खी यहाँ",pcDownloaded:"फ़ोटो कार्ड PNG में डाउनलोड हुआ।",
+newsletterHead:"सुबह की ब्रीफ़िंग",newsletterText:"सुबह 7 बजे दिन की मुख्य सुर्खियों के साथ एक ईमेल। यह बॉक्स डेमो है — कुछ भी भेजा या सहेजा नहीं जाता।",
+emailLabel:"ईमेल पता",signUp:"साइन अप करें",newsletterInvalid:"कृपया सही ईमेल पता डालें।",
+newsletterDemo:"केवल डेमो — कोई ईमेल भेजा या सहेजा नहीं गया। यहाँ अपना मेलिंग-लिस्ट प्रदाता जोड़ें।",
+newsletterToast:"न्यूज़लेटर बॉक्स डेमो है — कुछ सहेजा नहीं गया।",
+featHead:"क्या-क्या शामिल है",featNote:"नीचे सब कुछ इस पृष्ठ पर काम कर रहा है — छूकर देखें।",
+f1t:"ब्रेकिंग टिकर",f1p:"घूमती ब्रेकिंग सुर्खियों की पट्टी जो होवर पर रुकती है और छूने पर कहानी खोलती है।",
+f2t:"खंड और खोज",f2p:"तुरंत कीवर्ड खोज और खंड फ़िल्टर के साथ श्रेणी नेविगेशन।",
+f3t:"लेख पृष्ठ",f3p:"लेखक नाम, भूमिका, प्रमुख उद्धरण और संबंधित कहानियों के साथ पूरा पठन दृश्य।",
+f4t:"फ़ोटो कार्ड",f4p:"किसी भी सुर्खी को ब्रांडेड वर्गाकार कार्ड में बदलें और PNG डाउनलोड करें।",
+f5t:"विज्ञापन स्थान",f5p:"सामान्य विज्ञापन आकारों के लीडरबोर्ड और आयत स्थान।",
+f6t:"न्यूज़लेटर बॉक्स",f6p:"आपके मेलिंग-लिस्ट प्रदाता से जोड़ने के लिए तैयार साइनअप ब्लॉक।",
+f7t:"एडमिन डेस्क",f7p:"लेख सूची, प्रकाशन आँकड़े और कहानी जोड़ने का फ़ॉर्म — ऊपर आज़माएँ।",
+f8t:"मोबाइल-फ़र्स्ट",f8p:"फ़ोन के लिए पहले डिज़ाइन किया गया, हल्के और गहरे मोड के साथ।",
+f9t:"बहुभाषी + RTL",f9p:"अंग्रेज़ी, अरबी, हिंदी, उर्दू, फ़्रेंच और बांग्ला अंतर्निहित — अरबी और उर्दू पूरा लेआउट दाएँ-से-बाएँ कर देती हैं। ऊपर भाषा स्विचर आज़माएँ।",
+openAdminCta:"एडमिन झलक खोलें →",backFront:"← मुखपृष्ठ पर वापस",related:"संबंधित कहानियाँ",fictionalSample:"काल्पनिक नमूना कहानी",
+adminDesk:"एडमिन डेस्क",adminTag:"झलक · नमूना डेटा",adminBack:"← मुखपृष्ठ",
+adminIntro:"यह फ़्रंट-एंड झलक है। नीचे कहानी जोड़ने से डेमो मुखपृष्ठ तुरंत अपडेट होता है — पूरे उत्पाद में यह आपके डेटाबेस में सहेजा जाएगा।",
+articlesHead:"लेख",articlesSub:"पढ़ने के लिए सुर्खी छुएँ। डेमो से नमूना कहानी हटाने के लिए कूड़ेदान का उपयोग करें।",
+addStory:"कहानी जोड़ें",addStorySub:"यह तुरंत ताज़ा ख़बरों में सबसे ऊपर आ जाती है।",
+headlineLabel:"सुर्खी",headlinePh:"उदा. रिवरटन पुस्तकालय ने शाम के घंटे बढ़ाए",sectionLabel:"खंड",
+authorLabel:"लेखक",authorPh:"आपका नाम",summaryLabel:"सारांश",summaryPh:"कहानी बेचने वाले एक-दो वाक्य…",
+statusLabel:"स्थिति",published:"प्रकाशित",draft:"ड्राफ़्ट",publishBtn:"डेमो में प्रकाशित करें",
+bySection:"खंड अनुसार कहानियाँ",bySectionSub:"डेमो सूची से लाइव गिनती।",
+statTotal:"कुल कहानियाँ",statReads:"नमूना पठन",statSections:"खंड",statToday:"आज जोड़ी गईं",
+statPubDraft:"{p} प्रकाशित · {d} ड्राफ़्ट",statAcross:"सभी कहानियों में",statWorldLocal:"विश्व से स्थानीय तक",statDemoList:"इस डेमो सूची में",
+adminEmpty:"अभी कोई कहानी नहीं — फ़ॉर्म से पहली जोड़ें।",readAria:"पढ़ें: ",deleteAria:"नमूना कहानी हटाएँ: ",removedToast:"डेमो से हटाया गया: ",
+publishedMsg:"प्रकाशित — अब यह मुखपृष्ठ की ताज़ा ख़बरों में सबसे ऊपर है।",draftMsg:"डेमो सूची में ड्राफ़्ट के रूप में सहेजा गया।",
+publishedToast:"कहानी डेमो मुखपृष्ठ पर प्रकाशित हुई।",draftToast:"ड्राफ़्ट डेमो में सहेजा गया।",
+defaultExcerpt:"एडमिन झलक से जोड़ी गई नई नमूना कहानी। इस सारांश को अपनी रिपोर्ट से बदलें।",
+addedQuote:"एडमिन डेस्क से सीधे जोड़ा गया।",staffName:"NewsDesk टीम",
+footDesc:"बहुभाषी + RTL समर्थन (अंग्रेज़ी, अरबी, हिंदी, उर्दू, फ़्रेंच, बांग्ला) वाला सामान्य न्यूज़ पोर्टल टेम्पलेट। नमूना कहानियाँ, रंग और नाम अपने से बदलें — लेआउट, टिकर, कार्ड और एडमिन डेस्क तैयार हैं।",
+sectionsHead:"खंड",demoHead:"डेमो",legalRights:"NewsDesk Pro — डेमो टेम्पलेट।",legalSample:"इस पृष्ठ की हर कहानी काल्पनिक नमूना सामग्री है।",
+catWorld:"विश्व",catBusiness:"व्यापार",catTechnology:"तकनीक",catSports:"खेल",catCulture:"संस्कृति",catLocal:"स्थानीय",
+bodyP2:"घटनास्थल से रिपोर्ट करते हुए हमारे संवाददाता ने राहत और उत्साह का मिला-जुला माहौल पाया। कहानी के केंद्र में मौजूद एक व्यक्ति ने कहा, “{quote}” जबकि दर्शक जुट गए और उस पल को कैद करने के लिए फ़ोन निकल आए।",
+bodyP3:"अधिकारियों का कहना है कि अगले कदम आने वाले दिनों में घोषित किए जाएँगे और सप्ताहांत से पहले सार्वजनिक जानकारी की उम्मीद है। इस बीच समुदाय समूह आगे के कार्यक्रम आयोजित कर रहे हैं और कहते हैं कि रुचि उनकी उम्मीदों से कहीं ज़्यादा रही।",
+bodyP4:"फ़िलहाल कहानी विकसित हो रही है। जैसे-जैसे और विवरण पक्के होंगे, NewsDesk Pro इस लेख को अपडेट करेगा। (यह NewsDesk Pro डेमो के लिए लिखी काल्पनिक नमूना सामग्री है — वास्तविक घटनाओं से कोई भी समानता संयोग है।)",
+docTitle:"NewsDesk Pro — न्यूज़ पोर्टल डेमो",adminDocTitle:"एडमिन झलक — NewsDesk Pro"},
+fr:{sampleDemo:"Démo",frontPage:"Une",adminPreview:"Aperçu admin",language:"Langue",
+kicker:"Indépendant · Local · 24 h/24",
+tagline:"Un modèle de portail d'actualités complet — une, rubriques, pages d'articles, cartes photo et bureau d'administration, prêt pour vos propres articles.",
+metaStories:"articles de démonstration",metaSections:"rubriques",metaTicker:"bandeau",metaFictional:"Tout le contenu est fictif",metaLangs:"6 langues · RTL prêt",
+searchPh:"Rechercher dans les titres de démo…",filterCat:"Filtrer par rubrique",clear:"Effacer",openSearch:"Ouvrir la recherche",closeSearch:"Fermer la recherche",
+breaking:"Dernière minute",nextHeadline:"Titre suivant",mostRead:"Les plus lus",
+adLabel:"Publicité",adLeaderSize:"Leaderboard · 970 × 250",adLeaderText:"Emplacement publicitaire — insérez AdSense, une bannière sponsor ou votre propre promotion.",
+adRectSize:"Rectangle · 300 × 250",adRectText:"Emplacement publicitaire latéral.",
+latestNews:"Dernières nouvelles",sampleData:"Données de démonstration",sample:"Démo",topStory:"À la une",
+coverNote:"Zone d'image de démo — remplacez par votre photo",minRead:"min de lecture",reads:"lectures",by:"Par",
+minAgo:"min",hourAgo:"heure",hoursAgo:"heures",dayAgo:"jour",daysAgo:"jours",
+readStory:"Lire l'article de démo : ",featuredAria:"Lire l'article principal de démo : ",breakingAria:"Article de démo en dernière minute : ",
+allSections:"toutes les rubriques",matching:"pour",storiesWord:"articles de démo",storyWord:"article de démo",
+noMatch:"Aucun article de démo ne correspond",noMatchText:"Essayez un autre mot-clé ou une autre rubrique — ou effacez la recherche pour tout revoir.",showAll:"Voir tous les articles",
+genHead:"Générateur de cartes photo",genNote:"Créez une carte de titre à partager, puis téléchargez-la en PNG.",
+pcStart:"Partir d'un article",pcHeadlineLabel:"Titre sur la carte",pcDateLabel:"Date",pcSectionLabel:"Nom de la rubrique",pcColour:"Couleur de la carte",
+downloadPng:"Télécharger le PNG",tryAnother:"Essayer un autre article",sampleCard:"Carte de démo",yourHeadline:"Votre titre ici",pcDownloaded:"Carte photo téléchargée en PNG.",
+newsletterHead:"Le briefing du matin",newsletterText:"Un e-mail à 7 h avec les principaux titres du jour. Ce bloc est une démo — rien n'est envoyé ni stocké.",
+emailLabel:"Adresse e-mail",signUp:"S'inscrire",newsletterInvalid:"Veuillez saisir une adresse e-mail valide.",
+newsletterDemo:"Démo uniquement — aucun e-mail envoyé ni stocké. Connectez ici votre fournisseur de liste de diffusion.",
+newsletterToast:"Le bloc newsletter est une démo — rien n'a été stocké.",
+featHead:"Ce qui est inclus",featNote:"Tout ci-dessous fonctionne sur cette page — touchez et essayez.",
+f1t:"Bandeau dernière minute",f1p:"Un bandeau de titres rotatif qui se met en pause au survol et ouvre l'article au toucher.",
+f2t:"Rubriques et recherche",f2p:"Navigation par rubrique avec recherche instantanée par mot-clé et filtrage.",
+f3t:"Pages d'articles",f3p:"Lecture complète avec signature, chapeau, citation mise en avant et articles liés.",
+f4t:"Cartes photo",f4p:"Transformez n'importe quel titre en carte carrée à votre image et téléchargez-la en PNG.",
+f5t:"Emplacements publicitaires",f5p:"Leaderboard et rectangle aux formats publicitaires courants.",
+f6t:"Bloc newsletter",f6p:"Un bloc d'inscription prêt à connecter à votre fournisseur de liste de diffusion.",
+f7t:"Bureau d'administration",f7p:"Liste d'articles, statistiques de publication et formulaire d'ajout — essayez ci-dessus.",
+f8t:"Mobile d'abord",f8p:"Conçu d'abord pour les téléphones, avec modes clair et sombre intégrés.",
+f9t:"Multilingue + RTL",f9p:"Anglais, arabe, hindi, ourdou, français et bengali intégrés — l'arabe et l'ourdou basculent toute la mise en page de droite à gauche. Essayez le sélecteur de langue en haut.",
+openAdminCta:"Ouvrir l'aperçu admin →",backFront:"← Retour à la une",related:"Articles liés",fictionalSample:"Article de démo fictif",
+adminDesk:"Bureau d'administration",adminTag:"Aperçu · données de démo",adminBack:"← La une",
+adminIntro:"Ceci est un aperçu front-end. Ajouter un article ci-dessous met à jour la une de démo instantanément — dans le produit complet, il serait enregistré dans votre base de données.",
+articlesHead:"Articles",articlesSub:"Touchez un titre pour le lire. Utilisez la corbeille pour retirer un article de démo.",
+addStory:"Ajouter un article",addStorySub:"Il apparaît immédiatement en tête des Dernières nouvelles.",
+headlineLabel:"Titre",headlinePh:"ex. La bibliothèque de Riverton prolonge ses horaires du soir",sectionLabel:"Rubrique",
+authorLabel:"Auteur",authorPh:"Votre nom",summaryLabel:"Résumé",summaryPh:"Une ou deux phrases qui vendent l'article…",
+statusLabel:"Statut",published:"Publié",draft:"Brouillon",publishBtn:"Publier dans la démo",
+bySection:"Articles par rubrique",bySectionSub:"Comptage en direct depuis la liste de démo.",
+statTotal:"Articles au total",statReads:"Lectures de démo",statSections:"Rubriques",statToday:"Ajoutés aujourd'hui",
+statPubDraft:"{p} publiés · {d} brouillon",statAcross:"Sur tous les articles",statWorldLocal:"Du monde au local",statDemoList:"Dans cette liste de démo",
+adminEmpty:"Aucun article pour l'instant — ajoutez le premier avec le formulaire.",readAria:"Lire : ",deleteAria:"Supprimer l'article de démo : ",removedToast:"Retiré de la démo : ",
+publishedMsg:"Publié — il est maintenant en tête des Dernières nouvelles à la une.",draftMsg:"Enregistré comme brouillon dans la liste de démo.",
+publishedToast:"Article publié à la une de la démo.",draftToast:"Brouillon enregistré dans la démo.",
+defaultExcerpt:"Un nouvel article de démo ajouté depuis l'aperçu admin. Remplacez ce résumé par votre propre reportage.",
+addedQuote:"Ajouté en direct depuis le bureau d'administration.",staffName:"Équipe NewsDesk",
+footDesc:"Un modèle de portail d'actualités générique avec support multilingue + RTL (anglais, arabe, hindi, ourdou, français, bengali). Remplacez les articles de démo, les couleurs et le nom par les vôtres — mise en page, bandeau, cartes et bureau d'administration sont prêts.",
+sectionsHead:"Rubriques",demoHead:"Démo",legalRights:"NewsDesk Pro — modèle de démonstration.",legalSample:"Chaque article de cette page est un contenu de démo fictif.",
+catWorld:"Monde",catBusiness:"Économie",catTechnology:"Technologie",catSports:"Sports",catCulture:"Culture",catLocal:"Local",
+bodyP2:"En reportage sur place, notre correspondant a trouvé une ambiance mêlant soulagement et excitation. « {quote} », a déclaré l'une des personnes au cœur de l'histoire, tandis que les curieux se rassemblaient et que les téléphones sortaient pour capturer le moment.",
+bodyP3:"Les responsables indiquent que les prochaines étapes seront annoncées dans les jours à venir, avec un point public attendu avant le week-end. Les associations locales, elles, organisent déjà des événements de suivi et disent que l'intérêt a largement dépassé leurs attentes.",
+bodyP4:"Pour l'instant, l'histoire continue d'évoluer. NewsDesk Pro mettra à jour cet article à mesure que de nouveaux détails seront confirmés. (Ceci est un contenu de démo fictif écrit pour la démo NewsDesk Pro — toute ressemblance avec des événements réels est fortuite.)",
+docTitle:"NewsDesk Pro — Démo de portail d'actualités",adminDocTitle:"Aperçu admin — NewsDesk Pro"},
+bn:{sampleDemo:"নমুনা ডেমো",frontPage:"প্রথম পাতা",adminPreview:"অ্যাডমিন প্রিভিউ",language:"ভাষা",
+kicker:"স্বাধীন · স্থানীয় · সারাক্ষণ",
+tagline:"একটি সম্পূর্ণ নিউজ পোর্টাল টেমপ্লেট — প্রথম পাতা, বিভাগ, আর্টিকেল পেজ, ফটো কার্ড ও অ্যাডমিন ডেস্ক, আপনার নিজের খবরের জন্য প্রস্তুত।",
+metaStories:"নমুনা খবর",metaSections:"বিভাগ",metaTicker:"টিকার",metaFictional:"সব কনটেন্ট কাল্পনিক",metaLangs:"৬টি ভাষা · RTL প্রস্তুত",
+searchPh:"নমুনা শিরোনাম খুঁজুন…",filterCat:"বিভাগ অনুযায়ী ছাঁকুন",clear:"মুছুন",openSearch:"খোঁজ খুলুন",closeSearch:"খোঁজ বন্ধ করুন",
+breaking:"সর্বশেষ",nextHeadline:"পরের সর্বশেষ শিরোনাম",mostRead:"সবচেয়ে বেশি পড়া",
+adLabel:"বিজ্ঞাপন",adLeaderSize:"লিডারবোর্ড · 970 × 250",adLeaderText:"বিজ্ঞাপনের জায়গা — AdSense, স্পনসরের ব্যানার বা নিজের প্রচার বসান।",
+adRectSize:"রেক্ট্যাঙ্গল · 300 × 250",adRectText:"সাইডবার বিজ্ঞাপনের জায়গা।",
+latestNews:"সর্বশেষ খবর",sampleData:"নমুনা ডেটা",sample:"নমুনা",topStory:"প্রধান খবর",
+coverNote:"নমুনা ছবির জায়গা — নিজের ছবি বসান",minRead:"মিনিটে পড়ুন",reads:"বার পড়া হয়েছে",by:"লিখেছেন",
+minAgo:"মিনিট আগে",hourAgo:"ঘণ্টা আগে",hoursAgo:"ঘণ্টা আগে",dayAgo:"দিন আগে",daysAgo:"দিন আগে",
+readStory:"নমুনা খবরটি পড়ুন: ",featuredAria:"প্রধান নমুনা খবরটি পড়ুন: ",breakingAria:"সর্বশেষ নমুনা খবর: ",
+allSections:"সব বিভাগ",matching:"মিলেছে",storiesWord:"নমুনা খবর",storyWord:"নমুনা খবর",
+noMatch:"কোনো নমুনা খবর মেলেনি",noMatchText:"অন্য শব্দ বা বিভাগ চেষ্টা করুন — অথবা খোঁজ মুছে সব আবার দেখুন।",showAll:"সব খবর দেখান",
+genHead:"ফটো-কার্ড জেনারেটর",genNote:"শেয়ার করার মতো শিরোনাম কার্ড বানান, তারপর PNG হিসেবে ডাউনলোড করুন।",
+pcStart:"একটি খবর থেকে শুরু করুন",pcHeadlineLabel:"কার্ডে শিরোনাম",pcDateLabel:"তারিখ",pcSectionLabel:"বিভাগের নাম",pcColour:"কার্ডের রঙ",
+downloadPng:"PNG ডাউনলোড করুন",tryAnother:"অন্য খবর চেষ্টা করুন",sampleCard:"নমুনা কার্ড",yourHeadline:"আপনার শিরোনাম এখানে",pcDownloaded:"ফটো কার্ড PNG হিসেবে ডাউনলোড হয়েছে।",
+newsletterHead:"সকালের ব্রিফিং",newsletterText:"সকাল ৭টায় দিনের প্রধান শিরোনামসহ একটি ইমেইল। এই বক্সটি ডেমো — কিছুই পাঠানো বা সংরক্ষণ করা হয় না।",
+emailLabel:"ইমেইল ঠিকানা",signUp:"সাইন আপ করুন",newsletterInvalid:"সঠিক ইমেইল ঠিকানা দিন।",
+newsletterDemo:"শুধু ডেমো — কোনো ইমেইল পাঠানো বা সংরক্ষণ করা হয়নি। এখানে আপনার মেইলিং-লিস্ট সেবা যুক্ত করুন।",
+newsletterToast:"নিউজলেটার বক্সটি ডেমো — কিছুই সংরক্ষণ করা হয়নি।",
+featHead:"যা যা আছে",featNote:"নিচের সবকিছু এই পেজেই কাজ করছে — ছুঁয়ে দেখুন।",
+f1t:"সর্বশেষ টিকার",f1p:"ঘূর্ণায়মান সর্বশেষ শিরোনামের স্ট্রিপ, হোভারে থামে আর ছুঁলেই খবর খোলে।",
+f2t:"বিভাগ ও খোঁজ",f2p:"তাৎক্ষণিক শব্দ খোঁজ ও বিভাগ ছাঁকনিসহ ক্যাটাগরি নেভিগেশন।",
+f3t:"আর্টিকেল পেজ",f3p:"লেখকের নাম, ভূমিকা, বড় উদ্ধৃতি ও সম্পর্কিত খবরসহ পূর্ণ পড়ার দৃশ্য।",
+f4t:"ফটো কার্ড",f4p:"যেকোনো শিরোনামকে ব্র্যান্ডেড বর্গাকার কার্ডে বদলে PNG ডাউনলোড করুন।",
+f5t:"বিজ্ঞাপনের জায়গা",f5p:"সাধারণ বিজ্ঞাপন মাপের লিডারবোর্ড ও রেক্ট্যাঙ্গল জায়গা।",
+f6t:"নিউজলেটার বক্স",f6p:"আপনার মেইলিং-লিস্ট সেবায় যুক্ত করার জন্য প্রস্তুত সাইনআপ ব্লক।",
+f7t:"অ্যাডমিন ডেস্ক",f7p:"আর্টিকেল তালিকা, প্রকাশের পরিসংখ্যান ও খবর যোগের ফর্ম — উপরে চেষ্টা করুন।",
+f8t:"মোবাইল-ফার্স্ট",f8p:"আগে ফোনের জন্য ডিজাইন করা, হালকা ও ডার্ক মোডসহ।",
+f9t:"বহুভাষিক + RTL",f9p:"ইংরেজি, আরবি, হিন্দি, উর্দু, ফরাসি ও বাংলা অন্তর্নির্মিত — আরবি ও উর্দু পুরো লেআউট ডান-থেকে-বাম করে দেয়। উপরের ভাষা সুইচারটি চেষ্টা করুন।",
+openAdminCta:"অ্যাডমিন প্রিভিউ খুলুন →",backFront:"← প্রথম পাতায় ফিরুন",related:"সম্পর্কিত খবর",fictionalSample:"কাল্পনিক নমুনা খবর",
+adminDesk:"অ্যাডমিন ডেস্ক",adminTag:"প্রিভিউ · নমুনা ডেটা",adminBack:"← প্রথম পাতা",
+adminIntro:"এটি ফ্রন্ট-এন্ড প্রিভিউ। নিচে খবর যোগ করলে ডেমো প্রথম পাতা সঙ্গে সঙ্গে হালনাগাদ হয় — পূর্ণ পণ্যে এটি আপনার ডেটাবেসে সংরক্ষণ হবে।",
+articlesHead:"আর্টিকেল",articlesSub:"পড়তে শিরোনামে ছুঁন। ডেমো থেকে নমুনা খবর সরাতে বিন ব্যবহার করুন।",
+addStory:"খবর যোগ করুন",addStorySub:"এটি সঙ্গে সঙ্গে সর্বশেষ খবরের শীর্ষে আসে।",
+headlineLabel:"শিরোনাম",headlinePh:"যেমন: রিভারটন লাইব্রেরি সন্ধ্যার সময় বাড়াল",sectionLabel:"বিভাগ",
+authorLabel:"লেখক",authorPh:"আপনার নাম",summaryLabel:"সারাংশ",summaryPh:"খবরটি বিক্রি করে এমন এক-দুটি বাক্য…",
+statusLabel:"অবস্থা",published:"প্রকাশিত",draft:"খসড়া",publishBtn:"ডেমোতে প্রকাশ করুন",
+bySection:"বিভাগ অনুযায়ী খবর",bySectionSub:"ডেমো তালিকা থেকে লাইভ গণনা।",
+statTotal:"মোট খবর",statReads:"নমুনা পঠন",statSections:"বিভাগ",statToday:"আজ যোগ হয়েছে",
+statPubDraft:"{p} প্রকাশিত · {d} খসড়া",statAcross:"সব খবরে",statWorldLocal:"বিশ্ব থেকে স্থানীয়",statDemoList:"এই ডেমো তালিকায়",
+adminEmpty:"এখনো কোনো খবর নেই — ফর্ম দিয়ে প্রথমটি যোগ করুন।",readAria:"পড়ুন: ",deleteAria:"নমুনা খবরটি মুছুন: ",removedToast:"ডেমো থেকে সরানো হয়েছে: ",
+publishedMsg:"প্রকাশিত — এখন এটি প্রথম পাতার সর্বশেষ খবরের শীর্ষে আছে।",draftMsg:"ডেমো তালিকায় খসড়া হিসেবে সংরক্ষণ হয়েছে।",
+publishedToast:"খবরটি ডেমো প্রথম পাতায় প্রকাশিত হয়েছে।",draftToast:"খসড়া ডেমোতে সংরক্ষণ হয়েছে।",
+defaultExcerpt:"অ্যাডমিন প্রিভিউ থেকে যোগ করা নতুন নমুনা খবর। এই সারাংশ নিজের প্রতিবেদন দিয়ে বদলান।",
+addedQuote:"অ্যাডমিন ডেস্ক থেকে সরাসরি যোগ করা হয়েছে।",staffName:"NewsDesk টিম",
+footDesc:"বহুভাষিক + RTL সমর্থনসহ (ইংরেজি, আরবি, হিন্দি, উর্দু, ফরাসি, বাংলা) একটি সাধারণ নিউজ পোর্টাল টেমপ্লেট। নমুনা খবর, রঙ ও নাম নিজের দিয়ে বদলান — লেআউট, টিকার, কার্ড ও অ্যাডমিন ডেস্ক প্রস্তুত।",
+sectionsHead:"বিভাগ",demoHead:"ডেমো",legalRights:"NewsDesk Pro — ডেমো টেমপ্লেট।",legalSample:"এই পেজের প্রতিটি খবর কাল্পনিক নমুনা কনটেন্ট।",
+catWorld:"বিশ্ব",catBusiness:"ব্যবসা",catTechnology:"প্রযুক্তি",catSports:"খেলাধুলা",catCulture:"সংস্কৃতি",catLocal:"স্থানীয়",
+bodyP2:"ঘটনাস্থল থেকে প্রতিবেদন করে আমাদের সংবাদদাতা স্বস্তি ও উত্তেজনার মিশ্র আবহ পেয়েছেন। খবরের কেন্দ্রে থাকা একজন বলেছেন, “{quote}” তখন দর্শক জড়ো হয়েছিলেন আর মুহূর্তটি ধরে রাখতে ফোন বেরিয়ে এসেছিল।",
+bodyP3:"কর্মকর্তারা বলছেন, পরের পদক্ষেপ আগামী দিনগুলোতে ঘোষণা করা হবে, সপ্তাহান্তের আগে জনসমক্ষে ব্রিফিং প্রত্যাশিত। এদিকে কমিউনিটি দলগুলো ইতিমধ্যে পরবর্তী আয়োজন করছে এবং বলছে আগ্রহ তাদের প্রত্যাশার অনেক বেশি ছিল।",
+bodyP4:"আপাতত খবরটি এগিয়ে চলেছে। আরও বিবরণ নিশ্চিত হলেই NewsDesk Pro এই আর্টিকেল হালনাগাদ করবে। (এটি NewsDesk Pro ডেমোর জন্য লেখা কাল্পনিক নমুনা কনটেন্ট — বাস্তব ঘটনার সঙ্গে যেকোনো মিল কাকতালীয়।)",
+docTitle:"NewsDesk Pro — নিউজ পোর্টাল ডেমো",adminDocTitle:"অ্যাডমিন প্রিভিউ — NewsDesk Pro"},
+ur:{sampleDemo:"نمونہ ڈیمو",frontPage:"سرورق",adminPreview:"ایڈمن جھلک",language:"زبان",
+kicker:"خودمختار · مقامی · چوبیس گھنٹے",
+tagline:"مکمل نیوز پورٹل ٹیمپلیٹ — سرورق، زمرے، مضامین کے صفحات، فوٹو کارڈز اور ایڈمن ڈیسک، آپ کی اپنی خبروں کے لیے تیار۔",
+metaStories:"نمونہ خبریں",metaSections:"حصے",metaTicker:"ٹکر",metaFictional:"تمام مواد فرضی ہے",metaLangs:"۶ زبانیں · RTL تیار",
+searchPh:"نمونہ سرخیاں تلاش کریں…",filterCat:"زمرے کے مطابق چھانٹیں",clear:"صاف کریں",openSearch:"تلاش کھولیں",closeSearch:"تلاش بند کریں",
+breaking:"تازہ ترین",nextHeadline:"اگلی تازہ سرخی",mostRead:"سب سے زیادہ پڑھی گئی",
+adLabel:"اشتہار",adLeaderSize:"لیڈر بورڈ · 970 × 250",adLeaderText:"اشتہار کی جگہ — AdSense، اسپانسر بینر یا اپنی تشہیر لگائیں۔",
+adRectSize:"مستطیل · 300 × 250",adRectText:"سائیڈ بار اشتہار کی جگہ۔",
+latestNews:"تازہ خبریں",sampleData:"نمونہ ڈیٹا",sample:"نمونہ",topStory:"اہم خبر",
+coverNote:"نمونہ تصویر کی جگہ — اپنی تصویر لگائیں",minRead:"منٹ مطالعہ",reads:"مرتبہ پڑھی گئی",by:"از",
+minAgo:"منٹ پہلے",hourAgo:"گھنٹہ پہلے",hoursAgo:"گھنٹے پہلے",dayAgo:"دن پہلے",daysAgo:"دن پہلے",
+readStory:"نمونہ خبر پڑھیں: ",featuredAria:"نمایاں نمونہ خبر پڑھیں: ",breakingAria:"تازہ نمونہ خبر: ",
+allSections:"تمام حصے",matching:"مطابق",storiesWord:"نمونہ خبریں",storyWord:"نمونہ خبر",
+noMatch:"کوئی نمونہ خبر نہیں ملی",noMatchText:"کوئی اور لفظ یا حصہ آزمائیں — یا تلاش صاف کر کے سب کچھ دوبارہ دیکھیں۔",showAll:"تمام خبریں دکھائیں",
+genHead:"فوٹو کارڈ بنائیں",genNote:"قابلِ اشتراک سرخی کارڈ بنائیں، پھر PNG کے طور پر ڈاؤن لوڈ کریں۔",
+pcStart:"کسی خبر سے آغاز کریں",pcHeadlineLabel:"کارڈ پر سرخی",pcDateLabel:"تاریخ",pcSectionLabel:"حصے کا نام",pcColour:"کارڈ کا رنگ",
+downloadPng:"PNG ڈاؤن لوڈ کریں",tryAnother:"دوسری خبر آزمائیں",sampleCard:"نمونہ کارڈ",yourHeadline:"آپ کی سرخی یہاں",pcDownloaded:"فوٹو کارڈ PNG کے طور پر ڈاؤن لوڈ ہو گیا۔",
+newsletterHead:"صبح کی بریفنگ",newsletterText:"صبح 7 بجے دن کی اہم سرخیوں کے ساتھ ایک ای میل۔ یہ خانہ ڈیمو ہے — کچھ بھی بھیجا یا محفوظ نہیں کیا جاتا۔",
+emailLabel:"ای میل ایڈریس",signUp:"سائن اپ کریں",newsletterInvalid:"براہ کرم درست ای میل ایڈریس لکھیں۔",
+newsletterDemo:"صرف ڈیمو — کوئی ای میل نہیں بھیجی یا محفوظ کی گئی۔ یہاں اپنی میلنگ لسٹ سروس جوڑیں۔",
+newsletterToast:"نیوز لیٹر خانہ ڈیمو ہے — کچھ محفوظ نہیں ہوا۔",
+featHead:"کیا شامل ہے",featNote:"نیچے دی گئی ہر چیز اسی صفحے پر کام کر رہی ہے — چھو کر دیکھیں۔",
+f1t:"تازہ خبروں کا ٹکر",f1p:"گھومتی ہوئی تازہ سرخیوں کی پٹی جو ہوور پر رکتی ہے اور چھونے پر خبر کھولتی ہے۔",
+f2t:"حصے اور تلاش",f2p:"فوری کلیدی لفظ تلاش اور حصے کی چھانٹی کے ساتھ زمرہ نیویگیشن۔",
+f3t:"مضامین کے صفحات",f3p:"مصنف کے نام، خلاصے، نمایاں اقتباس اور متعلقہ خبروں کے ساتھ مکمل مطالعہ منظر۔",
+f4t:"فوٹو کارڈز",f4p:"کسی بھی سرخی کو برانڈڈ مربع کارڈ میں بدلیں اور PNG کے طور پر ڈاؤن لوڈ کریں۔",
+f5t:"اشتہار کے لیے تیار جگہیں",f5p:"عام اشتہاری سائزوں کے مطابق لیڈر بورڈ اور مستطیل جگہیں۔",
+f6t:"نیوز لیٹر خانہ",f6p:"اپنی میلنگ لسٹ سروس سے جوڑنے کے لیے تیار سائن اپ بلاک۔",
+f7t:"ایڈمن ڈیسک",f7p:"مضامین کی فہرست، اشاعت کے اعداد و شمار اور خبر شامل کرنے کا فارم — اوپر آزمائیں۔",
+f8t:"موبائل فرسٹ",f8p:"فون کے لیے پہلے ڈیزائن کیا گیا، ہلکے اور گہرے موڈ شامل ہیں۔",
+f9t:"کثیر لسانی + RTL",f9p:"انگریزی، عربی، ہندی، اردو، فرانسیسی اور بنگلہ شامل ہیں — عربی اور اردو پورا لے آؤٹ دائیں سے بائیں کر دیتے ہیں۔ اوپر زبان بدلنے والا بٹن آزمائیں۔",
+openAdminCta:"ایڈمن جھلک کھولیں ←",backFront:"→ سرورق پر واپس",related:"متعلقہ خبریں",fictionalSample:"فرضی نمونہ خبر",
+adminDesk:"ایڈمن ڈیسک",adminTag:"جھلک · نمونہ ڈیٹا",adminBack:"→ سرورق",
+adminIntro:"یہ فرنٹ اینڈ جھلک ہے۔ نیچے خبر شامل کرنے سے ڈیمو سرورق فوراً اپ ڈیٹ ہو جاتا ہے — مکمل پروڈکٹ میں یہ آپ کے ڈیٹا بیس میں محفوظ ہوگی۔",
+articlesHead:"مضامین",articlesSub:"پڑھنے کے لیے سرخی پر چھوئیں۔ نمونہ خبر ڈیمو سے ہٹانے کے لیے کوڑے دان استعمال کریں۔",
+addStory:"خبر شامل کریں",addStorySub:"یہ فوراً تازہ خبروں کے اوپر نظر آئے گی۔",
+headlineLabel:"سرخی",headlinePh:"مثلاً ریورٹن لائبریری نے شام کے اوقات بڑھا دیے",sectionLabel:"حصہ",
+authorLabel:"مصنف",authorPh:"آپ کا نام",summaryLabel:"خلاصہ",summaryPh:"ایک دو جملے جو خبر بیچیں…",
+statusLabel:"حیثیت",published:"شائع شدہ",draft:"مسودہ",publishBtn:"ڈیمو پر شائع کریں",
+bySection:"حصے کے مطابق خبریں",bySectionSub:"ڈیمو فہرست سے براہ راست گنتی۔",
+statTotal:"کل خبریں",statReads:"نمونہ مطالعے",statSections:"حصے",statToday:"آج شامل کی گئیں",
+statPubDraft:"{p} شائع شدہ · {d} مسودہ",statAcross:"تمام خبروں میں",statWorldLocal:"دنیا سے مقامی تک",statDemoList:"اس ڈیمو فہرست میں",
+adminEmpty:"ابھی کوئی خبر نہیں — فارم سے پہلی خبر شامل کریں۔",readAria:"پڑھیں: ",deleteAria:"نمونہ خبر حذف کریں: ",removedToast:"ڈیمو سے ہٹا دی گئی: ",
+publishedMsg:"شائع ہو گئی — اب یہ سرورق پر تازہ خبروں کے اوپر ہے۔",draftMsg:"ڈیمو فہرست میں مسودے کے طور پر محفوظ ہو گئی۔",publishedToast:"خبر ڈیمو سرورق پر شائع ہو گئی۔",draftToast:"مسودہ ڈیمو میں محفوظ ہو گیا۔",
+defaultExcerpt:"ایڈمن جھلک سے شامل کی گئی نئی نمونہ خبر۔ اس خلاصے کو اپنی رپورٹنگ سے بدل دیں۔",
+addedQuote:"ایڈمن ڈیسک سے براہ راست شامل کی گئی۔",staffName:"NewsDesk عملہ",
+footDesc:"کثیر لسانی + RTL سپورٹ (انگریزی، عربی، ہندی، اردو، فرانسیسی، بنگلہ) والا عمومی نیوز پورٹل ٹیمپلیٹ۔ نمونہ خبریں، رنگ اور نام اپنے سے بدل دیں — لے آؤٹ، ٹکر، کارڈز اور ایڈمن ڈیسک تیار ہیں۔",
+sectionsHead:"حصے",demoHead:"ڈیمو",legalRights:"NewsDesk Pro — ڈیمو ٹیمپلیٹ۔",legalSample:"اس صفحے کی ہر خبر فرضی نمونہ مواد ہے۔",
+catWorld:"دنیا",catBusiness:"کاروبار",catTechnology:"ٹیکنالوجی",catSports:"کھیل",catCulture:"ثقافت",catLocal:"مقامی",
+bodyP2:"موقع سے رپورٹ کرتے ہوئے ہمارے نامہ نگار نے سکون اور جوش کا ملا جلا ماحول پایا۔ خبر کے مرکز میں موجود ایک شخص نے کہا، ”{quote}“ جبکہ تماشائی جمع ہو گئے اور لمحے کو قید کرنے کے لیے فون نکل آئے۔",
+bodyP3:"حکام کا کہنا ہے کہ اگلے اقدامات آنے والے دنوں میں اعلان کیے جائیں گے، ہفتے کے اختتام سے پہلے عوامی بریفنگ متوقع ہے۔ اس دوران کمیونٹی گروپس پہلے ہی اگلے پروگرام ترتیب دے رہے ہیں اور کہتے ہیں کہ دلچسپی ان کی توقعات سے کہیں بڑھ گئی ہے۔",
+bodyP4:"فی الحال خبر آگے بڑھ رہی ہے۔ مزید تفصیلات کی تصدیق ہوتے ہی NewsDesk Pro اس مضمون کو اپ ڈیٹ کرے گا۔ (یہ NewsDesk Pro ڈیمو کے لیے لکھا گیا فرضی نمونہ مواد ہے — حقیقی واقعات سے کوئی بھی مشابہت اتفاقی ہے۔)",
+docTitle:"NewsDesk Pro — نیوز پورٹل ڈیمو",adminDocTitle:"ایڈمن جھلک — NewsDesk Pro"}
+};
+
+/* extra realistic-newsroom strings, merged into T */
+var XT = {
+en:{edition:"Morning edition",weather:"Weather",sunny:"Sunny",market:"Market index",gold:"Gold / oz",currency:"USD / EUR",sampleInfo:"Sample info",
+liveUpdates:"Live Updates",opinion:"Opinion",opinionNote:"Views are the writers' own — sample columns.",columnist:"Columnist",
+photoDay:"Photo of the Day",photoCaption:"Dawn breaks over the river bend outside Riverton — an illustrative image for this demo, not a real photograph.",photoCredit:"Illustration: NewsDesk Studio · Sample",
+videoHead:"Video",videoNote:"Demo player — thumbnails are illustrative.",videoToast:"Demo player — connect your video host here.",watch:"Watch sample video: ",
+moreIn:"More in ",share:"Share",copyLink:"Copy link",copied:"Headline copied — paste it anywhere.",shareDemo:"Demo share button — connect your share links here.",
+aboutUs:"About us",contactUs:"Contact",privacy:"Privacy policy",terms:"Terms",corrections:"Corrections",advertise:"Advertise",
+footToast:"Demo page — this link would open your ",dateline:"RIVERTON",
+statViewsToday:"Page views today",statViewsTodayD:"Sample analytics",statSubs:"Newsletter subscribers",statSubsD:"+128 this week (sample)",
+publishToggle:"Publish",unpublishToggle:"Unpublish",statusToast:"Status changed to ",
+op1t:"A riverwalk is not a luxury. It is a city's living room.",op1p:"We measure parks in hectares, but we should measure them in evenings reclaimed from traffic and screens.",op1a:"Nadia Brooks",
+op2t:"Small shops survived the malls. Now they must survive success.",op2p:"Rising rents follow rising footfall. If councils want living high streets, they must protect the tenants who revived them.",op2a:"George Mensah",
+op3t:"The night train is slow travel's quiet revenge.",op3p:"Dinner in one city, breakfast in another, and no airport queue in between. Romance, it turns out, has a timetable.",op3a:"Clara Fontaine",
+v1t:"Inside the riverwalk: first morning in 90 seconds",v2t:"How sleeper trains are winning back a generation",v3t:"The 100-year-old cinema run by volunteers",
+live1:"Riverwalk lighting crews confirm spring finish date",live2:"Night-bus timetable published for five routes",live3:"Marathon organisers open volunteer sign-ups",live4:"Street-food festival adds late-night market"},
+ar:{edition:"طبعة الصباح",weather:"الطقس",sunny:"مشمس",market:"مؤشر السوق",gold:"الذهب / أونصة",currency:"دولار / يورو",sampleInfo:"معلومات تجريبية",
+liveUpdates:"تحديثات مباشرة",opinion:"رأي",opinionNote:"الآراء تعبّر عن كتّابها — أعمدة تجريبية.",columnist:"كاتب عمود",
+photoDay:"صورة اليوم",photoCaption:"الفجر يطلع فوق منعطف النهر خارج ريفرتون — صورة توضيحية لهذا العرض، وليست صورة حقيقية.",photoCredit:"رسم: استوديو NewsDesk · تجريبي",
+videoHead:"فيديو",videoNote:"مشغّل تجريبي — الصور المصغرة توضيحية.",videoToast:"مشغّل تجريبي — اربط مضيف الفيديو الخاص بك هنا.",watch:"شاهد الفيديو التجريبي: ",
+moreIn:"المزيد في ",share:"شارك",copyLink:"نسخ الرابط",copied:"نُسخ العنوان — الصقه في أي مكان.",shareDemo:"زر مشاركة تجريبي — اربط روابط المشاركة هنا.",
+aboutUs:"من نحن",contactUs:"اتصل بنا",privacy:"سياسة الخصوصية",terms:"الشروط",corrections:"تصحيحات",advertise:"أعلن معنا",
+footToast:"صفحة تجريبية — هذا الرابط سيفتح: ",dateline:"ريفرتون",
+statViewsToday:"مشاهدات الصفحات اليوم",statViewsTodayD:"تحليلات تجريبية",statSubs:"مشتركو النشرة",statSubsD:"+128 هذا الأسبوع (تجريبي)",
+publishToggle:"انشر",unpublishToggle:"ألغِ النشر",statusToast:"تغيّرت الحالة إلى ",
+op1t:"الممشى النهري ليس رفاهية. إنه غرفة معيشة المدينة.",op1p:"نقيس الحدائق بالهكتار، لكن يجب أن نقيسها بالأمسيات المستعادة من الزحام والشاشات.",op1a:"Nadia Brooks",
+op2t:"نجت المتاجر الصغيرة من المولات. والآن عليها النجاة من النجاح.",op2p:"الإيجارات المرتفعة تتبع الإقبال المرتفع. إن أرادت المجالس شوارع حية، فعليها حماية المستأجرين الذين أحيوها.",op2a:"George Mensah",
+op3t:"القطار الليلي هو انتقام السفر البطيء الهادئ.",op3p:"عشاء في مدينة وفطور في أخرى، دون طابور مطار بينهما. للرومانسية، كما يبدو، جدول مواعيد.",op3a:"Clara Fontaine",
+v1t:"داخل الممشى النهري: الصباح الأول في ٩٠ ثانية",v2t:"كيف تستعيد قطارات النوم جيلًا كاملًا",v3t:"سينما عمرها ١٠٠ عام يديرها متطوعون",
+live1:"طواقم إضاءة الممشى تؤكد موعد الإنهاء في الربيع",live2:"نشر جدول الحافلات الليلية لخمسة خطوط",live3:"منظمو الماراثون يفتحون تسجيل المتطوعين",live4:"مهرجان طعام الشارع يضيف سوقًا ليليًا"},
+hi:{edition:"सुबह का संस्करण",weather:"मौसम",sunny:"धूप",market:"बाज़ार सूचकांक",gold:"सोना / औंस",currency:"USD / EUR",sampleInfo:"नमूना जानकारी",
+liveUpdates:"लाइव अपडेट",opinion:"विचार",opinionNote:"विचार लेखकों के अपने हैं — नमूना स्तंभ।",columnist:"स्तंभकार",
+photoDay:"आज की तस्वीर",photoCaption:"रिवरटन के बाहर नदी के मोड़ पर भोर — इस डेमो के लिए चित्रण, असली फ़ोटो नहीं।",photoCredit:"चित्रण: NewsDesk Studio · नमूना",
+videoHead:"वीडियो",videoNote:"डेमो प्लेयर — थंबनेल चित्रण हैं।",videoToast:"डेमो प्लेयर — यहाँ अपना वीडियो होस्ट जोड़ें।",watch:"नमूना वीडियो देखें: ",
+moreIn:"और पढ़ें: ",share:"साझा करें",copyLink:"लिंक कॉपी करें",copied:"सुर्खी कॉपी हुई — कहीं भी चिपकाएँ।",shareDemo:"डेमो साझा बटन — यहाँ अपने शेयर लिंक जोड़ें।",
+aboutUs:"हमारे बारे में",contactUs:"संपर्क",privacy:"गोपनीयता नीति",terms:"शर्तें",corrections:"सुधार",advertise:"विज्ञापन दें",
+footToast:"डेमो पृष्ठ — यह लिंक खोलेगा: ",dateline:"रिवरटन",
+statViewsToday:"आज पेज व्यू",statViewsTodayD:"नमूना एनालिटिक्स",statSubs:"न्यूज़लेटर सदस्य",statSubsD:"इस सप्ताह +128 (नमूना)",
+publishToggle:"प्रकाशित करें",unpublishToggle:"अप्रकाशित करें",statusToast:"स्थिति बदली: ",
+op1t:"रिवरवॉक विलासिता नहीं है। यह शहर का बैठक-कक्ष है।",op1p:"हम पार्कों को हेक्टेयर में नापते हैं, पर उन्हें ट्रैफ़िक और स्क्रीन से बचाई शामों में नापना चाहिए।",op1a:"Nadia Brooks",
+op2t:"छोटी दुकानें मॉल से बच गईं। अब उन्हें सफलता से बचना है।",op2p:"बढ़ती भीड़ के पीछे बढ़ता किराया आता है। जीवंत मुख्य सड़कें चाहिए तो परिषदों को उन्हें जीवित करने वाले किरायेदारों की रक्षा करनी होगी।",op2a:"George Mensah",
+op3t:"रात की ट्रेन धीमी यात्रा का शांत बदला है।",op3p:"एक शहर में रात का खाना, दूसरे में नाश्ता, बीच में कोई हवाई अड्डा कतार नहीं। रोमांस की भी समय-सारणी होती है।",op3a:"Clara Fontaine",
+v1t:"रिवरवॉक के अंदर: पहली सुबह 90 सेकंड में",v2t:"स्लीपर ट्रेनें एक पीढ़ी को कैसे वापस जीत रही हैं",v3t:"स्वयंसेवकों द्वारा चलाया जाने वाला 100 साल पुराना सिनेमा",
+live1:"रिवरवॉक रोशनी दल ने वसंत की समाप्ति तारीख़ पक्की की",live2:"पाँच मार्गों की रात-बस समय-सारणी प्रकाशित",live3:"मैराथन आयोजकों ने स्वयंसेवक पंजीकरण खोला",live4:"स्ट्रीट-फ़ूड उत्सव में देर-रात बाज़ार जुड़ा"},
+fr:{edition:"Édition du matin",weather:"Météo",sunny:"Ensoleillé",market:"Indice boursier",gold:"Or / once",currency:"USD / EUR",sampleInfo:"Infos de démo",
+liveUpdates:"En direct",opinion:"Opinion",opinionNote:"Les opinions sont celles des auteurs — chroniques de démo.",columnist:"Chroniqueur",
+photoDay:"Photo du jour",photoCaption:"L'aube se lève sur le méandre de la rivière près de Riverton — image illustrative pour cette démo, pas une vraie photo.",photoCredit:"Illustration : NewsDesk Studio · Démo",
+videoHead:"Vidéo",videoNote:"Lecteur de démo — vignettes illustratives.",videoToast:"Lecteur de démo — connectez votre hébergeur vidéo ici.",watch:"Regarder la vidéo de démo : ",
+moreIn:"Plus en ",share:"Partager",copyLink:"Copier le lien",copied:"Titre copié — collez-le où vous voulez.",shareDemo:"Bouton de partage de démo — connectez vos liens ici.",
+aboutUs:"À propos",contactUs:"Contact",privacy:"Confidentialité",terms:"Conditions",corrections:"Corrections",advertise:"Publicité",
+footToast:"Page de démo — ce lien ouvrirait : ",dateline:"RIVERTON",
+statViewsToday:"Pages vues aujourd'hui",statViewsTodayD:"Statistiques de démo",statSubs:"Abonnés newsletter",statSubsD:"+128 cette semaine (démo)",
+publishToggle:"Publier",unpublishToggle:"Dépublier",statusToast:"Statut changé : ",
+op1t:"Une promenade fluviale n'est pas un luxe. C'est le salon de la ville.",op1p:"On mesure les parcs en hectares ; on devrait les mesurer en soirées reprises au trafic et aux écrans.",op1a:"Nadia Brooks",
+op2t:"Les petits commerces ont survécu aux centres commerciaux. Ils doivent maintenant survivre au succès.",op2p:"Les loyers suivent la fréquentation. Pour des rues vivantes, les mairies doivent protéger les commerçants qui les ont relancées.",op2a:"George Mensah",
+op3t:"Le train de nuit est la douce revanche du voyage lent.",op3p:"Dîner dans une ville, petit-déjeuner dans une autre, sans file d'aéroport. Le romantisme, semble-t-il, a un horaire.",op3a:"Clara Fontaine",
+v1t:"Dans la promenade : le premier matin en 90 secondes",v2t:"Comment les trains-couchettes reconquièrent une génération",v3t:"Le cinéma centenaire tenu par des bénévoles",
+live1:"Les équipes d'éclairage confirment la fin au printemps",live2:"Horaires des bus de nuit publiés pour cinq lignes",live3:"Les organisateurs du marathon ouvrent les inscriptions bénévoles",live4:"Le festival street-food ajoute un marché nocturne"},
+bn:{edition:"সকালের সংস্করণ",weather:"আবহাওয়া",sunny:"রৌদ্রোজ্জ্বল",market:"বাজার সূচক",gold:"সোনা / আউন্স",currency:"USD / EUR",sampleInfo:"নমুনা তথ্য",
+liveUpdates:"লাইভ আপডেট",opinion:"মতামত",opinionNote:"মতামত লেখকদের নিজস্ব — নমুনা কলাম।",columnist:"কলামিস্ট",
+photoDay:"আজকের ছবি",photoCaption:"রিভারটনের বাইরে নদীর বাঁকে ভোর হচ্ছে — এই ডেমোর জন্য চিত্রণ, আসল ছবি নয়।",photoCredit:"চিত্রণ: NewsDesk Studio · নমুনা",
+videoHead:"ভিডিও",videoNote:"ডেমো প্লেয়ার — থাম্বনেইল চিত্রণ।",videoToast:"ডেমো প্লেয়ার — এখানে আপনার ভিডিও হোস্ট যুক্ত করুন।",watch:"নমুনা ভিডিও দেখুন: ",
+moreIn:"আরও: ",share:"শেয়ার করুন",copyLink:"লিংক কপি করুন",copied:"শিরোনাম কপি হয়েছে — যেকোনো জায়গায় বসান।",shareDemo:"ডেমো শেয়ার বোতাম — এখানে আপনার শেয়ার লিংক যুক্ত করুন।",
+aboutUs:"আমাদের সম্পর্কে",contactUs:"যোগাযোগ",privacy:"গোপনীয়তা নীতি",terms:"শর্তাবলি",corrections:"সংশোধনী",advertise:"বিজ্ঞাপন দিন",
+footToast:"ডেমো পেজ — এই লিংক খুলবে: ",dateline:"রিভারটন",
+statViewsToday:"আজ পেজ ভিউ",statViewsTodayD:"নমুনা অ্যানালিটিক্স",statSubs:"নিউজলেটার সাবস্ক্রাইবার",statSubsD:"এ সপ্তাহে +১২৮ (নমুনা)",
+publishToggle:"প্রকাশ করুন",unpublishToggle:"অপ্রকাশিত করুন",statusToast:"অবস্থা বদলেছে: ",
+op1t:"রিভারওয়াক বিলাসিতা নয়। এটি শহরের বসার ঘর।",op1p:"আমরা পার্ক মাপি হেক্টরে, অথচ মাপা উচিত যানজট আর পর্দা থেকে ফিরে পাওয়া সন্ধ্যায়।",op1a:"Nadia Brooks",
+op2t:"ছোট দোকান মল থেকে বেঁচেছে। এখন সাফল্য থেকে বাঁচতে হবে।",op2p:"ভিড় বাড়লেই ভাড়া বাড়ে। জীবন্ত বাজার চাইলে কর্তৃপক্ষকে সেই ভাড়াটেদেরই রক্ষা করতে হবে যারা তা জাগিয়েছে।",op2a:"George Mensah",
+op3t:"রাতের ট্রেন ধীর ভ্রমণের নীরব প্রতিশোধ।",op3p:"এক শহরে রাতের খাবার, অন্য শহরে সকালের নাশতা, মাঝে বিমানবন্দরের লাইন নেই। রোমান্সেরও সময়সূচি আছে।",op3a:"Clara Fontaine",
+v1t:"রিভারওয়াকের ভেতরে: প্রথম সকাল ৯০ সেকেন্ডে",v2t:"স্লিপার ট্রেন কীভাবে একটি প্রজন্মকে ফিরিয়ে আনছে",v3t:"স্বেচ্ছাসেবীদের চালানো ১০০ বছরের সিনেমা",
+live1:"রিভারওয়াকের আলোর দল বসন্তে শেষের তারিখ নিশ্চিত করেছে",live2:"পাঁচ রুটের রাতের বাসের সময়সূচি প্রকাশিত",live3:"ম্যারাথন আয়োজকেরা স্বেচ্ছাসেবী নিবন্ধন খুলেছেন",live4:"স্ট্রিট-ফুড উৎসবে গভীর রাতের বাজার যোগ হয়েছে"},
+ur:{edition:"صبح کا ایڈیشن",weather:"موسم",sunny:"دھوپ",market:"مارکیٹ انڈیکس",gold:"سونا / اونس",currency:"ڈالر / یورو",sampleInfo:"نمونہ معلومات",
+liveUpdates:"براہ راست اپ ڈیٹس",opinion:"رائے",opinionNote:"آراء مصنفین کی اپنی ہیں — نمونہ کالم۔",columnist:"کالم نگار",
+photoDay:"آج کی تصویر",photoCaption:"ریورٹن کے باہر دریا کے موڑ پر صبح طلوع ہو رہی ہے — اس ڈیمو کے لیے تصویری خاکہ، اصل تصویر نہیں۔",photoCredit:"خاکہ: NewsDesk Studio · نمونہ",
+videoHead:"ویڈیو",videoNote:"ڈیمو پلیئر — تھمب نیلز خاکے ہیں۔",videoToast:"ڈیمو پلیئر — یہاں اپنا ویڈیو ہوسٹ جوڑیں۔",watch:"نمونہ ویڈیو دیکھیں: ",
+moreIn:"مزید: ",share:"شیئر کریں",copyLink:"لنک کاپی کریں",copied:"سرخی کاپی ہو گئی — کہیں بھی چسپاں کریں۔",shareDemo:"ڈیمو شیئر بٹن — یہاں اپنے شیئر لنک جوڑیں۔",
+aboutUs:"ہمارے بارے میں",contactUs:"رابطہ",privacy:"رازداری کی پالیسی",terms:"شرائط",corrections:"تصحیحات",advertise:"اشتہار دیں",
+footToast:"ڈیمو صفحہ — یہ لنک کھولے گا: ",dateline:"ریورٹن",
+statViewsToday:"آج صفحہ ملاحظے",statViewsTodayD:"نمونہ اینالیٹکس",statSubs:"نیوز لیٹر سبسکرائبرز",statSubsD:"اس ہفتے +128 (نمونہ)",
+publishToggle:"شائع کریں",unpublishToggle:"اشاعت روکیں",statusToast:"حیثیت بدل گئی: ",
+op1t:"دریا کنارے سیر گاہ عیش نہیں۔ یہ شہر کا بیٹھک خانہ ہے۔",op1p:"ہم پارکوں کو ہیکٹر میں ناپتے ہیں، حالانکہ انہیں ٹریفک اور اسکرینوں سے واپس لی گئی شاموں میں ناپنا چاہیے۔",op1a:"Nadia Brooks",
+op2t:"چھوٹی دکانیں مالز سے بچ گئیں۔ اب انہیں کامیابی سے بچنا ہے۔",op2p:"بڑھتی بھیڑ کے پیچھے بڑھتا کرایہ آتا ہے۔ زندہ مرکزی سڑکیں چاہئیں تو کونسلوں کو انہیں زندہ کرنے والے کرایہ داروں کی حفاظت کرنی ہوگی۔",op2a:"George Mensah",
+op3t:"رات کی ٹرین سست سفر کا خاموش انتقام ہے۔",op3p:"ایک شہر میں رات کا کھانا، دوسرے میں ناشتہ، درمیان میں ہوائی اڈے کی قطار نہیں۔ رومانس کا بھی، لگتا ہے، ٹائم ٹیبل ہوتا ہے۔",op3a:"Clara Fontaine",
+v1t:"دریا کنارے سیر گاہ کے اندر: پہلی صبح 90 سیکنڈ میں",v2t:"سلیپر ٹرینیں ایک نسل کو کیسے واپس جیت رہی ہیں",v3t:"رضاکاروں کے چلائے 100 سال پرانا سینما",
+live1:"سیر گاہ کی روشنی کی ٹیموں نے بہار میں تکمیل کی تاریخ کی تصدیق کر دی",live2:"پانچ راستوں کی رات کی بسوں کا ٹائم ٹیبل شائع",live3:"میراتھن منتظمین نے رضاکار رجسٹریشن کھول دی",live4:"اسٹریٹ فوڈ میلے میں دیر رات کا بازار شامل"}
+
+};
+Object.keys(XT).forEach(function(l){ Object.assign(T[l], XT[l]); });
+
+function t(k){ return (T[LANG] && T[LANG][k]) || T.en[k] || k; }
+function catName(c){ return t("cat"+c); }
+function L(a,f){ return (a.i18n && a.i18n[LANG] && a.i18n[LANG][f]) || a[f]; }
+
+var CATEGORIES = ["World","Business","Technology","Sports","Culture","Local"];
+var CAT_COLORS = {World:"#1756a9",Business:"#137547",Technology:"#4c2a85",Sports:"#b34a08",Culture:"#8e2450",Local:"#0b5e57"};
+
+function hoursAgo(h){ return new Date(Date.now() - h*3600*1000); }
+var nextId = 13;
+var articles = [
+ {id:1,cat:"Local",featured:true,status:"Published",views:18420,read:6,author:"Maya Rahman",when:hoursAgo(2),
+  title:"Riverton's new riverwalk opens to crowds after two years of work",
+  excerpt:"Families, cyclists and food stalls filled the 3km promenade on its first morning, as the mayor promised the final lighting and seating will be finished by spring.",
+  quote:"It finally feels like the river belongs to everyone again."},
+ {id:2,cat:"World",status:"Published",views:15210,read:5,author:"Daniel Osei",when:hoursAgo(4),
+  title:"Coastal cities agree shared plan to protect harbours from rising seas",
+  excerpt:"Mayors from fourteen port cities signed a joint fund for flood barriers, wetlands and early-warning systems, calling it the largest local climate pact of its kind.",
+  quote:"No single harbour can hold back the sea alone."},
+ {id:3,cat:"Business",status:"Published",views:11980,read:4,author:"Priya Nair",when:hoursAgo(6),
+  title:"Small shops report busiest quarter in five years as high streets revive",
+  excerpt:"Independent retailers say weekend footfall is up by a third, crediting evening markets, local loyalty cards and a wave of new bakeries and repair cafés.",
+  quote:"People came back for the personal touch — and stayed."},
+ {id:4,cat:"Technology",status:"Published",views:21040,read:7,author:"Leo Martins",when:hoursAgo(8),
+  title:"The pocket translator gets a brain: live speech in 40 languages, offline",
+  excerpt:"A new generation of earbuds translates conversation in under a second without a connection. We tested them in a noisy market, a taxi and a family dinner.",
+  quote:"It felt less like a gadget and more like a superpower."},
+ {id:5,cat:"Sports",status:"Published",views:16750,read:5,author:"Sofia Ahmed",when:hoursAgo(11),
+  title:"Underdogs stun champions in five-set thriller to reach first final",
+  excerpt:"Ranked 84th in the world, 19-year-old Ana Kovac saved three match points before sealing the upset of the tournament in front of a roaring night crowd.",
+  quote:"I just kept telling myself: one more ball."},
+ {id:6,cat:"Culture",status:"Published",views:8640,read:6,author:"Tomás Rivera",when:hoursAgo(15),
+  title:"A 100-year-old cinema is reborn as the neighbourhood's living room",
+  excerpt:"Volunteers rescued the art-deco Palace from demolition. Now it screens classics by day, hosts school clubs by afternoon and sells out every Friday night.",
+  quote:"The building remembered what it was for."},
+ {id:7,cat:"Local",status:"Published",views:9320,read:4,author:"Maya Rahman",when:hoursAgo(20),
+  title:"Night buses return: five routes to run until 2am from next month",
+  excerpt:"After a year of campaigning by hospital staff and hospitality workers, the council confirmed late-night services on the busiest corridors, with flat fares after midnight.",
+  quote:"Getting home safely shouldn't depend on your shift."},
+ {id:8,cat:"Business",status:"Published",views:7210,read:5,author:"Priya Nair",when:hoursAgo(26),
+  title:"Farmers' co-op launches same-day delivery to cut food miles",
+  excerpt:"Forty farms will pool vans and cold storage so city customers can order by noon and cook by evening — with growers keeping a bigger share of every sale.",
+  quote:"The shortest supply chain is a neighbour with a van."},
+ {id:9,cat:"Technology",status:"Published",views:13460,read:6,author:"Leo Martins",when:hoursAgo(32),
+  title:"Solar roof tiles quietly outsell panels for the first time",
+  excerpt:"They cost more per watt but look like ordinary slate. Homeowners in heritage districts are driving a surge that has surprised even the manufacturers.",
+  quote:"Nobody notices them — and that is the point."},
+ {id:10,cat:"World",status:"Published",views:10890,read:8,author:"Daniel Osei",when:hoursAgo(40),
+  title:"The night train renaissance: sleeper routes double across the continent",
+  excerpt:"Bookings for overnight rail have tripled in three years as travellers swap red-eye flights for dinner in one city and breakfast in another.",
+  quote:"You fall asleep in one country and wake in a story."},
+ {id:11,cat:"Sports",status:"Draft",views:0,read:4,author:"Sofia Ahmed",when:hoursAgo(50),
+  title:"Marathon route revealed: runners to cross the old bridge at sunrise",
+  excerpt:"Organisers unveiled a flatter, faster course for this year's city marathon, with a dawn start and a finish-line festival in the central square.",
+  quote:"Sunrise on the bridge will be the photograph of the year."},
+ {id:12,cat:"Culture",status:"Published",views:6540,read:5,author:"Tomás Rivera",when:hoursAgo(58),
+  title:"Street-food festival announces 60 stalls and a zero-waste pledge",
+  excerpt:"From hand-pulled noodles to wood-fired flatbreads, this year's line-up is the biggest yet — and every plate, cup and fork will be compostable.",
+  quote:"Great food, nothing left behind but the memory."}
+];
+
+var ARTICLE_I18N = {
+1:{ar:{title:"ممشى ريفرتون النهري الجديد يفتتح أمام الحشود بعد عامين من العمل",excerpt:"ملأت العائلات وراكبو الدراجات وأكشاك الطعام الممشى البالغ طوله ٣ كم في صباحه الأول، بينما وعد العمدة بإنهاء الإضاءة والمقاعد الأخيرة بحلول الربيع.",quote:"أخيرًا يبدو النهر وكأنه ملك للجميع من جديد."},
+hi:{title:"दो साल के काम के बाद रिवरटन का नया रिवरवॉक भीड़ के लिए खुला",excerpt:"पहली सुबह 3 किमी लंबे प्रोमेनाड पर परिवार, साइकिल सवार और खाने के स्टॉल छा गए, जबकि महापौर ने वादा किया कि अंतिम रोशनी और बैठने की व्यवस्था वसंत तक पूरी हो जाएगी।",quote:"आख़िरकार लगता है नदी फिर सबकी हो गई है।"},
+fr:{title:"La nouvelle promenade fluviale de Riverton ouvre devant la foule après deux ans de travaux",excerpt:"Familles, cyclistes et stands de nourriture ont rempli la promenade de 3 km dès le premier matin, tandis que le maire promettait l'éclairage et les sièges définitifs d'ici le printemps.",quote:"On a enfin l'impression que la rivière appartient de nouveau à tout le monde."},
+bn:{title:"দুই বছরের কাজের পর ভিড়ের জন্য খুলল রিভারটনের নতুন রিভারওয়াক",excerpt:"প্রথম সকালেই ৩ কিমি প্রমেনাড ভরে ওঠে পরিবার, সাইকেল আরোহী ও খাবারের স্টলে, আর মেয়র প্রতিশ্রুতি দেন বসন্তের মধ্যে শেষ আলো ও বসার ব্যবস্থা সম্পূর্ণ হবে।",quote:"অবশেষে মনে হচ্ছে নদীটা আবার সবার হয়ে গেছে।"}},
+2:{ar:{title:"مدن ساحلية تتفق على خطة مشتركة لحماية الموانئ من ارتفاع البحار",excerpt:"وقّع عمداء أربع عشرة مدينة ميناء صندوقًا مشتركًا لحواجز الفيضانات والأراضي الرطبة وأنظمة الإنذار المبكر، واصفين إياه بأكبر اتفاق مناخي محلي من نوعه.",quote:"لا يستطيع ميناء واحد وحده صدّ البحر."},
+hi:{title:"तटीय शहर बढ़ते समुद्र से बंदरगाहों की रक्षा की साझा योजना पर सहमत",excerpt:"चौदह बंदरगाह शहरों के महापौरों ने बाढ़ अवरोधों, आर्द्रभूमि और पूर्व-चेतावनी प्रणालियों के लिए साझा कोष पर हस्ताक्षर किए, इसे अपनी तरह का सबसे बड़ा स्थानीय जलवायु समझौता बताया।",quote:"कोई एक बंदरगाह अकेले समुद्र को नहीं रोक सकता।"},
+fr:{title:"Les villes côtières s'accordent sur un plan commun pour protéger les ports de la montée des mers",excerpt:"Les maires de quatorze villes portuaires ont signé un fonds commun pour les digues, les zones humides et les systèmes d'alerte précoce, le qualifiant de plus grand pacte climatique local de ce type.",quote:"Aucun port ne peut à lui seul retenir la mer."},
+bn:{title:"সমুদ্রপৃষ্ঠের উচ্চতা থেকে বন্দর রক্ষায় যৌথ পরিকল্পনায় একমত উপকূলীয় শহরগুলো",excerpt:"চৌদ্দটি বন্দর শহরের মেয়র বন্যা বাঁধ, জলাভূমি ও আগাম সতর্কতা ব্যবস্থার জন্য যৌথ তহবিলে স্বাক্ষর করেছেন, একে এ ধরনের সবচেয়ে বড় স্থানীয় জলবায়ু চুক্তি বলেছেন।",quote:"একটি বন্দর একা সমুদ্র ঠেকাতে পারে না।"}},
+3:{ar:{title:"المتاجر الصغيرة تسجل أنشط ربع منذ خمس سنوات مع عودة الشوارع الرئيسية",excerpt:"يقول تجار التجزئة المستقلون إن إقبال عطلة نهاية الأسبوع ارتفع بمقدار الثلث، عازين ذلك إلى أسواق المساء وبطاقات الولاء المحلية وموجة من المخابز ومقاهي الإصلاح الجديدة.",quote:"عاد الناس من أجل اللمسة الشخصية — وبقوا."},
+hi:{title:"मुख्य सड़कों के पुनर्जीवित होने से छोटी दुकानों का पाँच साल में सबसे व्यस्त तिमाही",excerpt:"स्वतंत्र खुदरा विक्रेताओं का कहना है कि सप्ताहांत की भीड़ एक तिहाई बढ़ी है, जिसका श्रेय शाम के बाज़ारों, स्थानीय लॉयल्टी कार्ड और नई बेकरियों व मरम्मत कैफ़े की लहर को जाता है।",quote:"लोग व्यक्तिगत स्पर्श के लिए लौटे — और ठहर गए।"},
+fr:{title:"Les petits commerces signent leur trimestre le plus actif depuis cinq ans avec le renouveau des rues commerçantes",excerpt:"Les commerçants indépendants disent que la fréquentation du week-end a bondi d'un tiers, grâce aux marchés du soir, aux cartes de fidélité locales et à une vague de nouvelles boulangeries et cafés-réparation.",quote:"Les gens sont revenus pour le contact humain — et ils sont restés."},
+bn:{title:"প্রধান সড়কগুলো প্রাণ ফিরে পাওয়ায় পাঁচ বছরে সবচেয়ে ব্যস্ত প্রান্তিক ছোট দোকানগুলোর",excerpt:"স্বতন্ত্র খুচরা বিক্রেতারা বলছেন সাপ্তাহিক ছুটির ভিড় এক-তৃতীয়াংশ বেড়েছে, কৃতিত্ব সন্ধ্যার বাজার, স্থানীয় লয়্যালটি কার্ড আর নতুন বেকারি ও মেরামত ক্যাফের ঢেউয়ের।",quote:"মানুষ ব্যক্তিগত ছোঁয়ার জন্য ফিরে এসেছে — আর থেকে গেছে।"}},
+4:{ar:{title:"المترجم الجيبي يحصل على عقل: كلام مباشر بأربعين لغة دون اتصال",excerpt:"جيل جديد من سماعات الأذن يترجم المحادثة في أقل من ثانية دون اتصال. جرّبناها في سوق صاخب وسيارة أجرة وعشاء عائلي.",quote:"بدا الأمر أقل كأداة وأكثر كقوة خارقة."},
+hi:{title:"जेबी अनुवादक को मिला दिमाग़: 40 भाषाओं में लाइव बोली, ऑफ़लाइन",excerpt:"ईयरबड्स की नई पीढ़ी बिना कनेक्शन के एक सेकंड से भी कम में बातचीत का अनुवाद करती है। हमने इन्हें शोर भरे बाज़ार, टैक्सी और पारिवारिक भोजन में आज़माया।",quote:"यह गैजेट से कम और महाशक्ति से ज़्यादा लगा।"},
+fr:{title:"Le traducteur de poche prend un cerveau : parole en direct en 40 langues, hors ligne",excerpt:"Une nouvelle génération d'écouteurs traduit la conversation en moins d'une seconde sans connexion. Nous les avons testés dans un marché bruyant, un taxi et un dîner de famille.",quote:"On avait moins l'impression d'un gadget que d'un super-pouvoir."},
+bn:{title:"পকেট অনুবাদক পেল মস্তিষ্ক: ৪০ ভাষায় লাইভ কথা, অফলাইনে",excerpt:"নতুন প্রজন্মের ইয়ারবাড সংযোগ ছাড়াই এক সেকেন্ডের কম সময়ে কথোপকথন অনুবাদ করে। আমরা পরীক্ষা করেছি কোলাহলপূর্ণ বাজার, ট্যাক্সি ও পারিবারিক নৈশভোজে।",quote:"এটা গ্যাজেটের চেয়ে বেশি অতিমানবিক শক্তির মতো লেগেছে।"}},
+5:{ar:{title:"المستضعفون يصعقون الأبطال في ملحمة من خمس مجموعات ويبلغون أول نهائي",excerpt:"المصنفة ٨٤ عالميًا، أنا كوفاتش (١٩ عامًا) أنقذت ثلاث نقاط مباراة قبل حسم مفاجأة البطولة أمام جمهور ليلي صاخب.",quote:"ظللت أقول لنفسي: كرة واحدة أخرى."},
+hi:{title:"अंडरडॉग्स ने पाँच सेट के रोमांच में चैंपियनों को चौंकाकर पहला फ़ाइनल बनाया",excerpt:"विश्व में 84वें स्थान पर रहीं 19 वर्षीय आना कोवाच ने तीन मैच पॉइंट बचाए और शोरगुल भरी रात की भीड़ के सामने टूर्नामेंट का सबसे बड़ा उलटफेर किया।",quote:"मैं खुद से कहती रही: एक और गेंद।"},
+fr:{title:"Les outsiders stupéfient les champions en cinq sets et atteignent leur première finale",excerpt:"Classée 84e mondiale, Ana Kovac, 19 ans, a sauvé trois balles de match avant de sceller la surprise du tournoi devant un public nocturne en délire.",quote:"Je me répétais sans cesse : encore une balle."},
+bn:{title:"পাঁচ সেটের রোমাঞ্চে চ্যাম্পিয়নদের স্তব্ধ করে প্রথম ফাইনালে আন্ডারডগরা",excerpt:"বিশ্বে ৮৪তম র‌্যাঙ্কের ১৯ বছর বয়সী আনা কোভাচ তিনটি ম্যাচ পয়েন্ট বাঁচিয়ে উল্লসিত রাতের দর্শকের সামনে টুর্নামেন্টের সবচেয়ে বড় অঘটন ঘটিয়েছেন।",quote:"আমি নিজেকে বলতেই থাকলাম: আর একটা বল।"}},
+6:{ar:{title:"سينما عمرها مئة عام تولد من جديد كغرفة معيشة للحي",excerpt:"أنقذ متطوعون قصر الآرت ديكو من الهدم. الآن يعرض الكلاسيكيات نهارًا ويستضيف أندية المدارس عصرًا ويبيع كل تذاكره كل ليلة جمعة.",quote:"تذكّر المبنى ما كان لأجله."},
+hi:{title:"100 साल पुराना सिनेमा मोहल्ले के बैठक-कक्ष के रूप में पुनर्जन्मा",excerpt:"स्वयंसेवकों ने आर्ट-डेको पैलेस को ध्वस्त होने से बचाया। अब यह दिन में क्लासिक फ़िल्में दिखाता है, दोपहर में स्कूल क्लब चलाता है और हर शुक्रवार रात हाउसफुल रहता है।",quote:"इमारत को याद आ गया कि वह किसलिए थी।"},
+fr:{title:"Un cinéma centenaire renaît comme le salon du quartier",excerpt:"Des bénévoles ont sauvé le Palace art déco de la démolition. Il projette désormais des classiques le jour, accueille des clubs scolaires l'après-midi et affiche complet chaque vendredi soir.",quote:"Le bâtiment s'est souvenu de sa raison d'être."},
+bn:{title:"১০০ বছরের পুরনো সিনেমা হল পাড়ার বসার ঘর হিসেবে নতুন জন্ম পেল",excerpt:"স্বেচ্ছাসেবীরা আর্ট-ডেকো প্যালেসকে ধ্বংসের হাত থেকে বাঁচিয়েছেন। এখন দিনে ক্লাসিক ছবি, বিকেলে স্কুল ক্লাব, আর প্রতি শুক্রবার রাতে হাউসফুল।",quote:"ভবনটা মনে রেখেছে সে কীসের জন্য ছিল।"}},
+7:{ar:{title:"عودة حافلات الليل: خمسة خطوط تعمل حتى الثانية فجرًا من الشهر المقبل",excerpt:"بعد عام من حملات موظفي المستشفيات والعاملين في الضيافة، أكد المجلس خدمات ليلية متأخرة على الممرات الأكثر ازدحامًا، بأجرة موحدة بعد منتصف الليل.",quote:"العودة إلى البيت بأمان لا ينبغي أن تعتمد على ورديتك."},
+hi:{title:"रात की बसें लौटीं: अगले महीने से पाँच मार्ग रात 2 बजे तक चलेंगे",excerpt:"अस्पताल कर्मियों और आतिथ्य कर्मचारियों के एक साल के अभियान के बाद परिषद ने सबसे व्यस्त गलियारों पर देर रात सेवाओं की पुष्टि की, आधी रात के बाद समान किराये के साथ।",quote:"सुरक्षित घर पहुँचना आपकी शिफ़्ट पर निर्भर नहीं होना चाहिए।"},
+fr:{title:"Retour des bus de nuit : cinq lignes jusqu'à 2 h du matin dès le mois prochain",excerpt:"Après un an de campagne du personnel hospitalier et de l'hôtellerie, la municipalité a confirmé des services de nuit sur les axes les plus fréquentés, à tarif unique après minuit.",quote:"Rentrer chez soi en sécurité ne devrait pas dépendre de vos horaires."},
+bn:{title:"ফিরল রাতের বাস: আগামী মাস থেকে পাঁচটি রুট রাত ২টা পর্যন্ত চলবে",excerpt:"হাসপাতাল কর্মী ও আতিথেয়তা কর্মীদের এক বছরের প্রচারণার পর কাউন্সিল সবচেয়ে ব্যস্ত করিডোরগুলোতে গভীর রাতের সেবা নিশ্চিত করেছে, মধ্যরাতের পর একই ভাড়ায়।",quote:"নিরাপদে বাড়ি ফেরা আপনার শিফটের ওপর নির্ভর করা উচিত নয়।"}},
+8:{ar:{title:"تعاونية مزارعين تطلق توصيلًا في اليوم نفسه لتقليل أميال الطعام",excerpt:"ستجمع أربعون مزرعة الشاحنات والتخزين المبرد ليطلب عملاء المدينة ظهرًا ويطبخوا مساءً — مع احتفاظ المزارعين بحصة أكبر من كل عملية بيع.",quote:"أقصر سلسلة توريد هي جار لديه شاحنة."},
+hi:{title:"किसानों की सहकारी समिति ने खाद्य मील घटाने के लिए उसी दिन डिलीवरी शुरू की",excerpt:"चालीस खेत वैन और कोल्ड स्टोरेज साझा करेंगे ताकि शहर के ग्राहक दोपहर तक ऑर्डर करके शाम तक पका सकें — और किसानों को हर बिक्री का बड़ा हिस्सा मिलेगा।",quote:"सबसे छोटी आपूर्ति श्रृंखला वैन वाला पड़ोसी है।"},
+fr:{title:"Une coopérative d'agriculteurs lance la livraison le jour même pour réduire les kilomètres alimentaires",excerpt:"Quarante fermes partageront camionnettes et chambres froides pour que les clients urbains commandent à midi et cuisinent le soir — les producteurs gardant une plus grande part de chaque vente.",quote:"La chaîne d'approvisionnement la plus courte, c'est un voisin avec une camionnette."},
+bn:{title:"খাদ্য মাইল কমাতে একই দিনে ডেলিভারি চালু করল কৃষক সমবায়",excerpt:"চল্লিশটি খামার ভ্যান ও কোল্ড স্টোরেজ ভাগ করে নেবে যাতে শহরের ক্রেতারা দুপুরে অর্ডার করে সন্ধ্যায় রাঁধতে পারেন — আর কৃষকেরা প্রতিটি বিক্রির বড় অংশ পাবেন।",quote:"সবচেয়ে ছোট সরবরাহ শৃঙ্খল হলো ভ্যানওয়ালা প্রতিবেশী।"}},
+9:{ar:{title:"قرميد الأسطح الشمسي يتفوق بهدوء على الألواح لأول مرة",excerpt:"يكلف أكثر لكل واط لكنه يبدو كأردواز عادي. أصحاب المنازل في الأحياء التراثية يقودون طفرة فاجأت حتى المصنّعين.",quote:"لا أحد يلاحظه — وهذا هو المقصود."},
+hi:{title:"सोलर छत टाइलें चुपचाप पहली बार पैनलों से ज़्यादा बिकीं",excerpt:"प्रति वॉट महँगी हैं पर सामान्य स्लेट जैसी दिखती हैं। विरासत ज़िलों के घर-मालिक ऐसी तेज़ी ला रहे हैं जिसने निर्माताओं को भी चौंका दिया।",quote:"कोई उन्हें नोटिस नहीं करता — और यही बात है।"},
+fr:{title:"Les tuiles solaires dépassent discrètement les panneaux pour la première fois",excerpt:"Elles coûtent plus cher par watt mais ressemblent à de l'ardoise ordinaire. Les propriétaires des quartiers patrimoniaux mènent un essor qui a surpris même les fabricants.",quote:"Personne ne les remarque — et c'est bien le but."},
+bn:{title:"সৌর ছাদের টালি নীরবে প্রথমবার প্যানেলকে ছাড়িয়ে বিক্রি হলো",excerpt:"প্রতি ওয়াটে দাম বেশি হলেও দেখতে সাধারণ স্লেটের মতো। ঐতিহ্য এলাকার বাড়ির মালিকেরা এমন উত্থান ঘটাচ্ছেন যা নির্মাতাদেরও অবাক করেছে।",quote:"কেউ খেয়াল করে না — আর সেটাই মূল কথা।"}},
+10:{ar:{title:"نهضة قطار الليل: خطوط النوم تتضاعف عبر القارة",excerpt:"تضاعفت حجوزات السكك الليلية ثلاث مرات في ثلاث سنوات مع استبدال المسافرين رحلات الفجر بعشاء في مدينة وفطور في أخرى.",quote:"تنام في بلد وتستيقظ في قصة."},
+hi:{title:"रात की ट्रेन का पुनर्जागरण: महाद्वीप भर में स्लीपर मार्ग दोगुने",excerpt:"तीन साल में रात की रेल बुकिंग तीन गुना हो गई है क्योंकि यात्री रेड-आई उड़ानों की जगह एक शहर में भोजन और दूसरे में नाश्ता चुन रहे हैं।",quote:"आप एक देश में सोते हैं और कहानी में जागते हैं।"},
+fr:{title:"La renaissance du train de nuit : les lignes couchettes doublent sur le continent",excerpt:"Les réservations de trains de nuit ont triplé en trois ans, les voyageurs échangeant les vols de nuit contre un dîner dans une ville et un petit-déjeuner dans une autre.",quote:"On s'endort dans un pays et on se réveille dans une histoire."},
+bn:{title:"রাতের ট্রেনের নবজাগরণ: মহাদেশজুড়ে স্লিপার রুট দ্বিগুণ",excerpt:"তিন বছরে রাতের রেল বুকিং তিন গুণ হয়েছে, যাত্রীরা রেড-আই ফ্লাইটের বদলে এক শহরে রাতের খাবার আর অন্য শহরে সকালের নাস্তা বেছে নিচ্ছেন।",quote:"এক দেশে ঘুমিয়ে গল্পে জেগে ওঠা যায়।"}},
+11:{ar:{title:"الكشف عن مسار الماراثون: العدّاؤون يعبرون الجسر القديم عند الشروق",excerpt:"كشف المنظمون عن مسار أكثر انبساطًا وسرعة لماراثون المدينة هذا العام، بانطلاق عند الفجر ومهرجان خط نهاية في الساحة المركزية.",quote:"شروق الشمس على الجسر سيكون صورة العام."},
+hi:{title:"मैराथन मार्ग जारी: धावक सूर्योदय पर पुराना पुल पार करेंगे",excerpt:"आयोजकों ने इस साल के शहर मैराथन के लिए अधिक समतल, तेज़ मार्ग का खुलासा किया, भोर की शुरुआत और केंद्रीय चौक में फ़िनिश-लाइन उत्सव के साथ।",quote:"पुल पर सूर्योदय साल की तस्वीर होगी।"},
+fr:{title:"Parcours du marathon dévoilé : les coureurs traverseront le vieux pont au lever du soleil",excerpt:"Les organisateurs ont dévoilé un parcours plus plat et plus rapide pour le marathon de la ville cette année, avec un départ à l'aube et un festival d'arrivée sur la place centrale.",quote:"Le lever du soleil sur le pont sera la photo de l'année."},
+bn:{title:"ম্যারাথনের রুট প্রকাশ: সূর্যোদয়ে পুরনো সেতু পার হবেন দৌড়বিদেরা",excerpt:"আয়োজকেরা এ বছরের শহর ম্যারাথনের জন্য আরও সমতল, দ্রুত রুট উন্মোচন করেছেন, ভোরে শুরু আর কেন্দ্রীয় চত্বরে ফিনিশ-লাইন উৎসবসহ।",quote:"সেতুর ওপর সূর্যোদয় হবে বছরের ছবি।"}},
+12:{ar:{title:"مهرجان طعام الشارع يعلن ٦٠ كشكًا وتعهدًا بصفر نفايات",excerpt:"من النودلز المسحوبة يدويًا إلى الخبز المسطح على الحطب، تشكيلة هذا العام هي الأكبر حتى الآن — وكل طبق وكوب وشوكة قابل للتحلل.",quote:"طعام رائع، ولا يتبقى سوى الذكرى."},
+hi:{title:"स्ट्रीट-फ़ूड उत्सव ने 60 स्टॉल और शून्य-कचरा प्रतिज्ञा की घोषणा की",excerpt:"हाथ से खींचे नूडल्स से लकड़ी की आग के फ़्लैटब्रेड तक, इस साल की सूची अब तक की सबसे बड़ी है — और हर प्लेट, कप और काँटा खाद बनने योग्य होगा।",quote:"बेहतरीन खाना, याद के सिवा कुछ नहीं बचेगा।"},
+fr:{title:"Le festival de street-food annonce 60 stands et un engagement zéro déchet",excerpt:"Des nouilles étirées à la main aux pains plats au feu de bois, l'affiche de cette année est la plus grande jamais vue — et chaque assiette, verre et fourchette sera compostable.",quote:"De la grande cuisine, et rien ne reste que le souvenir."},
+bn:{title:"স্ট্রিট-ফুড উৎসবে ৬০টি স্টল ও শূন্য-বর্জ্য অঙ্গীকার ঘোষণা",excerpt:"হাতে টানা নুডলস থেকে কাঠের আগুনের ফ্ল্যাটব্রেড পর্যন্ত, এ বছরের তালিকা এখন পর্যন্ত সবচেয়ে বড় — আর প্রতিটি প্লেট, কাপ ও কাঁটা হবে কম্পোস্টযোগ্য।",quote:"দারুণ খাবার, স্মৃতি ছাড়া কিছুই পড়ে থাকবে না।"}}
+};
+
+/* Urdu headline/excerpt/quote for every sample story */
+var ARTICLE_UR = {
+1:{title:"دو سال کے کام کے بعد ریورٹن کی نئی دریا کنارے سیر گاہ بھیڑ کے لیے کھل گئی",excerpt:"پہلی صبح 3 کلومیٹر طویل سیر گاہ خاندانوں، سائیکل سواروں اور کھانے کے اسٹالوں سے بھر گئی، جبکہ میئر نے وعدہ کیا کہ آخری روشنی اور نشستوں کا انتظام بہار تک مکمل ہو جائے گا۔",quote:"آخرکار لگتا ہے دریا پھر سب کا ہو گیا ہے۔"},
+2:{title:"ساحلی شہر بڑھتے سمندر سے بندرگاہوں کی حفاظت کے مشترکہ منصوبے پر متفق",excerpt:"چودہ بندرگاہی شہروں کے میئروں نے سیلاب رکاوٹوں، دلدلی زمینوں اور پیشگی انتباہ کے نظاموں کے لیے مشترکہ فنڈ پر دستخط کیے، اسے اپنی نوعیت کا سب سے بڑا مقامی موسمیاتی معاہدہ قرار دیا۔",quote:"کوئی ایک بندرگاہ اکیلے سمندر کو نہیں روک سکتی۔"},
+3:{title:"مرکزی سڑکوں کے بحال ہونے سے چھوٹی دکانوں کی پانچ سال میں مصروف ترین سہ ماہی",excerpt:"آزاد خوردہ فروشوں کا کہنا ہے کہ ہفتے کے اختتام کی بھیڑ ایک تہائی بڑھ گئی ہے، جس کا سہرا شام کے بازاروں، مقامی لائلٹی کارڈز اور نئی بیکریوں و مرمت کیفوں کی لہر کو جاتا ہے۔",quote:"لوگ ذاتی توجہ کے لیے واپس آئے — اور رک گئے۔"},
+4:{title:"جیبی مترجم کو ملا دماغ: 40 زبانوں میں براہ راست گفتگو، آف لائن",excerpt:"ایئربڈز کی نئی نسل بغیر کنکشن کے ایک سیکنڈ سے بھی کم میں گفتگو کا ترجمہ کرتی ہے۔ ہم نے انہیں شور بھرے بازار، ٹیکسی اور خاندانی کھانے میں آزمایا۔",quote:"یہ گیجٹ سے کم اور فوق الفطرت طاقت سے زیادہ لگا۔"},
+5:{title:"کمزور ٹیم نے پانچ سیٹ کے سنسنی خیز مقابلے میں چیمپئنز کو حیران کر کے پہلا فائنل بنایا",excerpt:"دنیا میں 84ویں نمبر پر موجود 19 سالہ آنا کوواک نے تین میچ پوائنٹس بچائے اور شور مچاتی رات کی بھیڑ کے سامنے ٹورنامنٹ کا سب سے بڑا الٹ پھیر مکمل کیا۔",quote:"میں خود سے کہتی رہی: ایک اور گیند۔"},
+6:{title:"100 سال پرانا سینما محلے کے بیٹھک خانے کے طور پر نئی زندگی پا گیا",excerpt:"رضاکاروں نے آرٹ ڈیکو پیلس کو مسماری سے بچایا۔ اب یہ دن میں کلاسک فلمیں دکھاتا ہے، دوپہر میں اسکول کلب چلاتا ہے اور ہر جمعہ کی رات ہاؤس فل رہتا ہے۔",quote:"عمارت کو یاد آ گیا کہ وہ کس لیے تھی۔"},
+7:{title:"رات کی بسیں واپس: اگلے مہینے سے پانچ راستے رات 2 بجے تک چلیں گے",excerpt:"اسپتال عملے اور مہمان نوازی کے کارکنوں کی ایک سال کی مہم کے بعد کونسل نے مصروف ترین راستوں پر دیر رات کی سروسز کی تصدیق کر دی، آدھی رات کے بعد یکساں کرائے کے ساتھ۔",quote:"محفوظ گھر پہنچنا آپ کی شفٹ پر منحصر نہیں ہونا چاہیے۔"},
+8:{title:"کسانوں کی کوآپریٹو نے فوڈ مائل کم کرنے کے لیے اسی دن ڈیلیوری شروع کر دی",excerpt:"چالیس فارم وینیں اور کولڈ اسٹوریج بانٹیں گے تاکہ شہر کے گاہک دوپہر تک آرڈر کر کے شام تک پکا سکیں — اور کسانوں کو ہر فروخت کا بڑا حصہ ملے گا۔",quote:"سب سے مختصر سپلائی چین وین والا پڑوسی ہے۔"},
+9:{title:"شمسی چھت کی ٹائلیں خاموشی سے پہلی بار پینلز سے زیادہ بکیں",excerpt:"فی واٹ مہنگی ہیں مگر عام سلیٹ جیسی دکھتی ہیں۔ ورثہ علاقوں کے گھر مالکان ایسی تیزی لا رہے ہیں جس نے مینوفیکچررز کو بھی حیران کر دیا۔",quote:"کوئی انہیں نوٹس نہیں کرتا — اور یہی بات ہے۔"},
+10:{title:"رات کی ٹرین کی نشاۃ ثانیہ: براعظم بھر میں سلیپر راستے دوگنے",excerpt:"تین سال میں رات کی ریل بکنگ تین گنا ہو گئی ہے کیونکہ مسافر ریڈ آئی پروازوں کے بجائے ایک شہر میں رات کا کھانا اور دوسرے میں ناشتہ چن رہے ہیں۔",quote:"آپ ایک ملک میں سوتے ہیں اور کہانی میں جاگتے ہیں۔"},
+11:{title:"میراتھن کا راستہ جاری: دوڑنے والے طلوع آفتاب پر پرانا پل پار کریں گے",excerpt:"منتظمین نے اس سال کی شہر میراتھن کے لیے زیادہ ہموار، تیز راستہ ظاہر کیا، صبح سویرے آغاز اور مرکزی چوک میں فنش لائن میلے کے ساتھ۔",quote:"پل پر طلوع آفتاب سال کی تصویر ہوگی۔"},
+12:{title:"اسٹریٹ فوڈ میلے نے 60 اسٹالوں اور صفر فضلہ عہد کا اعلان کر دیا",excerpt:"ہاتھ سے کھینچے نوڈلز سے لکڑی کی آگ کے فلیٹ بریڈ تک، اس سال کی فہرست اب تک کی سب سے بڑی ہے — اور ہر پلیٹ، کپ اور کانٹا کھاد بننے کے قابل ہوگا۔",quote:"بہترین کھانا، یاد کے سوا کچھ نہیں بچے گا۔"}
+};
+Object.keys(ARTICLE_UR).forEach(function(id){ if(ARTICLE_I18N[id]) ARTICLE_I18N[id].ur = ARTICLE_UR[id]; });
+articles.forEach(function(a){ if(ARTICLE_I18N[a.id]) a.i18n = ARTICLE_I18N[a.id]; });
+
+var state = {cat:"All", query:"", view:"home", articleId:null};
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmtDate(d){ return d.toLocaleDateString(LOCALES[LANG],{day:"numeric",month:"long",year:"numeric"}); }
+function timeAgo(d){
+  var m = Math.round((Date.now()-d.getTime())/60000);
+  if(m<60) return Math.max(m,1)+" "+t("minAgo");
+  var h = Math.round(m/60);
+  if(h<24) return h+" "+(h===1?t("hourAgo"):t("hoursAgo"));
+  var days = Math.round(h/24);
+  return days+" "+(days===1?t("dayAgo"):t("daysAgo"));
+}
+function fmtViews(v){ return v>=1000 ? (v/1000).toFixed(1).replace(/\.0$/,"")+"k" : String(v); }
+function published(){ return articles.filter(function(a){return a.status==="Published";}); }
+function byId(id){ return articles.filter(function(a){return a.id===id;})[0]; }
+
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+/* ---------- cover / cards ---------- */
+function coverHTML(a,note){
+  return '<div class="cover c-'+a.cat+'" data-letter="'+esc(catName(a.cat).charAt(0))+'">'
+    + '<span class="cover-cat">'+esc(catName(a.cat))+'</span>'
+    + (note?'<span class="cover-note">'+esc(t("coverNote"))+'</span>':'')
+    + '</div>';
+}
+function cardHTML(a){
+  return '<button type="button" class="card" data-open="'+a.id+'" aria-label="'+esc(t("readStory")+L(a,"title"))+'">'
+    + coverHTML(a,false)
+    + '<span class="card-body">'
+    +   '<span class="cat '+a.cat+'">'+esc(catName(a.cat))+'</span>'
+    +   '<h3>'+esc(L(a,"title"))+'</h3>'
+    +   '<p>'+esc(L(a,"excerpt"))+'</p>'
+    +   '<span class="meta">'+esc(a.author)+' · '+timeAgo(a.when)+' · '+a.read+' '+esc(t("minRead"))+'</span>'
+    + '</span></button>';
+}
+
+/* ---------- renderers ---------- */
+function renderNav(){
+  var cats=["All"].concat(CATEGORIES);
+  $("catNav").innerHTML = cats.map(function(c){
+    return '<button type="button" role="tab" data-cat="'+c+'" class="'+(state.cat===c?"active":"")+'" aria-selected="'+(state.cat===c)+'">'+esc(c==="All"?t("frontPage"):catName(c))+'</button>';
+  }).join("");
+  $("footCats").innerHTML = CATEGORIES.map(function(c){
+    return '<li><button type="button" data-cat="'+c+'">'+esc(catName(c))+'</button></li>';
+  }).join("");
+}
+var tickerIdx = 0, tickerTimer = null;
+function tickerItems(){ return published().slice(0,8); }
+function showTicker(animate){
+  var items = tickerItems(); if(!items.length) return;
+  tickerIdx = ((tickerIdx % items.length) + items.length) % items.length;
+  var a = items[tickerIdx], btn = $("tickerHeadline");
+  btn.innerHTML = '<span class="ticker-time">'+clockText(a.when)+'</span>'+esc(L(a,"title"));
+  btn.setAttribute("data-open", a.id);
+  btn.setAttribute("aria-label", t("breakingAria") + L(a,"title"));
+  $("tickerCount").textContent = (tickerIdx+1) + "/" + items.length;
+  if(animate){ btn.classList.remove("swap"); void btn.offsetWidth; btn.classList.add("swap"); }
+}
+function renderTicker(){ showTicker(false); }
+function startTicker(){
+  stopTicker();
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  tickerTimer = setInterval(function(){ tickerIdx++; showTicker(true); }, 4500);
+}
+function stopTicker(){ if(tickerTimer){ clearInterval(tickerTimer); tickerTimer = null; } }
+function renderHero(){
+  var feat = published().filter(function(a){return a.featured;})[0] || published()[0];
+  if(feat){
+    $("featuredSlot").innerHTML =
+      '<button type="button" class="featured" data-open="'+feat.id+'" aria-label="'+esc(t("featuredAria")+L(feat,"title"))+'">'
+      + coverHTML(feat,true)
+      + '<span class="featured-body" style="display:block">'
+      +   '<span class="cat '+feat.cat+'">'+esc(catName(feat.cat))+' · '+esc(t("topStory"))+'</span> <span class="sample-tag">'+esc(t("sample"))+'</span>'
+      +   '<h1>'+esc(L(feat,"title"))+'</h1>'
+      +   '<p>'+esc(L(feat,"excerpt"))+'</p>'
+      +   '<span class="meta"><span class="dateline">'+esc(t("dateline"))+'</span> · '+esc(t("by"))+' '+esc(feat.author)+' · '+timeAgo(feat.when)+' · '+feat.read+' '+esc(t("minRead"))+' · '+fmtViews(feat.views)+' '+esc(t("reads"))+'</span>'
+      + '</span></button>';
+  }
+  var top = published().slice().sort(function(a,b){return b.views-a.views;}).slice(0,5);
+  $("topList").innerHTML = top.map(function(a,i){
+    return '<button type="button" class="top-item" data-open="'+a.id+'">'
+      + '<span class="num">'+(i+1)+'</span>'
+      + '<span class="cat '+a.cat+'">'+esc(catName(a.cat))+'</span>'
+      + '<h3>'+esc(L(a,"title"))+'</h3>'
+      + '<span class="meta">'+fmtViews(a.views)+' '+esc(t("reads"))+' · '+timeAgo(a.when)+'</span>'
+      + '</button>';
+  }).join("");
+}
+function filtered(){
+  var q = state.query.trim().toLowerCase();
+  return published().filter(function(a){
+    if(state.cat!=="All" && a.cat!==state.cat) return false;
+    if(q && (a.title+" "+a.excerpt+" "+L(a,"title")+" "+L(a,"excerpt")+" "+a.cat+" "+catName(a.cat)+" "+a.author).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  }).sort(function(a,b){return b.when-a.when;});
+}
+function renderGrid(){
+  var list = filtered();
+  $("newsGrid").innerHTML = list.map(cardHTML).join("");
+  $("emptyState").hidden = list.length>0;
+  $("newsGrid").hidden = list.length===0;
+  var label = state.cat==="All" ? t("allSections") : catName(state.cat);
+  $("resultNote").textContent = list.length+" "+(list.length===1?t("storyWord"):t("storiesWord"))+" · "+label
+    + (state.query ? ' · '+t("matching")+' “'+state.query+'”' : "");
+  $("latestHead").textContent = state.cat==="All" ? t("latestNews") : catName(state.cat);
+  $("metaCount").textContent = published().length;
+}
+
+/* ---------- realistic sections ---------- */
+function clockText(d){ return d.toLocaleTimeString(LOCALES[LANG],{hour:"2-digit",minute:"2-digit"}); }
+function renderInfoStrip(){
+  $("infoStrip").innerHTML =
+    '<span class="info-item"><span aria-hidden="true">☀️</span><span class="lab">'+esc(t("weather"))+'</span> 24°C '+esc(t("sunny"))+'</span>'
+    + '<span class="info-item"><span class="lab">'+esc(t("market"))+'</span> 5,842.16 <span class="up">▲ 0.8%</span></span>'
+    + '<span class="info-item"><span class="lab">'+esc(t("gold"))+'</span> $2,431 <span class="down">▼ 0.3%</span></span>'
+    + '<span class="info-item"><span class="lab">'+esc(t("currency"))+'</span> 0.92 <span class="up">▲ 0.1%</span></span>'
+    + '<span class="sample-tag">'+esc(t("sampleInfo"))+'</span>';
+  $("mastWeather").innerHTML = '<b>24°C</b> '+esc(t("sunny"))+' · '+esc(t("sampleInfo"));
+  var now=new Date();
+  var issue = Math.floor((now - new Date(now.getFullYear(),0,0))/86400000);
+  $("editionLine").textContent = "· "+t("edition")+" · № "+issue;
+  $("liveClock").textContent = clockText(now);
+}
+function secItemHTML(a){
+  return '<button type="button" class="sec-item" data-open="'+a.id+'">'
+    + '<span class="thumb c-'+a.cat+'" aria-hidden="true">'+esc(catName(a.cat).charAt(0))+'</span>'
+    + '<span><span class="cat '+a.cat+'">'+esc(catName(a.cat))+'</span>'
+    + '<h3>'+esc(L(a,"title"))+'</h3>'
+    + '<span class="meta">'+esc(a.author)+' · '+timeAgo(a.when)+' · '+a.read+' '+esc(t("minRead"))+'</span></span></button>';
+}
+function renderExtra(){
+  renderInfoStrip();
+  var pub = published().slice().sort(function(a,b){return b.when-a.when;});
+  var feat = pub.filter(function(a){return a.featured;})[0];
+  $("secondaryRow").innerHTML = pub.filter(function(a){return a!==feat;}).slice(0,3).map(secItemHTML).join("");
+  var liveTimes=[18,47,95,160];
+  $("liveList").innerHTML = [1,2,3,4].map(function(n,i){
+    var d=new Date(Date.now()-liveTimes[i]*60000);
+    var target = pub[i % pub.length];
+    return '<button type="button" class="live-item" data-open="'+(target?target.id:1)+'"><time>'+clockText(d)+'</time><span>'+esc(t("live"+n))+'</span></button>';
+  }).join("");
+  $("opinionGrid").innerHTML = [1,2,3].map(function(n){
+    var name=t("op"+n+"a");
+    var ini=name.split(/\s+/).map(function(w){return w.charAt(0);}).join("").slice(0,2).toUpperCase();
+    return '<article class="op-card"><span class="cat Culture">'+esc(t("opinion"))+'</span>'
+      + '<h3>'+esc(t("op"+n+"t"))+'</h3><p>'+esc(t("op"+n+"p"))+'</p>'
+      + '<span class="op-who"><span class="avatar" aria-hidden="true">'+ini+'</span><span>'+esc(name)+'<small>'+esc(t("columnist"))+' · '+esc(t("sample"))+'</small></span></span></article>';
+  }).join("");
+  $("photoCaption").textContent = t("photoCaption");
+  $("photoCredit").textContent = t("photoCredit");
+  var vids=[{k:"v1t",d:"01:30",c:"Local"},{k:"v2t",d:"04:12",c:"World"},{k:"v3t",d:"03:05",c:"Culture"}];
+  $("videoGrid").innerHTML = vids.map(function(v){
+    return '<button type="button" class="video-card" data-video="1" aria-label="'+esc(t("watch")+t(v.k))+'">'
+      + '<span class="video-thumb c-'+v.c+'" style="display:grid"><span class="play" aria-hidden="true">▶</span><span class="duration">'+v.d+'</span></span>'
+      + '<span class="video-body"><span class="cat '+v.c+'">'+esc(catName(v.c))+'</span>'
+      + '<h3>'+esc(t(v.k))+'</h3><span class="meta">'+esc(t("sample"))+' · '+v.d+'</span></span></button>';
+  }).join("");
+  $("catSections").innerHTML = CATEGORIES.map(function(c,idx){
+    var items = pub.filter(function(a){return a.cat===c;});
+    if(!items.length) return "";
+    var head = '<div class="section-head"><h2>'+esc(catName(c))+'</h2><span class="sample-tag">'+esc(t("sampleData"))+'</span>'
+      + '<span class="note"><button type="button" class="more-link" data-cat="'+c+'">'+esc(t("moreIn")+catName(c))+' →</button></span></div>';
+    var body;
+    if(idx%3===2){
+      body = '<div class="grid">'+items.map(cardHTML).join("")+'</div>';
+      return '<section class="section dark-band" aria-label="'+esc(catName(c))+'">'+head+body+'</section>';
+    }
+    if(idx%3===1){
+      body = '<div class="cat-layout"><div class="cat-list">'+items.map(secItemHTML).join("")+'</div>'
+        + (items[0]?cardHTML(items[0]):"")+'</div>';
+    } else {
+      body = '<div class="cat-layout">'+(items[0]?cardHTML(items[0]):"")
+        + '<div class="cat-list">'+items.slice(1).map(secItemHTML).join("")+'</div></div>';
+    }
+    return '<section class="section" aria-label="'+esc(catName(c))+'">'+head+body+'</section>';
+  }).join("");
+}
+
+function renderAll(){ renderNav(); renderTicker(); renderHero(); renderGrid(); renderExtra(); renderAdmin(); renderPcOptions(); }
+
+/* ---------- article view ---------- */
+function bodyParas(a){
+  return [
+    L(a,"excerpt"),
+    t("bodyP2").replace("{quote}", L(a,"quote")),
+    t("bodyP3"),
+    t("bodyP4")
+  ];
+}
+function openArticle(id){
+  var a = byId(id); if(!a) return;
+  if(state.articleId !== id) a.views += 1;
+  state.articleId = id;
+  var initials = a.author.split(/\s+/).map(function(w){return w.charAt(0);}).join("").slice(0,2).toUpperCase();
+  var paras = bodyParas(a);
+  $("articleBody").innerHTML =
+      '<span class="cat '+a.cat+'">'+esc(catName(a.cat))+'</span> <span class="sample-tag">'+esc(t("fictionalSample"))+'</span>'
+    + '<h1>'+esc(L(a,"title"))+'</h1>'
+    + '<p class="standfirst">'+esc(L(a,"excerpt"))+'</p>'
+    + '<div class="byline"><span class="avatar" aria-hidden="true">'+esc(initials)+'</span>'
+    +   '<span><span class="who">'+esc(a.author)+'</span><br><span class="when">'+fmtDate(a.when)+' · '+timeAgo(a.when)+' · '+a.read+' '+esc(t("minRead"))+' · '+fmtViews(a.views)+' '+esc(t("reads"))+'</span></span>'
+    + '</div>'
+    + coverHTML(a,true)
+    + '<div class="share-row"><span class="share-lab">'+esc(t("share"))+'</span>'+ '<button type="button" class="share-btn" data-share="Facebook">Facebook</button>'+ '<button type="button" class="share-btn" data-share="X">X</button>'+ '<button type="button" class="share-btn" data-share="WhatsApp">WhatsApp</button>'+ '<button type="button" class="share-btn" data-copy="1">'+esc(t("copyLink"))+'</button></div>'+ '<div class="article-body"><p><span class="dateline">'+esc(t("dateline"))+' — </span>'+esc(paras[0])+'</p><p>'+esc(paras[1])+'</p>'
+    + '<div class="pullquote">“'+esc(L(a,"quote"))+'”</div>'
+    + '<p>'+esc(paras[2])+'</p><p>'+esc(paras[3])+'</p></div>';
+  var related = published().filter(function(x){return x.id!==a.id && x.cat===a.cat;})
+    .concat(published().filter(function(x){return x.id!==a.id && x.cat!==a.cat;}))
+    .slice(0,3);
+  $("relatedGrid").innerHTML = related.map(cardHTML).join("");
+  showView("article");
+  document.title = L(a,"title")+" — NewsDesk Pro ("+t("sample")+")";
+}
+function showView(v){
+  state.view=v;
+  $("viewHome").hidden = v!=="home";
+  $("viewArticle").hidden = v!=="article";
+  $("viewAdmin").hidden = v!=="admin";
+  $("navHomeBtn").setAttribute("aria-pressed", v!=="admin" ? "true":"false");
+  $("navAdminBtn").setAttribute("aria-pressed", v==="admin" ? "true":"false");
+  if(v==="home"){ document.title=t("docTitle"); state.articleId=null; }
+  if(v==="admin"){ document.title=t("adminDocTitle"); renderAdmin(); }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  var pub = published().length, draft = articles.length-pub;
+  var views = articles.reduce(function(s,a){return s+a.views;},0);
+  var stats = [
+    {n:articles.length,l:t("statTotal"),d:t("statPubDraft").replace("{p}",pub).replace("{d}",draft)},
+    {n:fmtViews(views),l:t("statReads"),d:t("statAcross")},
+    {n:CATEGORIES.length,l:t("statSections"),d:t("statWorldLocal")},
+    {n:articles.filter(function(a){return Date.now()-a.when.getTime()<86400000;}).length,l:t("statToday"),d:t("statDemoList")},{n:fmtViews(Math.round(views*0.42)),l:t("statViewsToday"),d:t("statViewsTodayD")},{n:"12.4k",l:t("statSubs"),d:t("statSubsD")}
+  ];
+  $("statCards").innerHTML = stats.map(function(s){
+    return '<div class="stat"><div class="n">'+s.n+'</div><div class="l">'+s.l+'</div><div class="d">'+s.d+'</div></div>';
+  }).join("");
+  var sorted = articles.slice().sort(function(a,b){return b.when-a.when;});
+  $("adminList").innerHTML = sorted.length ? sorted.map(function(a){
+    return '<div class="admin-row">'
+      + '<span class="thumb c-'+a.cat+'" aria-hidden="true">'+esc(catName(a.cat).charAt(0))+'</span>'
+      + '<span class="grow"><span class="cat '+a.cat+'">'+esc(catName(a.cat))+'</span>'
+      + '<h4>'+esc(L(a,"title"))+'</h4>'
+      + '<span class="meta">'+esc(a.author)+' · '+timeAgo(a.when)+' · '+fmtViews(a.views)+' '+esc(t("reads"))+'</span></span>'
+      + '<span class="status '+a.status+'">'+esc(a.status==="Published"?t("published"):t("draft"))+'</span>'
+      + '<button type="button" class="icon-btn" data-toggle="'+a.id+'" aria-label="'+esc((a.status==="Published"?t("unpublishToggle"):t("publishToggle"))+": "+L(a,"title"))+'" title="'+esc(a.status==="Published"?t("unpublishToggle"):t("publishToggle"))+'">'+(a.status==="Published"?"◉":"○")+'</button>'+ '<button type="button" class="icon-btn" data-open="'+a.id+'" aria-label="'+esc(t("readAria")+L(a,"title"))+'">↗</button>'
+      + '<button type="button" class="icon-btn" data-delete="'+a.id+'" aria-label="'+esc(t("deleteAria")+L(a,"title"))+'">🗑</button>'
+      + '</div>';
+  }).join("") : '<p style="color:var(--muted)">'+esc(t("adminEmpty"))+'</p>';
+  var max = Math.max.apply(null, CATEGORIES.map(function(c){return articles.filter(function(a){return a.cat===c;}).length;}).concat([1]));
+  $("catBars").innerHTML = CATEGORIES.map(function(c){
+    var n = articles.filter(function(a){return a.cat===c;}).length;
+    return '<div class="bar-row"><span>'+esc(catName(c))+'</span><span class="bar"><i style="width:'+Math.round(n/max*100)+'%;background:'+CAT_COLORS[c]+'"></i></span><span>'+n+'</span></div>';
+  }).join("");
+}
+
+/* ---------- photo card ---------- */
+var pcColor = CAT_COLORS.Local;
+function renderPcOptions(){
+  var sel = $("pcArticle"), keep = sel.value;
+  sel.innerHTML = published().map(function(a){
+    var ttl = L(a,"title");
+    return '<option value="'+a.id+'">'+esc(catName(a.cat))+' — '+esc(ttl.slice(0,52))+(ttl.length>52?"…":"")+'</option>';
+  }).join("");
+  if(keep && byId(+keep)) sel.value = keep;
+}
+function syncPcFromArticle(){
+  var a = byId(+$("pcArticle").value); if(!a) return;
+  $("pcHeadline").value = L(a,"title");
+  $("pcCategory").value = a.cat;
+  pcColor = CAT_COLORS[a.cat];
+  renderSwatches(); updatePcPreview();
+}
+function renderSwatches(){
+  var colors = ["#c8102e","#14213d","#1756a9","#137547","#4c2a85","#b34a08","#8e2450","#0b5e57"];
+  $("pcSwatches").innerHTML = colors.map(function(c){
+    return '<button type="button" class="swatch" data-color="'+c+'" style="background:'+c+'" aria-label="'+esc(t("pcColour"))+' '+c+'" aria-pressed="'+(pcColor===c)+'"></button>';
+  }).join("");
+}
+function pcDateText(){
+  var v = $("pcDate").value;
+  var d = v ? new Date(v+"T12:00:00") : new Date();
+  return fmtDate(d);
+}
+function updatePcPreview(){
+  $("pcPreview").style.background = pcColor;
+  $("pcHeadlinePreview").textContent = $("pcHeadline").value || t("yourHeadline");
+  $("pcCatLabel").textContent = catName($("pcCategory").value);
+  $("pcDatePreview").textContent = pcDateText();
+}
+function downloadPc(){
+  var S=1080, canvas=document.createElement("canvas");
+  canvas.width=S; canvas.height=S;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle=pcColor; ctx.fillRect(0,0,S,S);
+  ctx.strokeStyle="rgba(255,255,255,.08)"; ctx.lineWidth=3;
+  for(var x=-S;x<S*2;x+=42){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+S*0.45,S); ctx.stroke(); }
+  ctx.fillStyle="#ffffff"; ctx.textBaseline="top";
+  ctx.font="800 54px Georgia, serif";
+  ctx.fillText("NewsDesk Pro",64,58);
+  var cat=catName($("pcCategory").value).toUpperCase();
+  ctx.font="900 30px Arial, sans-serif";
+  var w=ctx.measureText(cat).width+44;
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(S-64-w,58,w,54,27); ctx.fill(); }
+  else ctx.fillRect(S-64-w,58,w,54);
+  ctx.fillStyle="#ffffff"; ctx.fillText(cat,S-64-w+22,70);
+  // headline, wrapped, bottom-anchored above footer
+  var words=($("pcHeadline").value||t("yourHeadline")).split(/\s+/), lines=[], line="";
+  ctx.font="700 76px \"Noto Nastaliq Urdu\", \"Noto Serif Arabic\", Georgia, serif";
+  words.forEach(function(word){
+    var test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>S-128 && line){ lines.push(line); line=word; } else line=test;
+  });
+  if(line) lines.push(line);
+  lines=lines.slice(0,6);
+  var rtl=(LANG==="ar"||LANG==="ur"), lh=LANG==="ur"?132:94, startY=S-190-lines.length*lh;
+  ctx.textAlign=rtl?"right":"left";
+  lines.forEach(function(l,i){ ctx.fillText(l,rtl?S-64:64,startY+i*lh); });
+  ctx.textAlign="left";
+  ctx.fillStyle="rgba(255,255,255,.55)"; ctx.fillRect(64,S-150,S-128,3);
+  ctx.fillStyle="#ffffff"; ctx.font="700 36px Arial, sans-serif";
+  ctx.fillText(pcDateText(),64,S-118);
+  var tag=t("sampleCard"), tw=ctx.measureText(tag).width;
+  ctx.fillText(tag,S-64-tw,S-118);
+  var a=document.createElement("a");
+  a.download="newsdesk-pro-card.png";
+  a.href=canvas.toDataURL("image/png");
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(t("pcDownloaded"));
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var tog=e.target.closest("[data-toggle]");
+  if(tog){ var ta=byId(+tog.getAttribute("data-toggle")); if(ta){ ta.status = ta.status==="Published" ? "Draft" : "Published"; renderAll(); toast(t("statusToast")+(ta.status==="Published"?t("published"):t("draft"))); } return; }
+  if(e.target.closest("[data-video]")){ toast(t("videoToast")); return; }
+  var sh=e.target.closest("[data-share]");
+  if(sh){ toast(t("shareDemo")); return; }
+  if(e.target.closest("[data-copy]")){ var cur=byId(state.articleId); var txt=cur?L(cur,"title")+" — NewsDesk Pro ("+t("sample")+")":"NewsDesk Pro"; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){toast(t("copied"));},function(){toast(txt);}); } else toast(txt); return; }
+  var ft=e.target.closest("[data-foot]");
+  if(ft){ toast(t("footToast")+t(ft.getAttribute("data-foot"))); return; }
+  var open = e.target.closest("[data-open]");
+  if(open){ openArticle(+open.getAttribute("data-open")); return; }
+  var del = e.target.closest("[data-delete]");
+  if(del){
+    var id=+del.getAttribute("data-delete"), a=byId(id);
+    articles = articles.filter(function(x){return x.id!==id;});
+    renderAll();
+    toast(t("removedToast")+(a?L(a,"title").slice(0,44)+"…":""));
+    return;
+  }
+  var catBtn = e.target.closest("[data-cat]");
+  if(catBtn){
+    state.cat = catBtn.getAttribute("data-cat");
+    $("searchCat").value = state.cat;
+    renderNav(); renderGrid(); showView("home");
+    var grid=$("latestHead");
+    setTimeout(function(){ grid.scrollIntoView({behavior:"smooth",block:"start"}); },60);
+    return;
+  }
+  var sw = e.target.closest("[data-color]");
+  if(sw){ pcColor=sw.getAttribute("data-color"); renderSwatches(); updatePcPreview(); return; }
+  var go = e.target.closest("[data-goto]");
+  if(go){
+    var dest=go.getAttribute("data-goto");
+    if(dest==="admin") showView("admin");
+    else { showView("home"); if(dest==="generator") setTimeout(function(){$("genHead").scrollIntoView({behavior:"smooth"});},60); }
+  }
+});
+$("searchToggle").addEventListener("click",function(){
+  var bar=$("searchbar"), open=bar.classList.toggle("open");
+  this.setAttribute("aria-expanded",open);
+  this.setAttribute("aria-label",open?t("closeSearch"):t("openSearch"));
+  if(open) $("searchInput").focus();
+});
+$("searchInput").addEventListener("input",function(){ state.query=this.value; renderGrid(); });
+$("searchCat").addEventListener("change",function(){ state.cat=this.value; renderNav(); renderGrid(); });
+function clearSearch(){
+  state.query=""; state.cat="All";
+  $("searchInput").value=""; $("searchCat").value="All";
+  renderNav(); renderGrid();
+}
+$("clearSearch").addEventListener("click",clearSearch);
+$("emptyClear").addEventListener("click",clearSearch);
+$("backBtn").addEventListener("click",function(){ showView("home"); renderHero(); renderGrid(); });
+$("adminBack").addEventListener("click",function(){ showView("home"); });
+$("navHomeBtn").addEventListener("click",function(){ showView("home"); });
+$("navAdminBtn").addEventListener("click",function(){ showView("admin"); });
+$("openAdminCta").addEventListener("click",function(){ showView("admin"); });
+
+$("newsletterForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("newsletterEmail").value.trim(), msg=$("newsletterMsg");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ msg.textContent=t("newsletterInvalid"); return; }
+  msg.textContent=t("newsletterDemo");
+  toast(t("newsletterToast"));
+});
+
+$("addForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var title=$("addTitle").value.trim(); if(!title) return;
+  var a={
+    id:nextId++, cat:$("addCat").value, status:$("addStatus").value, views:0, read:3,
+    author:$("addAuthor").value.trim()||t("staffName"), when:new Date(),
+    title:title,
+    excerpt:$("addExcerpt").value.trim()||t("defaultExcerpt"),
+    quote:t("addedQuote")
+  };
+  articles.unshift(a);
+  renderAll();
+  $("addMsg").textContent = a.status==="Published" ? t("publishedMsg") : t("draftMsg");
+  toast(a.status==="Published" ? t("publishedToast") : t("draftToast"));
+  this.reset(); $("addCat").value=a.cat;
+});
+
+$("pcArticle").addEventListener("change",syncPcFromArticle);
+$("pcHeadline").addEventListener("input",updatePcPreview);
+$("pcCategory").addEventListener("change",updatePcPreview);
+$("pcDate").addEventListener("change",updatePcPreview);
+$("pcDownload").addEventListener("click",downloadPc);
+$("pcRandom").addEventListener("click",function(){
+  var list=published(); if(!list.length) return;
+  var a=list[Math.floor(Math.random()*list.length)];
+  $("pcArticle").value=a.id; syncPcFromArticle();
+});
+
+/* ---------- language ---------- */
+function buildSelects(){
+  var sc=$("searchCat").value||"All", ac=$("addCat").value, pc=$("pcCategory").value;
+  $("searchCat").innerHTML = '<option value="All">'+esc(t("allSections"))+'</option>'
+    + CATEGORIES.map(function(c){return '<option value="'+c+'">'+esc(catName(c))+'</option>';}).join("");
+  $("searchCat").value = sc;
+  $("addCat").innerHTML = CATEGORIES.map(function(c){return '<option value="'+c+'">'+esc(catName(c))+'</option>';}).join("");
+  if(ac) $("addCat").value = ac;
+  $("pcCategory").innerHTML = CATEGORIES.map(function(c){return '<option value="'+c+'">'+esc(catName(c))+'</option>';}).join("");
+  if(pc) $("pcCategory").value = pc;
+}
+function applyLang(lang){
+  LANG = T[lang] ? lang : "en";
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG==="ar"||LANG==="ur") ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
+  document.querySelectorAll("[data-tph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-tph")); });
+  document.querySelectorAll("[data-taria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-taria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-lang")===LANG ? "true" : "false");
+  });
+  $("todayDate").textContent = new Date().toLocaleDateString(LOCALES[LANG],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  buildSelects();
+  renderAll();
+  syncPcFromArticle();
+  if(state.view==="article" && state.articleId) openArticle(state.articleId);
+  else if(state.view==="admin") document.title = t("adminDocTitle");
+  else document.title = t("docTitle");
+}
+document.querySelectorAll("[data-lang]").forEach(function(btn){
+  btn.addEventListener("click",function(){ applyLang(btn.getAttribute("data-lang")); });
+});
+
+/* ---------- init ---------- */
+$("year").textContent = new Date().getFullYear();
+buildSelects();
+var today=new Date();
+$("pcDate").value = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+applyLang("en");
+startTicker(); setInterval(function(){ var c=$("liveClock"); if(c) c.textContent=clockText(new Date()); },30000);
+$("tickerNext").addEventListener("click",function(){ tickerIdx++; showTicker(true); startTicker(); });
+$("ticker").addEventListener("mouseenter",stopTicker);
+$("ticker").addEventListener("mouseleave",startTicker);
+$("ticker").addEventListener("focusin",stopTicker);
+$("ticker").addEventListener("focusout",startTicker);
+})();
+</script>
+</body>
+</html>
