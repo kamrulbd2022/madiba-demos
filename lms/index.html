@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>EduPath LMS — Online Course Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fc; --card:#ffffff; --ink:#151a30; --muted:#5c657e; --line:#e2e7f4;
+  --brand:#4f46e5; --brand2:#7c3aed; --accent:#f59e0b; --ok:#0c9a6c; --bad:#dc2626;
+  --soft:#eef0fe; --shadow:0 10px 30px rgba(31,38,90,.10); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0f1f;--card:#161b33;--ink:#eef0ff;--muted:#a7aec9;--line:#272e52;--soft:#1e2450;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Plus Jakarta Sans","Noto Sans Arabic","Noto Sans Devanagari","Noto Nastaliq Urdu","Noto Sans Bengali",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+html[lang="ur"] body{line-height:2}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button,select,input{min-height:42px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+nav{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:9px 14px;border-radius:999px;font-weight:700;color:var(--muted);white-space:nowrap}
+nav button.active{background:var(--soft);color:var(--brand)}
+.langsel{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700}
+.hero{background:linear-gradient(120deg,#312e81,#4f46e5 55%,#7c3aed);color:#fff;border-radius:0 0 28px 28px;padding:38px 0 34px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(245,158,11,.25);inset-inline-end:-110px;top:-150px}
+.hero h1{font-size:clamp(28px,5.4vw,46px);line-height:1.15;margin:10px 0 12px;max-width:640px;letter-spacing:-.02em;position:relative;z-index:1}
+.hero p{color:#d9dbff;max-width:560px;margin:0 0 20px;font-size:16px;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;position:relative;z-index:1}
+.searchbox{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;max-width:600px;position:relative;z-index:1;box-shadow:var(--shadow)}
+.searchbox input{flex:1;border:0;outline:0;padding:10px 12px;font-size:16px;color:#151a30;background:transparent;min-width:0}
+.searchbox button{background:var(--accent);color:#231a00;border:0;border-radius:12px;padding:10px 18px;font-weight:800}
+.hstats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+.hstats b{font-size:22px;display:block}
+.hstats span{color:#c7c9f5;font-size:13px;font-weight:600}
+main{padding-top:26px;padding-bottom:60px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--muted)}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters select{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:600}
+.filters .count{color:var(--muted);font-weight:600;margin-inline-start:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.cover{height:138px;position:relative;display:grid;place-items:center;color:#fff;overflow:hidden}
+.cover .glyph{font-size:46px;font-weight:800;letter-spacing:-.03em;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.cover::before,.cover::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.cover::before{width:150px;height:150px;inset-inline-start:-50px;top:-70px}
+.cover::after{width:100px;height:100px;inset-inline-end:-30px;bottom:-55px}
+.cover .tag{position:absolute;top:12px;inset-inline-start:12px;background:var(--accent);color:#231a00;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;z-index:1}
+.cover .lvl{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(0,0,0,.35);color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;z-index:1}
+.cbody{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat{font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+.cbody h3{margin:0;font-size:17.5px;line-height:1.35}
+.cbody p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.inst{font-size:13.5px;color:var(--muted);font-weight:600}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+.meta .star{color:var(--accent);font-weight:800}
+.skills{display:flex;gap:6px;flex-wrap:wrap}
+.skills span{background:var(--soft);color:var(--brand);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
+.price{font-size:21px;font-weight:800}
+.price s{font-size:14px;color:var(--muted);font-weight:600;margin-inline-start:5px}
+.price.free{color:var(--ok)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;margin-inline-start:auto}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:var(--soft);color:var(--brand)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.55;cursor:default}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);padding:42px 20px;text-align:center;color:var(--muted);font-weight:600}
+h2.sec{font-size:clamp(22px,4vw,30px);margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 22px}
+.backbtn{background:none;border:0;color:var(--brand);font-weight:800;padding:8px 0;font-size:15px}
+.detail{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h3{margin:0 0 14px;font-size:19px}
+.learn-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.learn-list li{display:flex;gap:10px;font-size:14.5px;line-height:1.5}
+.tick{color:var(--ok);font-weight:800;flex:none}
+.lesson{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.lesson:last-child{border-bottom:0}
+.lnum{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none;font-size:14px}
+.lesson.done .lnum{background:var(--ok);color:#fff}
+.lesson .lt{flex:1;min-width:0}
+.lesson .lt b{display:block;font-size:15px}
+.lesson .lt span{font-size:12.5px;color:var(--muted);font-weight:600}
+.smallbtn{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;flex:none}
+.smallbtn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.side .cover{border-radius:14px;margin-bottom:16px}
+.inc{list-style:none;margin:14px 0;padding:0;display:grid;gap:9px;font-size:14.5px;color:var(--muted);font-weight:600}
+.bigprice{font-size:30px;font-weight:800}
+.bigprice s{font-size:17px;color:var(--muted);margin-inline-start:6px}
+.wide{width:100%;margin:8px 0 0;padding:14px;font-size:16px}
+.progress{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--ok));border-radius:99px;transition:width .4s}
+.quiz-q{margin-bottom:20px}
+.quiz-q p{font-weight:800;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-weight:600;width:100%}
+.opt.sel{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.result{font-weight:800;font-size:17px;margin-top:14px}
+.result.pass{color:var(--ok)} .result.fail{color:var(--bad)}
+.cert{border:3px double var(--accent);border-radius:14px;padding:30px 22px;text-align:center;background:linear-gradient(160deg,var(--card),var(--soft));position:relative;overflow:hidden}
+.cert .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;font-weight:800;color:color-mix(in srgb,var(--brand) 10%,transparent);transform:rotate(-14deg);pointer-events:none;letter-spacing:.08em}
+.cert h4{margin:0;font-size:13px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+.cert .cname{font-size:clamp(24px,5vw,34px);font-weight:800;margin:12px 0 4px}
+.cert .ctext{color:var(--muted);margin:6px auto;max-width:460px;line-height:1.6}
+.cert .ccourse{font-size:19px;font-weight:800;color:var(--brand);margin:8px 0}
+.cert .cmeta{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted);font-weight:700}
+.nameinput{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:16px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat b{font-size:27px;display:block;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-weight:700;font-size:13px}
+.stat .dot{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;max-width:52px;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:9px 9px 4px 4px;min-height:8px}
+.bar span{font-size:12px;color:var(--muted);font-weight:700}
+.bar b{font-size:12.5px}
+.rows{display:grid;gap:0}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none}
+.row .who{flex:1;min-width:140px}.row .who b{display:block}.row .who span{font-size:13px;color:var(--muted)}
+.pill{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok);font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px}
+form.add{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form.add label{font-weight:700;font-size:13.5px;display:grid;gap:6px}
+form.add input,form.add select{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;width:100%}
+form.add .full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:none;place-items:center;z-index:80;padding:18px}
+.modal.open{display:grid}
+.mbox{background:var(--card);border-radius:20px;padding:26px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+.mbox h3{margin:0 0 8px;font-size:20px}
+.mbox p{color:var(--muted);line-height:1.6}
+.mrow{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-weight:700}
+.mbtns{display:flex;gap:10px;margin-top:16px}
+.mbtns .btn{flex:1;margin:0}
+.toast{position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#151a30;color:#fff;border-radius:14px;padding:15px 18px;font-weight:700;text-align:center;z-index:90;opacity:0;pointer-events:none;transform:translateY(12px);transition:.3s;max-width:520px;margin:0 auto;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:none}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+.hidden{display:none!important}
+@media(max-width:820px){
+  .detail{grid-template-columns:1fr}
+  .side{order:-1}
+  .learn-list{grid-template-columns:1fr}
+  form.add{grid-template-columns:1fr}
+  nav{order:3;width:100%;margin-inline-start:0}
+  nav button{flex:1;padding:9px 4px;font-size:14.5px}
+  .langsel{margin-inline-start:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <div class="logo"><span class="logo-mark">E</span><span>EduPath<small data-i="tagline"></small></span></div>
+    <nav>
+      <button id="nav-home" class="active" onclick="showView('home')" data-i="navCourses"></button>
+      <button id="nav-learn" onclick="showView('learn')" data-i="navLearn"></button>
+      <button id="nav-dash" onclick="showView('dash')" data-i="navDash"></button>
+    </nav>
+    <select class="langsel" id="langSel" aria-label="Language" onchange="setLang(this.value)">
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ur">اردو</option>
+      <option value="fr">Français</option>
+      <option value="bn">বাংলা</option>
+    </select>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <span class="badge" data-i="sample"></span>
+    <h1 data-i="heroTitle"></h1>
+    <p data-i="heroSub"></p>
+    <div class="searchbox">
+      <input id="heroSearch" type="search" oninput="syncSearch(this.value)">
+      <button onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})" data-i="searchBtn"></button>
+    </div>
+    <div class="hstats">
+      <div><b id="hsCourses">8</b><span data-i="statCourses"></span></div>
+      <div><b>86,600</b><span data-i="statStudents"></span></div>
+      <div><b>4.7 ★</b><span data-i="statRating"></span></div>
+      <div><b>32,000+</b><span data-i="statCert"></span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- CATALOGUE -->
+  <section id="view-home">
+    <div id="catalogue">
+      <div class="chips" id="chips"></div>
+      <div class="filters">
+        <select id="levelSel" onchange="renderCourses()">
+          <option value="all" data-i="allLevels"></option>
+          <option value="beginner" data-i="beginner"></option>
+          <option value="intermediate" data-i="intermediate"></option>
+          <option value="advanced" data-i="advanced"></option>
+        </select>
+        <select id="sortSel" onchange="renderCourses()">
+          <option value="popular" data-i="sortPopular"></option>
+          <option value="rating" data-i="sortRating"></option>
+          <option value="low" data-i="sortLow"></option>
+          <option value="high" data-i="sortHigh"></option>
+        </select>
+        <span class="count" id="resultCount"></span>
+      </div>
+      <div class="grid" id="courseGrid"></div>
+      <div class="empty hidden" id="noResults" data-i="noResults"></div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="view-detail" class="hidden">
+    <button class="backbtn" onclick="showView('home')">← <span data-i="back"></span></button>
+    <div id="detailBody"></div>
+  </section>
+
+  <!-- MY LEARNING -->
+  <section id="view-learn" class="hidden">
+    <h2 class="sec" data-i="myTitle"></h2>
+    <p class="sub" data-i="mySub"></p>
+    <div id="myCourses"></div>
+    <div class="panel" style="margin-top:22px">
+      <h3 data-i="certTitle"></h3>
+      <p class="sub" style="margin-bottom:14px" data-i="certSub"></p>
+      <input class="nameinput" id="certName" value="Alex Rahman" oninput="renderCert()">
+      <div id="certBox"></div>
+      <button class="btn wide" onclick="downloadCert()" data-i="download"></button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="view-dash" class="hidden">
+    <h2 class="sec" data-i="dashTitle"></h2>
+    <p class="sub" data-i="dashSub"></p>
+    <div class="statgrid" id="dashStats"></div>
+    <div class="panel">
+      <h3 data-i="monthly"></h3>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i="recent"></h3>
+      <div class="rows" id="recentRows"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i="addCourse"></h3>
+      <form class="add" onsubmit="addCourse(event)">
+        <label class="full"><span data-i="courseTitle"></span><input id="fTitle" required maxlength="90" placeholder="e.g. Graphic Design Basics"></label>
+        <label><span data-i="category"></span>
+          <select id="fCat">
+            <option value="dev" data-i="cat_dev"></option><option value="data" data-i="cat_data"></option>
+            <option value="design" data-i="cat_design"></option><option value="marketing" data-i="cat_marketing"></option>
+            <option value="language" data-i="cat_language"></option><option value="business" data-i="cat_business"></option>
+          </select></label>
+        <label><span data-i="level"></span>
+          <select id="fLevel">
+            <option value="beginner" data-i="beginner"></option>
+            <option value="intermediate" data-i="intermediate"></option>
+            <option value="advanced" data-i="advanced"></option>
+          </select></label>
+        <label><span data-i="price"></span><input id="fPrice" type="number" min="0" max="999" value="39" required></label>
+        <label><span data-i="numLessons"></span><input id="fLessons" type="number" min="1" max="300" value="30" required></label>
+        <button class="btn wide full" type="submit" data-i="publish"></button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><b>EduPath LMS</b> · <span data-i="footer"></span></div></footer>
+
+<div class="modal" id="checkoutModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <h3 data-i="checkout"></h3>
+    <p id="coCourse"></p>
+    <p data-i="demoNote"></p>
+    <div class="mrow"><span data-i="total"></span><span id="coPrice"></span></div>
+    <div class="mbtns">
+      <button class="btn ghost" onclick="closeModal()" data-i="cancel"></button>
+      <button class="btn ok" onclick="confirmEnroll()" data-i="confirm"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var T={
+en:{tagline:"ONLINE COURSES",navCourses:"Courses",navLearn:"My Learning",navDash:"Instructor",sample:"Demo · Sample data",heroTitle:"Learn practical skills, at your own pace",heroSub:"Video courses with quizzes and certificates. Enroll in seconds and learn from any device.",searchPh:"Search courses…",searchBtn:"Search",statCourses:"Courses",statStudents:"Students",statRating:"Average rating",statCert:"Certificates issued",all:"All courses",cat_dev:"Development",cat_data:"Data Science",cat_design:"Design",cat_marketing:"Marketing",cat_language:"Language",cat_business:"Business",beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced",allLevels:"All levels",sortPopular:"Most popular",sortRating:"Highest rated",sortLow:"Price: low to high",sortHigh:"Price: high to low",lessons:"lessons",hours:"hours",students:"students",bestseller:"Bestseller",free:"Free",view:"View course",enrolled:"Enrolled ✓",enroll:"Enroll now",continueL:"Continue",back:"Back to courses",syllabus:"Course syllabus",whatLearn:"What you will learn",includes:"This course includes",instructor:"Instructor",lifetime:"Lifetime access",certInc:"Certificate of completion",resources:"Downloadable resources",mobileAccess:"Access on mobile and TV",markDone:"Mark complete",done:"Completed ✓",preview:"Preview",quizTitle:"Knowledge check",quizSub:"Answer 3 sample questions. Pass to unlock your certificate.",submit:"Submit answers",score:"Your score",passed:"Passed! Your certificate is ready in My Learning.",retry:"Not passed yet — review the lessons and try again.",certTitle:"Certificate preview",certSub:"Type your name to preview the certificate. Complete a course and pass the quiz to earn it.",namePh:"Your full name",download:"Download certificate",certOf:"Certificate of Completion",certText:"has successfully completed the course",myTitle:"My Learning",mySub:"Your enrolled courses and progress. Sample student account.",progress:"Progress",noEnroll:"You have not enrolled in any course yet.",browse:"Browse courses",dashTitle:"Instructor dashboard",dashSub:"Sales and student activity. Sample data for demo.",totalStudents:"Total students",totalRevenue:"Total revenue",totalCourses:"Published courses",completion:"Completion rate",monthly:"New enrollments — last 6 months",recent:"Recent enrollments",addCourse:"Add a new course",courseTitle:"Course title",category:"Category",level:"Level",price:"Price (USD)",numLessons:"Number of lessons",publish:"Publish course",checkout:"Checkout",demoNote:"Demo checkout — no real payment is taken and no account is needed.",total:"Total",confirm:"Confirm enrollment",cancel:"Cancel",enrolledToast:"Enrolled successfully! Find it in My Learning.",addedToast:"Course published! It now appears in the catalogue.",noResults:"No courses match your search. Try another keyword.",results:"courses found",footer:"Multilingual LMS demo with sample data.",module:"Module",question:"Question",of:"of",learn1:"Build real projects step by step",learn2:"Understand core concepts with clear examples",learn3:"Practice with exercises and quizzes",learn4:"Earn a certificate when you finish",lesson1:"Introduction and setup",lesson2:"Core concepts explained",lesson3:"Hands-on guided practice",lesson4:"Build a real project",lesson5:"Advanced tips and mistakes to avoid",lesson6:"Final review and quiz",sampleDesc:"A practical, step-by-step course with projects, quizzes and a certificate.",by:"by",unlockCert:"Certificate unlocked",certLocked:"Complete a course to unlock",dateWord:"Date",scoreWord:"Quiz score",activeWord:"Active",newCourse:"New",reviews:"reviews"},
+ar:{tagline:"دورات عبر الإنترنت",navCourses:"الدورات",navLearn:"تعلّمي",navDash:"المدرب",sample:"عرض تجريبي · بيانات نموذجية",heroTitle:"تعلّم مهارات عملية، بالسرعة التي تناسبك",heroSub:"دورات فيديو مع اختبارات وشهادات. سجّل في ثوانٍ وتعلّم من أي جهاز.",searchPh:"ابحث عن دورة…",searchBtn:"بحث",statCourses:"دورة",statStudents:"طالب",statRating:"متوسط التقييم",statCert:"شهادة صادرة",all:"كل الدورات",cat_dev:"البرمجة",cat_data:"علم البيانات",cat_design:"التصميم",cat_marketing:"التسويق",cat_language:"اللغات",cat_business:"الأعمال",beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم",allLevels:"كل المستويات",sortPopular:"الأكثر شعبية",sortRating:"الأعلى تقييمًا",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",lessons:"درسًا",hours:"ساعة",students:"طالب",bestseller:"الأكثر مبيعًا",free:"مجاني",view:"عرض الدورة",enrolled:"مسجّل ✓",enroll:"سجّل الآن",continueL:"متابعة",back:"العودة إلى الدورات",syllabus:"منهج الدورة",whatLearn:"ماذا ستتعلم",includes:"تشمل هذه الدورة",instructor:"المدرب",lifetime:"وصول مدى الحياة",certInc:"شهادة إتمام",resources:"موارد قابلة للتنزيل",mobileAccess:"الوصول عبر الجوال والتلفاز",markDone:"وضع علامة إتمام",done:"مكتمل ✓",preview:"معاينة",quizTitle:"اختبار المعرفة",quizSub:"أجب عن 3 أسئلة نموذجية. انجح لفتح شهادتك.",submit:"إرسال الإجابات",score:"نتيجتك",passed:"ناجح! شهادتك جاهزة في قسم تعلّمي.",retry:"لم تنجح بعد — راجع الدروس وحاول مجددًا.",certTitle:"معاينة الشهادة",certSub:"اكتب اسمك لمعاينة الشهادة. أكمل دورة وانجح في الاختبار للحصول عليها.",namePh:"الاسم الكامل",download:"تنزيل الشهادة",certOf:"شهادة إتمام",certText:"قد أتمّ بنجاح دورة",myTitle:"تعلّمي",mySub:"دوراتك المسجلة وتقدمك. حساب طالب نموذجي.",progress:"التقدم",noEnroll:"لم تسجّل في أي دورة بعد.",browse:"تصفح الدورات",dashTitle:"لوحة المدرب",dashSub:"المبيعات ونشاط الطلاب. بيانات نموذجية للعرض.",totalStudents:"إجمالي الطلاب",totalRevenue:"إجمالي الإيرادات",totalCourses:"الدورات المنشورة",completion:"معدل الإتمام",monthly:"تسجيلات جديدة — آخر 6 أشهر",recent:"أحدث التسجيلات",addCourse:"إضافة دورة جديدة",courseTitle:"عنوان الدورة",category:"الفئة",level:"المستوى",price:"السعر (دولار)",numLessons:"عدد الدروس",publish:"نشر الدورة",checkout:"إتمام الشراء",demoNote:"شراء تجريبي — لا يتم أخذ أي دفع حقيقي ولا حاجة لحساب.",total:"المجموع",confirm:"تأكيد التسجيل",cancel:"إلغاء",enrolledToast:"تم التسجيل بنجاح! تجدها في قسم تعلّمي.",addedToast:"تم نشر الدورة! تظهر الآن في القائمة.",noResults:"لا توجد دورات مطابقة لبحثك. جرّب كلمة أخرى.",results:"دورة",footer:"عرض تجريبي لنظام تعليم متعدد اللغات ببيانات نموذجية.",module:"الوحدة",question:"السؤال",of:"من",learn1:"ابنِ مشاريع حقيقية خطوة بخطوة",learn2:"افهم المفاهيم الأساسية بأمثلة واضحة",learn3:"تدرّب بتمارين واختبارات",learn4:"احصل على شهادة عند الإنهاء",lesson1:"المقدمة والإعداد",lesson2:"شرح المفاهيم الأساسية",lesson3:"تدريب عملي موجّه",lesson4:"بناء مشروع حقيقي",lesson5:"نصائح متقدمة وأخطاء يجب تجنبها",lesson6:"مراجعة أخيرة واختبار",sampleDesc:"دورة عملية خطوة بخطوة مع مشاريع واختبارات وشهادة.",by:"بواسطة",unlockCert:"تم فتح الشهادة",certLocked:"أكمل دورة لفتحها",dateWord:"التاريخ",scoreWord:"نتيجة الاختبار",activeWord:"نشط",newCourse:"جديد",reviews:"تقييم"},
+hi:{tagline:"ऑनलाइन कोर्स",navCourses:"कोर्स",navLearn:"मेरी पढ़ाई",navDash:"प्रशिक्षक",sample:"डेमो · नमूना डेटा",heroTitle:"व्यावहारिक कौशल सीखें, अपनी गति से",heroSub:"क्विज़ और सर्टिफिकेट के साथ वीडियो कोर्स। सेकंडों में नामांकन करें और किसी भी डिवाइस से सीखें।",searchPh:"कोर्स खोजें…",searchBtn:"खोजें",statCourses:"कोर्स",statStudents:"छात्र",statRating:"औसत रेटिंग",statCert:"जारी सर्टिफिकेट",all:"सभी कोर्स",cat_dev:"डेवलपमेंट",cat_data:"डेटा साइंस",cat_design:"डिज़ाइन",cat_marketing:"मार्केटिंग",cat_language:"भाषा",cat_business:"बिज़नेस",beginner:"शुरुआती",intermediate:"मध्यम",advanced:"उन्नत",allLevels:"सभी स्तर",sortPopular:"सबसे लोकप्रिय",sortRating:"सबसे ऊँची रेटिंग",sortLow:"कीमत: कम से अधिक",sortHigh:"कीमत: अधिक से कम",lessons:"पाठ",hours:"घंटे",students:"छात्र",bestseller:"बेस्टसेलर",free:"मुफ़्त",view:"कोर्स देखें",enrolled:"नामांकित ✓",enroll:"अभी नामांकन करें",continueL:"जारी रखें",back:"कोर्स पर वापस",syllabus:"कोर्स का पाठ्यक्रम",whatLearn:"आप क्या सीखेंगे",includes:"इस कोर्स में शामिल है",instructor:"प्रशिक्षक",lifetime:"आजीवन पहुँच",certInc:"पूर्णता सर्टिफिकेट",resources:"डाउनलोड योग्य सामग्री",mobileAccess:"मोबाइल और टीवी पर पहुँच",markDone:"पूरा चिह्नित करें",done:"पूरा ✓",preview:"झलक",quizTitle:"ज्ञान जाँच",quizSub:"3 नमूना प्रश्नों के उत्तर दें। पास होकर सर्टिफिकेट खोलें।",submit:"उत्तर जमा करें",score:"आपका स्कोर",passed:"पास! आपका सर्टिफिकेट मेरी पढ़ाई में तैयार है।",retry:"अभी पास नहीं — पाठ दोहराकर फिर कोशिश करें।",certTitle:"सर्टिफिकेट झलक",certSub:"सर्टिफिकेट देखने के लिए अपना नाम लिखें। कोर्स पूरा करके क्विज़ पास करें और इसे पाएँ।",namePh:"आपका पूरा नाम",download:"सर्टिफिकेट डाउनलोड करें",certOf:"पूर्णता सर्टिफिकेट",certText:"ने सफलतापूर्वक यह कोर्स पूरा किया है",myTitle:"मेरी पढ़ाई",mySub:"आपके नामांकित कोर्स और प्रगति। नमूना छात्र खाता।",progress:"प्रगति",noEnroll:"आपने अभी किसी कोर्स में नामांकन नहीं किया है।",browse:"कोर्स देखें",dashTitle:"प्रशिक्षक डैशबोर्ड",dashSub:"बिक्री और छात्र गतिविधि। डेमो के लिए नमूना डेटा।",totalStudents:"कुल छात्र",totalRevenue:"कुल आय",totalCourses:"प्रकाशित कोर्स",completion:"पूर्णता दर",monthly:"नए नामांकन — पिछले 6 महीने",recent:"हाल के नामांकन",addCourse:"नया कोर्स जोड़ें",courseTitle:"कोर्स का शीर्षक",category:"श्रेणी",level:"स्तर",price:"कीमत (USD)",numLessons:"पाठों की संख्या",publish:"कोर्स प्रकाशित करें",checkout:"चेकआउट",demoNote:"डेमो चेकआउट — कोई असली भुगतान नहीं लिया जाता और खाते की ज़रूरत नहीं है।",total:"कुल",confirm:"नामांकन की पुष्टि करें",cancel:"रद्द करें",enrolledToast:"नामांकन सफल! यह मेरी पढ़ाई में मिलेगा।",addedToast:"कोर्स प्रकाशित! अब यह सूची में दिख रहा है।",noResults:"आपकी खोज से कोई कोर्स नहीं मिला। दूसरा शब्द आज़माएँ।",results:"कोर्स मिले",footer:"नमूना डेटा के साथ बहुभाषी LMS डेमो।",module:"मॉड्यूल",question:"प्रश्न",of:"में से",learn1:"चरण-दर-चरण असली प्रोजेक्ट बनाएँ",learn2:"स्पष्ट उदाहरणों से मूल अवधारणाएँ समझें",learn3:"अभ्यास और क्विज़ से अभ्यास करें",learn4:"समाप्ति पर सर्टिफिकेट पाएँ",lesson1:"परिचय और सेटअप",lesson2:"मूल अवधारणाएँ समझाई गईं",lesson3:"मार्गदर्शित व्यावहारिक अभ्यास",lesson4:"असली प्रोजेक्ट बनाएँ",lesson5:"उन्नत सुझाव और बचने योग्य गलतियाँ",lesson6:"अंतिम दोहराव और क्विज़",sampleDesc:"प्रोजेक्ट, क्विज़ और सर्टिफिकेट के साथ व्यावहारिक चरण-दर-चरण कोर्स।",by:"द्वारा",unlockCert:"सर्टिफिकेट खुला",certLocked:"खोलने के लिए कोर्स पूरा करें",dateWord:"तारीख़",scoreWord:"क्विज़ स्कोर",activeWord:"सक्रिय",newCourse:"नया",reviews:"समीक्षाएँ"},
+ur:{tagline:"آن لائن کورسز",navCourses:"کورسز",navLearn:"میری تعلیم",navDash:"استاد",sample:"ڈیمو · نمونہ ڈیٹا",heroTitle:"عملی مہارتیں سیکھیں، اپنی رفتار سے",heroSub:"کوئز اور سرٹیفکیٹ کے ساتھ ویڈیو کورسز۔ چند سیکنڈ میں داخلہ لیں اور کسی بھی ڈیوائس سے سیکھیں۔",searchPh:"کورس تلاش کریں…",searchBtn:"تلاش",statCourses:"کورسز",statStudents:"طلبہ",statRating:"اوسط درجہ بندی",statCert:"جاری سرٹیفکیٹ",all:"تمام کورسز",cat_dev:"ڈویلپمنٹ",cat_data:"ڈیٹا سائنس",cat_design:"ڈیزائن",cat_marketing:"مارکیٹنگ",cat_language:"زبان",cat_business:"کاروبار",beginner:"ابتدائی",intermediate:"درمیانی",advanced:"اعلیٰ",allLevels:"تمام سطحیں",sortPopular:"سب سے مقبول",sortRating:"اعلیٰ درجہ بندی",sortLow:"قیمت: کم سے زیادہ",sortHigh:"قیمت: زیادہ سے کم",lessons:"اسباق",hours:"گھنٹے",students:"طلبہ",bestseller:"بیسٹ سیلر",free:"مفت",view:"کورس دیکھیں",enrolled:"داخلہ ہو گیا ✓",enroll:"ابھی داخلہ لیں",continueL:"جاری رکھیں",back:"کورسز پر واپس",syllabus:"کورس کا نصاب",whatLearn:"آپ کیا سیکھیں گے",includes:"اس کورس میں شامل ہے",instructor:"استاد",lifetime:"تاحیات رسائی",certInc:"تکمیل کا سرٹیفکیٹ",resources:"ڈاؤن لوڈ کے قابل مواد",mobileAccess:"موبائل اور ٹی وی پر رسائی",markDone:"مکمل نشان لگائیں",done:"مکمل ✓",preview:"جھلک",quizTitle:"علمی جانچ",quizSub:"3 نمونہ سوالات کے جواب دیں۔ پاس ہو کر سرٹیفکیٹ کھولیں۔",submit:"جوابات جمع کریں",score:"آپ کا اسکور",passed:"پاس! آپ کا سرٹیفکیٹ میری تعلیم میں تیار ہے۔",retry:"ابھی پاس نہیں — اسباق دہرا کر دوبارہ کوشش کریں۔",certTitle:"سرٹیفکیٹ کی جھلک",certSub:"سرٹیفکیٹ دیکھنے کے لیے اپنا نام لکھیں۔ کورس مکمل کر کے کوئز پاس کریں اور اسے حاصل کریں۔",namePh:"آپ کا پورا نام",download:"سرٹیفکیٹ ڈاؤن لوڈ کریں",certOf:"تکمیل کا سرٹیفکیٹ",certText:"نے کامیابی سے یہ کورس مکمل کیا ہے",myTitle:"میری تعلیم",mySub:"آپ کے داخل شدہ کورسز اور پیش رفت۔ نمونہ طالب علم اکاؤنٹ۔",progress:"پیش رفت",noEnroll:"آپ نے ابھی کسی کورس میں داخلہ نہیں لیا۔",browse:"کورسز دیکھیں",dashTitle:"استاد کا ڈیش بورڈ",dashSub:"فروخت اور طلبہ کی سرگرمی۔ ڈیمو کے لیے نمونہ ڈیٹا۔",totalStudents:"کل طلبہ",totalRevenue:"کل آمدنی",totalCourses:"شائع شدہ کورسز",completion:"تکمیل کی شرح",monthly:"نئے داخلے — پچھلے 6 ماہ",recent:"حالیہ داخلے",addCourse:"نیا کورس شامل کریں",courseTitle:"کورس کا عنوان",category:"زمرہ",level:"سطح",price:"قیمت (USD)",numLessons:"اسباق کی تعداد",publish:"کورس شائع کریں",checkout:"چیک آؤٹ",demoNote:"ڈیمو چیک آؤٹ — کوئی اصل ادائیگی نہیں لی جاتی اور اکاؤنٹ کی ضرورت نہیں۔",total:"کل",confirm:"داخلے کی تصدیق کریں",cancel:"منسوخ",enrolledToast:"داخلہ کامیاب! یہ میری تعلیم میں ملے گا۔",addedToast:"کورس شائع ہو گیا! اب یہ فہرست میں نظر آ رہا ہے۔",noResults:"آپ کی تلاش سے کوئی کورس نہیں ملا۔ دوسرا لفظ آزمائیں۔",results:"کورسز ملے",footer:"نمونہ ڈیٹا کے ساتھ کثیر لسانی LMS ڈیمو۔",module:"ماڈیول",question:"سوال",of:"میں سے",learn1:"مرحلہ وار اصل منصوبے بنائیں",learn2:"واضح مثالوں سے بنیادی تصورات سمجھیں",learn3:"مشقوں اور کوئز سے پریکٹس کریں",learn4:"اختتام پر سرٹیفکیٹ حاصل کریں",lesson1:"تعارف اور سیٹ اپ",lesson2:"بنیادی تصورات کی وضاحت",lesson3:"رہنمائی کے ساتھ عملی مشق",lesson4:"اصل منصوبہ بنائیں",lesson5:"اعلیٰ تجاویز اور بچنے والی غلطیاں",lesson6:"حتمی جائزہ اور کوئز",sampleDesc:"منصوبوں، کوئز اور سرٹیفکیٹ کے ساتھ عملی مرحلہ وار کورس۔",by:"از",unlockCert:"سرٹیفکیٹ کھل گیا",certLocked:"کھولنے کے لیے کورس مکمل کریں",dateWord:"تاریخ",scoreWord:"کوئز اسکور",activeWord:"فعال",newCourse:"نیا",reviews:"جائزے"},
+fr:{tagline:"COURS EN LIGNE",navCourses:"Cours",navLearn:"Mon apprentissage",navDash:"Formateur",sample:"Démo · Données d'exemple",heroTitle:"Apprenez des compétences pratiques, à votre rythme",heroSub:"Des cours vidéo avec quiz et certificats. Inscrivez-vous en quelques secondes et apprenez depuis n'importe quel appareil.",searchPh:"Rechercher un cours…",searchBtn:"Rechercher",statCourses:"Cours",statStudents:"Étudiants",statRating:"Note moyenne",statCert:"Certificats délivrés",all:"Tous les cours",cat_dev:"Développement",cat_data:"Science des données",cat_design:"Design",cat_marketing:"Marketing",cat_language:"Langues",cat_business:"Affaires",beginner:"Débutant",intermediate:"Intermédiaire",advanced:"Avancé",allLevels:"Tous niveaux",sortPopular:"Les plus populaires",sortRating:"Mieux notés",sortLow:"Prix : croissant",sortHigh:"Prix : décroissant",lessons:"leçons",hours:"heures",students:"étudiants",bestseller:"Meilleure vente",free:"Gratuit",view:"Voir le cours",enrolled:"Inscrit ✓",enroll:"S'inscrire",continueL:"Continuer",back:"Retour aux cours",syllabus:"Programme du cours",whatLearn:"Ce que vous apprendrez",includes:"Ce cours comprend",instructor:"Formateur",lifetime:"Accès à vie",certInc:"Certificat de réussite",resources:"Ressources téléchargeables",mobileAccess:"Accès sur mobile et TV",markDone:"Marquer comme terminé",done:"Terminé ✓",preview:"Aperçu",quizTitle:"Test de connaissances",quizSub:"Répondez à 3 questions d'exemple. Réussissez pour débloquer votre certificat.",submit:"Envoyer les réponses",score:"Votre score",passed:"Réussi ! Votre certificat est prêt dans Mon apprentissage.",retry:"Pas encore réussi — revoyez les leçons et réessayez.",certTitle:"Aperçu du certificat",certSub:"Saisissez votre nom pour prévisualiser le certificat. Terminez un cours et réussissez le quiz pour l'obtenir.",namePh:"Votre nom complet",download:"Télécharger le certificat",certOf:"Certificat de réussite",certText:"a terminé avec succès le cours",myTitle:"Mon apprentissage",mySub:"Vos cours inscrits et votre progression. Compte étudiant d'exemple.",progress:"Progression",noEnroll:"Vous ne vous êtes encore inscrit à aucun cours.",browse:"Parcourir les cours",dashTitle:"Tableau de bord formateur",dashSub:"Ventes et activité des étudiants. Données d'exemple pour la démo.",totalStudents:"Total des étudiants",totalRevenue:"Revenu total",totalCourses:"Cours publiés",completion:"Taux de réussite",monthly:"Nouvelles inscriptions — 6 derniers mois",recent:"Inscriptions récentes",addCourse:"Ajouter un nouveau cours",courseTitle:"Titre du cours",category:"Catégorie",level:"Niveau",price:"Prix (USD)",numLessons:"Nombre de leçons",publish:"Publier le cours",checkout:"Paiement",demoNote:"Paiement de démonstration — aucun paiement réel n'est prélevé et aucun compte n'est requis.",total:"Total",confirm:"Confirmer l'inscription",cancel:"Annuler",enrolledToast:"Inscription réussie ! Retrouvez-le dans Mon apprentissage.",addedToast:"Cours publié ! Il apparaît maintenant au catalogue.",noResults:"Aucun cours ne correspond à votre recherche. Essayez un autre mot-clé.",results:"cours trouvés",footer:"Démo LMS multilingue avec données d'exemple.",module:"Module",question:"Question",of:"sur",learn1:"Créez de vrais projets étape par étape",learn2:"Comprenez les concepts clés avec des exemples clairs",learn3:"Pratiquez avec des exercices et des quiz",learn4:"Obtenez un certificat à la fin",lesson1:"Introduction et installation",lesson2:"Concepts clés expliqués",lesson3:"Pratique guidée",lesson4:"Créez un vrai projet",lesson5:"Conseils avancés et erreurs à éviter",lesson6:"Révision finale et quiz",sampleDesc:"Un cours pratique étape par étape avec projets, quiz et certificat.",by:"par",unlockCert:"Certificat débloqué",certLocked:"Terminez un cours pour débloquer",dateWord:"Date",scoreWord:"Score au quiz",activeWord:"Actif",newCourse:"Nouveau",reviews:"avis"},
+bn:{tagline:"অনলাইন কোর্স",navCourses:"কোর্সসমূহ",navLearn:"আমার শেখা",navDash:"প্রশিক্ষক",sample:"ডেমো · নমুনা ডেটা",heroTitle:"ব্যবহারিক দক্ষতা শিখুন, নিজের গতিতে",heroSub:"কুইজ ও সার্টিফিকেটসহ ভিডিও কোর্স। কয়েক সেকেন্ডে ভর্তি হোন এবং যেকোনো ডিভাইস থেকে শিখুন।",searchPh:"কোর্স খুঁজুন…",searchBtn:"খুঁজুন",statCourses:"কোর্স",statStudents:"শিক্ষার্থী",statRating:"গড় রেটিং",statCert:"প্রদত্ত সার্টিফিকেট",all:"সব কোর্স",cat_dev:"ডেভেলপমেন্ট",cat_data:"ডেটা সায়েন্স",cat_design:"ডিজাইন",cat_marketing:"মার্কেটিং",cat_language:"ভাষা",cat_business:"ব্যবসা",beginner:"শিক্ষানবিশ",intermediate:"মধ্যম",advanced:"উন্নত",allLevels:"সব স্তর",sortPopular:"সবচেয়ে জনপ্রিয়",sortRating:"সর্বোচ্চ রেটিং",sortLow:"দাম: কম থেকে বেশি",sortHigh:"দাম: বেশি থেকে কম",lessons:"পাঠ",hours:"ঘণ্টা",students:"শিক্ষার্থী",bestseller:"বেস্টসেলার",free:"ফ্রি",view:"কোর্স দেখুন",enrolled:"ভর্তি হয়েছেন ✓",enroll:"এখনই ভর্তি হোন",continueL:"চালিয়ে যান",back:"কোর্সে ফিরে যান",syllabus:"কোর্সের পাঠ্যক্রম",whatLearn:"যা শিখবেন",includes:"এই কোর্সে যা আছে",instructor:"প্রশিক্ষক",lifetime:"আজীবন অ্যাক্সেস",certInc:"সমাপনী সার্টিফিকেট",resources:"ডাউনলোডযোগ্য উপকরণ",mobileAccess:"মোবাইল ও টিভিতে অ্যাক্সেস",markDone:"সম্পন্ন চিহ্নিত করুন",done:"সম্পন্ন ✓",preview:"প্রিভিউ",quizTitle:"জ্ঞান যাচাই",quizSub:"৩টি নমুনা প্রশ্নের উত্তর দিন। পাস করে সার্টিফিকেট আনলক করুন।",submit:"উত্তর জমা দিন",score:"আপনার স্কোর",passed:"পাস! আপনার সার্টিফিকেট আমার শেখা অংশে তৈরি।",retry:"এখনো পাস হয়নি — পাঠগুলো আবার দেখে চেষ্টা করুন।",certTitle:"সার্টিফিকেট প্রিভিউ",certSub:"সার্টিফিকেট দেখতে আপনার নাম লিখুন। কোর্স শেষ করে কুইজে পাস করলেই এটি পাবেন।",namePh:"আপনার পুরো নাম",download:"সার্টিফিকেট ডাউনলোড করুন",certOf:"সমাপনী সার্টিফিকেট",certText:"সফলভাবে এই কোর্সটি সম্পন্ন করেছেন",myTitle:"আমার শেখা",mySub:"আপনার ভর্তি হওয়া কোর্স ও অগ্রগতি। নমুনা শিক্ষার্থী অ্যাকাউন্ট।",progress:"অগ্রগতি",noEnroll:"আপনি এখনো কোনো কোর্সে ভর্তি হননি।",browse:"কোর্স দেখুন",dashTitle:"প্রশিক্ষক ড্যাশবোর্ড",dashSub:"বিক্রি ও শিক্ষার্থীদের কার্যকলাপ। ডেমোর জন্য নমুনা ডেটা।",totalStudents:"মোট শিক্ষার্থী",totalRevenue:"মোট আয়",totalCourses:"প্রকাশিত কোর্স",completion:"সমাপ্তির হার",monthly:"নতুন ভর্তি — গত ৬ মাস",recent:"সাম্প্রতিক ভর্তি",addCourse:"নতুন কোর্স যোগ করুন",courseTitle:"কোর্সের শিরোনাম",category:"বিভাগ",level:"স্তর",price:"দাম (USD)",numLessons:"পাঠের সংখ্যা",publish:"কোর্স প্রকাশ করুন",checkout:"চেকআউট",demoNote:"ডেমো চেকআউট — কোনো আসল পেমেন্ট নেওয়া হয় না এবং অ্যাকাউন্ট লাগে না।",total:"মোট",confirm:"ভর্তি নিশ্চিত করুন",cancel:"বাতিল",enrolledToast:"ভর্তি সফল! আমার শেখা অংশে পাবেন।",addedToast:"কোর্স প্রকাশিত! এখন এটি তালিকায় দেখা যাচ্ছে।",noResults:"আপনার খোঁজের সঙ্গে কোনো কোর্স মেলেনি। অন্য শব্দ চেষ্টা করুন।",results:"টি কোর্স পাওয়া গেছে",footer:"নমুনা ডেটাসহ বহুভাষী LMS ডেমো।",module:"মডিউল",question:"প্রশ্ন",of:"এর মধ্যে",learn1:"ধাপে ধাপে আসল প্রজেক্ট তৈরি করুন",learn2:"স্পষ্ট উদাহরণ দিয়ে মূল ধারণা বুঝুন",learn3:"অনুশীলনী ও কুইজ দিয়ে চর্চা করুন",learn4:"শেষে সার্টিফিকেট অর্জন করুন",lesson1:"পরিচিতি ও সেটআপ",lesson2:"মূল ধারণার ব্যাখ্যা",lesson3:"নির্দেশিত হাতে-কলমে অনুশীলন",lesson4:"আসল প্রজেক্ট তৈরি করুন",lesson5:"উন্নত টিপস ও এড়ানোর মতো ভুল",lesson6:"চূড়ান্ত পর্যালোচনা ও কুইজ",sampleDesc:"প্রজেক্ট, কুইজ ও সার্টিফিকেটসহ ব্যবহারিক ধাপে-ধাপে কোর্স।",by:"দ্বারা",unlockCert:"সার্টিফিকেট আনলক হয়েছে",certLocked:"আনলক করতে কোর্স সম্পন্ন করুন",dateWord:"তারিখ",scoreWord:"কুইজ স্কোর",activeWord:"সক্রিয়",newCourse:"নতুন",reviews:"রিভিউ"}
+};
+var QUIZ={
+en:[{q:"What is the best way to master a new skill?",o:["Only watch videos","Practice regularly with real projects","Skip the basics","Memorize without practice"],a:1},{q:"What should you do when you get stuck on a lesson?",o:["Review it and try smaller steps","Give up the course","Guess randomly","Skip to the certificate"],a:0},{q:"How do you earn the certificate in this LMS?",o:["Pay an extra fee","Complete the lessons and pass the quiz","Just enroll","Watch the trailer"],a:1}],
+ar:[{q:"ما أفضل طريقة لإتقان مهارة جديدة؟",o:["مشاهدة الفيديوهات فقط","التدرب بانتظام بمشاريع حقيقية","تخطي الأساسيات","الحفظ دون تدريب"],a:1},{q:"ماذا تفعل عندما تعلق في درس؟",o:["راجعه وحاول بخطوات أصغر","اترك الدورة","خمّن عشوائيًا","انتقل إلى الشهادة"],a:0},{q:"كيف تحصل على الشهادة في هذا النظام؟",o:["دفع رسوم إضافية","إتمام الدروس والنجاح في الاختبار","التسجيل فقط","مشاهدة المقطع التعريفي"],a:1}],
+hi:[{q:"नया कौशल सीखने का सबसे अच्छा तरीका क्या है?",o:["केवल वीडियो देखना","असली प्रोजेक्ट के साथ नियमित अभ्यास","बुनियादी बातें छोड़ना","बिना अभ्यास याद करना"],a:1},{q:"किसी पाठ में अटकने पर क्या करना चाहिए?",o:["उसे दोहराकर छोटे चरण आज़माएँ","कोर्स छोड़ दें","अंदाज़ा लगाएँ","सीधे सर्टिफिकेट पर जाएँ"],a:0},{q:"इस LMS में सर्टिफिकेट कैसे मिलता है?",o:["अतिरिक्त शुल्क देकर","पाठ पूरे करके क्विज़ पास करके","केवल नामांकन से","ट्रेलर देखकर"],a:1}],
+ur:[{q:"نئی مہارت سیکھنے کا بہترین طریقہ کیا ہے؟",o:["صرف ویڈیوز دیکھنا","اصل منصوبوں کے ساتھ باقاعدہ مشق","بنیادی باتیں چھوڑنا","بغیر مشق یاد کرنا"],a:1},{q:"کسی سبق میں پھنس جائیں تو کیا کرنا چاہیے؟",o:["اسے دہرا کر چھوٹے مراحل آزمائیں","کورس چھوڑ دیں","اندازہ لگائیں","براہ راست سرٹیفکیٹ پر جائیں"],a:0},{q:"اس LMS میں سرٹیفکیٹ کیسے ملتا ہے؟",o:["اضافی فیس دے کر","اسباق مکمل کر کے کوئز پاس کر کے","صرف داخلے سے","ٹریلر دیکھ کر"],a:1}],
+fr:[{q:"Quelle est la meilleure façon de maîtriser une nouvelle compétence ?",o:["Regarder seulement des vidéos","Pratiquer régulièrement avec de vrais projets","Sauter les bases","Mémoriser sans pratiquer"],a:1},{q:"Que faire lorsque vous bloquez sur une leçon ?",o:["La revoir et essayer par petites étapes","Abandonner le cours","Deviner au hasard","Passer au certificat"],a:0},{q:"Comment obtenir le certificat dans ce LMS ?",o:["Payer des frais supplémentaires","Terminer les leçons et réussir le quiz","Simplement s'inscrire","Regarder la bande-annonce"],a:1}],
+bn:[{q:"নতুন দক্ষতা আয়ত্তের সেরা উপায় কী?",o:["শুধু ভিডিও দেখা","আসল প্রজেক্ট দিয়ে নিয়মিত অনুশীলন","মূল বিষয় বাদ দেওয়া","অনুশীলন ছাড়া মুখস্থ করা"],a:1},{q:"কোনো পাঠে আটকে গেলে কী করা উচিত?",o:["আবার দেখে ছোট ধাপে চেষ্টা করা","কোর্স ছেড়ে দেওয়া","আন্দাজে উত্তর দেওয়া","সরাসরি সার্টিফিকেটে যাওয়া"],a:0},{q:"এই LMS-এ সার্টিফিকেট কীভাবে পাওয়া যায়?",o:["অতিরিক্ত ফি দিয়ে","পাঠ শেষ করে কুইজে পাস করে","শুধু ভর্তি হলেই","ট্রেলার দেখে"],a:1}]
+};
+var COURSES=[
+{id:1,cat:"dev",level:"beginner",price:49,old:99,rating:4.8,reviews:2314,students:12400,lessonsN:48,hours:24,inst:"Sarah Mitchell",glyph:"</>",grad:"linear-gradient(135deg,#4f46e5,#06b6d4)",best:1,skills:["HTML","CSS","JavaScript","Responsive"],
+ title:{en:"Web Development Bootcamp: HTML to JavaScript",ar:"معسكر تطوير الويب: من HTML إلى JavaScript",hi:"वेब डेवलपमेंट बूटकैंप: HTML से JavaScript तक",ur:"ویب ڈویلپمنٹ بوٹ کیمپ: HTML سے JavaScript تک",fr:"Bootcamp développement web : de HTML à JavaScript",bn:"ওয়েব ডেভেলপমেন্ট বুটক্যাম্প: HTML থেকে JavaScript"},
+ desc:{en:"Build responsive websites from scratch and publish your first portfolio.",ar:"ابنِ مواقع متجاوبة من الصفر وانشر أول معرض أعمال لك.",hi:"शुरुआत से रिस्पॉन्सिव वेबसाइट बनाएँ और अपना पहला पोर्टफोलियो प्रकाशित करें।",ur:"شروع سے ریسپانسیو ویب سائٹس بنائیں اور اپنا پہلا پورٹ فولیو شائع کریں۔",fr:"Créez des sites web responsifs depuis zéro et publiez votre premier portfolio.",bn:"শুরু থেকে রেসপন্সিভ ওয়েবসাইট তৈরি করুন এবং প্রথম পোর্টফোলিও প্রকাশ করুন।"}},
+{id:2,cat:"data",level:"intermediate",price:59,old:119,rating:4.9,reviews:1876,students:9800,lessonsN:36,hours:18,inst:"Ahmed Khan",glyph:"Py",grad:"linear-gradient(135deg,#0f766e,#84cc16)",best:1,skills:["Python","Pandas","Charts","SQL"],
+ title:{en:"Python for Data Analysis",ar:"بايثون لتحليل البيانات",hi:"डेटा विश्लेषण के लिए Python",ur:"ڈیٹا تجزیے کے لیے Python",fr:"Python pour l'analyse de données",bn:"ডেটা অ্যানালাইসিসের জন্য Python"},
+ desc:{en:"Clean, analyse and visualise real datasets with Python and Pandas.",ar:"نظّف البيانات وحلّلها واعرضها بصريًا باستخدام بايثون وPandas.",hi:"Python और Pandas से असली डेटा साफ़ करें, विश्लेषण करें और चार्ट बनाएँ।",ur:"Python اور Pandas سے اصل ڈیٹا صاف کریں، تجزیہ کریں اور چارٹ بنائیں۔",fr:"Nettoyez, analysez et visualisez de vraies données avec Python et Pandas.",bn:"Python ও Pandas দিয়ে আসল ডেটা পরিষ্কার, বিশ্লেষণ ও চার্টে উপস্থাপন করুন।"}},
+{id:3,cat:"design",level:"beginner",price:45,old:89,rating:4.7,reviews:1204,students:8600,lessonsN:42,hours:20,inst:"Priya Sharma",glyph:"UI",grad:"linear-gradient(135deg,#db2777,#f59e0b)",skills:["Figma","UX Research","Prototyping"],
+ title:{en:"UI/UX Design Masterclass",ar:"دورة احترافية في تصميم UI/UX",hi:"UI/UX डिज़ाइन मास्टरक्लास",ur:"UI/UX ڈیزائن ماسٹر کلاس",fr:"Masterclass design UI/UX",bn:"UI/UX ডিজাইন মাস্টারক্লাস"},
+ desc:{en:"Design beautiful apps in Figma, from wireframes to clickable prototypes.",ar:"صمّم تطبيقات جميلة في Figma، من المخططات إلى النماذج التفاعلية.",hi:"Figma में सुंदर ऐप डिज़ाइन करें, वायरफ्रेम से क्लिक योग्य प्रोटोटाइप तक।",ur:"Figma میں خوبصورت ایپس ڈیزائن کریں، وائر فریم سے کلک کے قابل پروٹوٹائپ تک۔",fr:"Concevez de belles applications dans Figma, des wireframes aux prototypes cliquables.",bn:"Figma-তে সুন্দর অ্যাপ ডিজাইন করুন, ওয়্যারফ্রেম থেকে ক্লিকযোগ্য প্রোটোটাইপ পর্যন্ত।"}},
+{id:4,cat:"marketing",level:"intermediate",price:39,old:79,rating:4.6,reviews:2980,students:15200,lessonsN:38,hours:16,inst:"Lucas Martin",glyph:"↗",grad:"linear-gradient(135deg,#ea580c,#dc2626)",best:1,skills:["SEO","Social Media","Ads","Email"],
+ title:{en:"Digital Marketing Pro",ar:"التسويق الرقمي الاحترافي",hi:"डिजिटल मार्केटिंग प्रो",ur:"ڈیجیٹل مارکیٹنگ پرو",fr:"Marketing digital pro",bn:"ডিজিটাল মার্কেটিং প্রো"},
+ desc:{en:"Grow any business with SEO, social media and paid advertising.",ar:"نمِّ أي عمل تجاري عبر SEO ووسائل التواصل والإعلانات المدفوعة.",hi:"SEO, सोशल मीडिया और पेड विज्ञापन से किसी भी व्यवसाय को बढ़ाएँ।",ur:"SEO، سوشل میڈیا اور پیڈ اشتہارات سے کسی بھی کاروبار کو بڑھائیں۔",fr:"Développez toute entreprise grâce au SEO, aux réseaux sociaux et à la publicité.",bn:"SEO, সোশ্যাল মিডিয়া ও পেইড বিজ্ঞাপন দিয়ে যেকোনো ব্যবসা বাড়ান।"}},
+{id:5,cat:"language",level:"beginner",price:29,old:59,rating:4.8,reviews:4120,students:21000,lessonsN:30,hours:12,inst:"Fatima Noor",glyph:"Aa",grad:"linear-gradient(135deg,#0284c7,#4f46e5)",best:1,skills:["Speaking","Vocabulary","Meetings"],
+ title:{en:"Business English Speaking",ar:"التحدث بالإنجليزية للأعمال",hi:"बिज़नेस इंग्लिश बोलना",ur:"کاروباری انگریزی بولنا",fr:"Anglais des affaires à l'oral",bn:"বিজনেস ইংরেজিতে কথা বলা"},
+ desc:{en:"Speak confidently in meetings, interviews and presentations.",ar:"تحدث بثقة في الاجتماعات والمقابلات والعروض التقديمية.",hi:"मीटिंग, इंटरव्यू और प्रेज़ेंटेशन में आत्मविश्वास से बोलें।",ur:"میٹنگز، انٹرویوز اور پریزنٹیشنز میں اعتماد سے بولیں۔",fr:"Parlez avec confiance en réunion, en entretien et en présentation.",bn:"মিটিং, ইন্টারভিউ ও প্রেজেন্টেশনে আত্মবিশ্বাসের সঙ্গে কথা বলুন।"}},
+{id:6,cat:"business",level:"beginner",price:35,old:69,rating:4.7,reviews:964,students:7300,lessonsN:28,hours:10,inst:"David Chen",glyph:"Σ",grad:"linear-gradient(135deg,#166534,#0d9488)",skills:["Excel","Accounting","Reports"],
+ title:{en:"Excel & Accounting Basics",ar:"أساسيات Excel والمحاسبة",hi:"Excel और अकाउंटिंग की मूल बातें",ur:"Excel اور اکاؤنٹنگ کی بنیادیں",fr:"Bases d'Excel et de comptabilité",bn:"Excel ও অ্যাকাউন্টিংয়ের মূল বিষয়"},
+ desc:{en:"Master spreadsheets, formulas and small-business bookkeeping.",ar:"أتقن جداول البيانات والصيغ ومسك دفاتر الأعمال الصغيرة.",hi:"स्प्रेडशीट, फ़ॉर्मूले और छोटे व्यवसाय की बही-खाता सीखें।",ur:"اسپریڈ شیٹس، فارمولے اور چھوٹے کاروبار کی بک کیپنگ سیکھیں۔",fr:"Maîtrisez les tableurs, les formules et la comptabilité des petites entreprises.",bn:"স্প্রেডশিট, ফর্মুলা ও ছোট ব্যবসার হিসাবরক্ষণ শিখুন।"}},
+{id:7,cat:"dev",level:"intermediate",price:69,old:129,rating:4.8,reviews:1102,students:6900,lessonsN:52,hours:28,inst:"Ayesha Rahman",glyph:"{}",grad:"linear-gradient(135deg,#7c3aed,#db2777)",skills:["Flutter","Dart","Firebase"],
+ title:{en:"Mobile App Development with Flutter",ar:"تطوير تطبيقات الجوال باستخدام Flutter",hi:"Flutter से मोबाइल ऐप डेवलपमेंट",ur:"Flutter سے موبائل ایپ ڈویلپمنٹ",fr:"Développement d'applications mobiles avec Flutter",bn:"Flutter দিয়ে মোবাইল অ্যাপ ডেভেলপমেন্ট"},
+ desc:{en:"Build one app for Android and iOS and publish it to the stores.",ar:"ابنِ تطبيقًا واحدًا لأندرويد وiOS وانشره في المتاجر.",hi:"Android और iOS के लिए एक ऐप बनाएँ और स्टोर पर प्रकाशित करें।",ur:"Android اور iOS کے لیے ایک ایپ بنائیں اور اسٹورز پر شائع کریں۔",fr:"Créez une seule application pour Android et iOS et publiez-la sur les stores.",bn:"Android ও iOS-এর জন্য একটি অ্যাপ তৈরি করে স্টোরে প্রকাশ করুন।"}},
+{id:8,cat:"design",level:"beginner",price:0,old:49,rating:4.6,reviews:743,students:5400,lessonsN:26,hours:9,inst:"Omar Farouk",glyph:"◉",grad:"linear-gradient(135deg,#334155,#b45309)",skills:["Camera","Lighting","Editing"],
+ title:{en:"Photography Fundamentals",ar:"أساسيات التصوير الفوتوغرافي",hi:"फ़ोटोग्राफ़ी की मूल बातें",ur:"فوٹوگرافی کی بنیادیں",fr:"Fondamentaux de la photographie",bn:"ফটোগ্রাফির মূল বিষয়"},
+ desc:{en:"Understand your camera, light and composition — free starter course.",ar:"افهم الكاميرا والضوء والتكوين — دورة بداية مجانية.",hi:"अपना कैमरा, रोशनी और कंपोज़िशन समझें — मुफ़्त शुरुआती कोर्स।",ur:"اپنا کیمرہ، روشنی اور کمپوزیشن سمجھیں — مفت ابتدائی کورس۔",fr:"Comprenez votre appareil, la lumière et la composition — cours de départ gratuit.",bn:"আপনার ক্যামেরা, আলো ও কম্পোজিশন বুঝুন — ফ্রি শুরুর কোর্স।"}}
+];
+var RECENT=[["Mina Chowdhury",1,"2h"],["Carlos Ruiz",4,"5h"],["Hana Kim",3,"1d"],["Yusuf Ali",2,"1d"],["Emma Wilson",5,"2d"]];
+var MONTHLY=[820,1040,960,1280,1490,1720];
+var lang="en",catFilter="all",searchQ="",currentId=null,pendingId=null;
+var enrolled={1:{done:[0,1]}},quizAnswers={},quizScore=null,certCourseId=1;
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return n.toLocaleString("en-US")}
+function priceHtml(c){return c.price===0?'<span class="price free">'+t("free")+'</span>':'<span class="price">$'+c.price+(c.old?'<s>$'+c.old+'</s>':'')+'</span>'}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(function(){el.classList.remove("show")},3200)}
+function showView(v){
+  ["home","detail","learn","dash"].forEach(function(x){document.getElementById("view-"+x).classList.toggle("hidden",x!==v)});
+  document.getElementById("hero").classList.toggle("hidden",v!=="home");
+  ["home","learn","dash"].forEach(function(x){document.getElementById("nav-"+x).classList.toggle("active",x===v||(v==="detail"&&x==="home"))});
+  if(v==="learn"){renderMy();renderCert()}
+  if(v==="dash")renderDash();
+  window.scrollTo(0,0);
+}
+function setLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==="ar"||l==="ur")?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(function(el){el.textContent=t(el.getAttribute("data-i"))});
+  document.getElementById("heroSearch").placeholder=t("searchPh");
+  document.getElementById("certName").placeholder=t("namePh");
+  renderChips();renderCourses();
+  if(currentId&&!document.getElementById("view-detail").classList.contains("hidden"))openCourse(currentId,true);
+  renderMy();renderCert();renderDash();
+}
+function syncSearch(v){searchQ=v.toLowerCase();renderCourses()}
+function renderChips(){
+  var cats=["all","dev","data","design","marketing","language","business"];
+  document.getElementById("chips").innerHTML=cats.map(function(c){
+    return '<button class="chip'+(catFilter===c?" active":"")+'" onclick="catFilter=\''+c+'\';renderChips();renderCourses()">'+t(c==="all"?"all":"cat_"+c)+'</button>';
+  }).join("");
+}
+function renderCourses(){
+  var lvl=document.getElementById("levelSel").value,sort=document.getElementById("sortSel").value;
+  var list=COURSES.filter(function(c){
+    var hay=(c.title[lang]+" "+c.title.en+" "+c.inst+" "+c.skills.join(" ")).toLowerCase();
+    return (catFilter==="all"||c.cat===catFilter)&&(lvl==="all"||c.level===lvl)&&(!searchQ||hay.indexOf(searchQ)>-1);
+  });
+  if(sort==="popular")list.sort(function(a,b){return b.students-a.students});
+  if(sort==="rating")list.sort(function(a,b){return b.rating-a.rating});
+  if(sort==="low")list.sort(function(a,b){return a.price-b.price});
+  if(sort==="high")list.sort(function(a,b){return b.price-a.price});
+  document.getElementById("resultCount").textContent=list.length+" "+t("results");
+  document.getElementById("hsCourses").textContent=COURSES.length;
+  document.getElementById("noResults").classList.toggle("hidden",list.length>0);
+  document.getElementById("courseGrid").innerHTML=list.map(function(c){
+    var enr=!!enrolled[c.id];
+    return '<article class="card"><div class="cover" style="background:'+c.grad+'">'
+      +(c.best?'<span class="tag">'+t("bestseller")+'</span>':(c.isNew?'<span class="tag">'+t("newCourse")+'</span>':''))
+      +'<span class="glyph">'+esc(c.glyph)+'</span><span class="lvl">'+t(c.level)+'</span></div>'
+      +'<div class="cbody"><span class="cat">'+t("cat_"+c.cat)+'</span><h3>'+esc(c.title[lang]||c.title.en)+'</h3><p>'+esc(c.desc[lang]||c.desc.en)+'</p>'
+      +'<span class="inst">'+t("by")+' '+esc(c.inst)+'</span>'
+      +'<div class="meta"><span class="star">★ '+c.rating+'</span><span>(' +fmt(c.reviews)+' '+t("reviews")+')</span><span>'+fmt(c.students)+' '+t("students")+'</span><span>'+c.lessonsN+' '+t("lessons")+' · '+c.hours+' '+t("hours")+'</span></div>'
+      +'<div class="skills">'+c.skills.map(function(s){return "<span>"+esc(s)+"</span>"}).join("")+'</div>'
+      +'<div class="cfoot">'+priceHtml(c)+'<button class="btn'+(enr?" ok":"")+'" onclick="openCourse('+c.id+')">'+(enr?t("continueL"):t("view"))+'</button></div></div></article>';
+  }).join("");
+}
+function courseById(id){return COURSES.filter(function(c){return c.id===id})[0]}
+function progressOf(id){var e=enrolled[id];return e?Math.round(e.done.length/6*100):0}
+function openCourse(id,keepScroll){
+  currentId=id;certCourseId=id;
+  var c=courseById(id),enr=!!enrolled[id];
+  var lessons=[1,2,3,4,5,6].map(function(n,i){
+    var done=enr&&enrolled[id].done.indexOf(i)>-1;
+    var mins=[12,24,38,45,20,15][i];
+    var btn=enr?'<button class="smallbtn'+(done?" done":"")+'" onclick="toggleLesson('+id+','+i+')">'+(done?t("done"):t("markDone"))+'</button>'
+               :(i===0?'<span class="pill">'+t("preview")+'</span>':'<span aria-hidden="true">🔒</span>');
+    return '<div class="lesson'+(done?" done":"")+'"><span class="lnum">'+(done?"✓":n)+'</span><div class="lt"><b>'+t("module")+' '+n+': '+t("lesson"+n)+'</b><span>'+mins+' min · '+Math.ceil(c.lessonsN/6)+' '+t("lessons")+'</span></div>'+btn+'</div>';
+  }).join("");
+  var quiz=QUIZ[lang].map(function(q,qi){
+    return '<div class="quiz-q"><p>'+t("question")+' '+(qi+1)+' '+t("of")+' 3 — '+esc(q.q)+'</p><div class="opts">'
+      +q.o.map(function(o,oi){
+        var cls="opt";if(quizAnswers[qi]===oi)cls+=" sel";
+        if(quizScore!==null){if(oi===q.a)cls+=" right";else if(quizAnswers[qi]===oi)cls+=" wrong"}
+        return '<button class="'+cls+'" onclick="pickAnswer('+qi+','+oi+')">'+esc(o)+'</button>';
+      }).join("")+'</div></div>';
+  }).join("");
+  document.getElementById("detailBody").innerHTML=
+   '<div class="detail"><div>'
+   +'<div class="panel"><span class="cat">'+t("cat_"+c.cat)+' · '+t(c.level)+'</span>'
+   +'<h2 class="sec" style="margin-top:8px">'+esc(c.title[lang]||c.title.en)+'</h2>'
+   +'<p class="sub" style="margin-bottom:10px">'+esc(c.desc[lang]||c.desc.en)+'</p>'
+   +'<div class="meta"><span class="star">★ '+c.rating+'</span><span>'+fmt(c.reviews)+' '+t("reviews")+'</span><span>'+fmt(c.students)+' '+t("students")+'</span><span>'+c.lessonsN+' '+t("lessons")+'</span><span>'+c.hours+' '+t("hours")+'</span></div>'
+   +'<p class="inst" style="margin-top:12px">'+t("instructor")+': <b>'+esc(c.inst)+'</b></p></div>'
+   +'<div class="panel"><h3>'+t("whatLearn")+'</h3><ul class="learn-list">'
+   +[1,2,3,4].map(function(n){return '<li><span class="tick">✓</span>'+t("learn"+n)+'</li>'}).join("")+'</ul></div>'
+   +'<div class="panel"><h3>'+t("syllabus")+'</h3>'+lessons
+   +(enr?'<p style="margin:16px 0 8px;font-weight:800">'+t("progress")+': '+progressOf(id)+'%</p><div class="progress"><i style="width:'+progressOf(id)+'%"></i></div>':'')
+   +'</div>'
+   +'<div class="panel"><h3>'+t("quizTitle")+'</h3><p class="sub" style="margin-bottom:16px">'+t("quizSub")+'</p>'+quiz
+   +'<button class="btn wide" onclick="submitQuiz()">'+t("submit")+'</button>'
+   +(quizScore!==null?'<p class="result '+(quizScore>=2?"pass":"fail")+'">'+t("score")+': '+quizScore+'/3 — '+(quizScore>=2?t("passed"):t("retry"))+'</p>':'')
+   +'</div></div>'
+   +'<aside class="panel side"><div class="cover" style="background:'+c.grad+'"><span class="glyph">'+esc(c.glyph)+'</span><span class="lvl">'+t(c.level)+'</span></div>'
+   +(c.price===0?'<div class="bigprice" style="color:var(--ok)">'+t("free")+'</div>':'<div class="bigprice">$'+c.price+'<s>$'+c.old+'</s></div>')
+   +(enr?'<button class="btn ok wide" disabled>'+t("enrolled")+'</button>'
+        :'<button class="btn wide" onclick="startEnroll('+id+')">'+t("enroll")+'</button>')
+   +'<ul class="inc"><li>▶ '+c.hours+' '+t("hours")+' · '+c.lessonsN+' '+t("lessons")+'</li><li>∞ '+t("lifetime")+'</li><li>▣ '+t("resources")+'</li><li>▤ '+t("mobileAccess")+'</li><li>✦ '+t("certInc")+'</li></ul>'
+   +'<div class="skills">'+c.skills.map(function(s){return "<span>"+esc(s)+"</span>"}).join("")+'</div></aside></div>';
+  showView("detail");
+  if(keepScroll)window.scrollTo(0,0);
+}
+function toggleLesson(id,i){
+  var d=enrolled[id].done,ix=d.indexOf(i);
+  if(ix>-1)d.splice(ix,1);else d.push(i);
+  openCourse(id,true);
+}
+function pickAnswer(q,o){quizAnswers[q]=o;quizScore=null;openCourse(currentId,true)}
+function submitQuiz(){
+  var s=0;QUIZ[lang].forEach(function(q,i){if(quizAnswers[i]===q.a)s++});
+  quizScore=s;openCourse(currentId,true);
+  if(s>=2)toast(t("passed"));
+}
+function startEnroll(id){
+  pendingId=id;var c=courseById(id);
+  document.getElementById("coCourse").textContent=c.title[lang]||c.title.en;
+  document.getElementById("coPrice").textContent=c.price===0?t("free"):"$"+c.price;
+  document.getElementById("checkoutModal").classList.add("open");
+}
+function closeModal(){document.getElementById("checkoutModal").classList.remove("open")}
+function confirmEnroll(){
+  enrolled[pendingId]={done:[]};closeModal();renderCourses();openCourse(pendingId,true);toast(t("enrolledToast"));
+}
+function renderMy(){
+  var ids=Object.keys(enrolled);
+  var box=document.getElementById("myCourses");
+  if(!ids.length){box.innerHTML='<div class="empty"><p>'+t("noEnroll")+'</p><button class="btn" style="margin:10px auto 0" onclick="showView(\'home\')">'+t("browse")+'</button></div>';return}
+  box.innerHTML='<div class="grid">'+ids.map(function(id){
+    var c=courseById(+id),p=progressOf(+id);
+    return '<article class="card"><div class="cover" style="background:'+c.grad+'"><span class="glyph">'+esc(c.glyph)+'</span><span class="lvl">'+t(c.level)+'</span></div>'
+      +'<div class="cbody"><span class="cat">'+t("cat_"+c.cat)+'</span><h3>'+esc(c.title[lang]||c.title.en)+'</h3>'
+      +'<p style="font-weight:800;color:var(--ink)">'+t("progress")+': '+p+'%</p><div class="progress"><i style="width:'+p+'%"></i></div>'
+      +'<div class="cfoot"><span class="pill">'+(p===100?t("unlockCert"):t("activeWord"))+'</span><button class="btn" onclick="openCourse('+c.id+')">'+t("continueL")+'</button></div></div></article>';
+  }).join("")+'</div>';
+}
+function renderCert(){
+  var c=courseById(certCourseId)||COURSES[0];
+  var name=document.getElementById("certName").value||"—";
+  var unlocked=progressOf(c.id)===100||(quizScore!==null&&quizScore>=2);
+  var date=new Date().toLocaleDateString(lang==="en"?"en-GB":lang,{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("certBox").innerHTML=
+   '<div class="cert"><span class="wm">SAMPLE</span><h4>'+t("certOf")+'</h4>'
+   +'<div class="cname">'+esc(name)+'</div><p class="ctext">'+t("certText")+'</p>'
+   +'<div class="ccourse">'+esc(c.title[lang]||c.title.en)+'</div>'
+   +'<div class="cmeta"><span>'+t("dateWord")+': '+date+'</span><span>'+t("instructor")+': '+esc(c.inst)+'</span>'
+   +(quizScore!==null?'<span>'+t("scoreWord")+': '+quizScore+'/3</span>':'')
+   +'<span>'+(unlocked?"✓ "+t("unlockCert"):"🔒 "+t("certLocked"))+'</span></div></div>';
+}
+function downloadCert(){
+  var c=courseById(certCourseId)||COURSES[0];
+  var name=document.getElementById("certName").value||"Student";
+  var html='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><title>Certificate</title></head><body style="font-family:Georgia,serif;text-align:center;padding:60px"><div style="border:4px double #f59e0b;padding:50px"><p style="letter-spacing:3px;color:#b45309">'+t("certOf").toUpperCase()+' (SAMPLE)</p><h1>'+esc(name)+'</h1><p>'+t("certText")+'</p><h2 style="color:#4f46e5">'+esc(c.title[lang]||c.title.en)+'</h2><p>'+new Date().toLocaleDateString()+' · EduPath LMS</p></div></body></html>';
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="certificate-sample.html";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function renderDash(){
+  var stats=[
+    ["◉","#4f46e5","86,600",t("totalStudents")],
+    ["$","#0c9a6c","$248,930",t("totalRevenue")],
+    ["▤","#db2777",String(COURSES.length),t("totalCourses")],
+    ["%","#f59e0b","68%",t("completion")]
+  ];
+  document.getElementById("dashStats").innerHTML=stats.map(function(s){
+    return '<div class="stat"><span class="dot" style="background:'+s[1]+'">'+s[0]+'</span><b>'+s[2]+'</b><span>'+s[3]+'</span></div>';
+  }).join("");
+  var max=Math.max.apply(null,MONTHLY),now=new Date();
+  document.getElementById("bars").innerHTML=MONTHLY.map(function(v,i){
+    var d=new Date(now.getFullYear(),now.getMonth()-(5-i),1);
+    var m=d.toLocaleDateString(lang==="en"?"en-GB":lang,{month:"short"});
+    return '<div class="bar"><b>'+fmt(v)+'</b><i style="height:'+Math.round(v/max*110)+'px"></i><span>'+m+'</span></div>';
+  }).join("");
+  document.getElementById("recentRows").innerHTML=RECENT.map(function(r){
+    var c=courseById(r[1]);
+    return '<div class="row"><span class="avatar">'+esc(r[0].charAt(0))+'</span><div class="who"><b>'+esc(r[0])+'</b><span>'+esc(c.title[lang]||c.title.en)+'</span></div><span class="pill">'+t("activeWord")+'</span><b>'+(c.price===0?t("free"):"$"+c.price)+'</b></div>';
+  }).join("");
+}
+function addCourse(e){
+  e.preventDefault();
+  var title=document.getElementById("fTitle").value.trim();if(!title)return;
+  var titles={},descs={};
+  ["en","ar","hi","ur","fr","bn"].forEach(function(l){titles[l]=title;descs[l]=T[l].sampleDesc});
+  var grads=["linear-gradient(135deg,#4f46e5,#06b6d4)","linear-gradient(135deg,#db2777,#f59e0b)","linear-gradient(135deg,#0f766e,#84cc16)","linear-gradient(135deg,#ea580c,#dc2626)"];
+  COURSES.unshift({id:Date.now(),cat:document.getElementById("fCat").value,level:document.getElementById("fLevel").value,
+    price:+document.getElementById("fPrice").value||0,old:0,rating:5.0,reviews:0,students:0,
+    lessonsN:+document.getElementById("fLessons").value||30,hours:Math.max(1,Math.round((+document.getElementById("fLessons").value||30)/2)),
+    inst:"You (Instructor)",glyph:title.charAt(0).toUpperCase(),grad:grads[COURSES.length%4],skills:["New"],isNew:1,title:titles,desc:descs});
+  e.target.reset();document.getElementById("fPrice").value=39;document.getElementById("fLessons").value=30;
+  renderCourses();renderDash();toast(t("addedToast"));showView("home");
+}
+document.getElementById("checkoutModal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+setLang("en");
+</script>
+</body>
+</html>

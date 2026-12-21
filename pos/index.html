@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ShopLedger POS — Inventory Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#14201d;--mut:#5c6d68;--line:#d8e2de;--brand:#0b6e5d;--brand2:#084f43;--accent:#f2a33c;--red:#c0392b;--redbg:#fdecea;--greenbg:#e3f2ec;--amberbg:#fdf1dc;--shadow:0 2px 10px rgba(10,40,34,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1513;--card:#16211e;--ink:#e8f0ed;--mut:#9db3ab;--line:#263832;--brand:#1a9c82;--brand2:#12705d;--redbg:#3a1d1a;--greenbg:#14332a;--amberbg:#3a2c14;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans Arabic","Noto Sans Bengali","Noto Sans Devanagari","Noto Nastaliq Urdu",system-ui,sans-serif;padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:30;background:var(--brand2);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-size:21px;flex:none}
+.brand b{font-size:18px;display:block;line-height:1.15}
+.brand span{font-size:12px;opacity:.85}
+.head-right{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sample{background:#fff;color:var(--brand2);font-weight:700;font-size:11px;padding:5px 9px;border-radius:99px}
+select.lang{min-height:40px;border-radius:9px;border:0;padding:0 10px;background:#fff;color:#14201d;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+nav.tabs{display:none;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+nav.tabs button,.bottomnav button{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:10px 16px;min-height:44px;font-weight:600}
+nav.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bottomnav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottomnav button{border:0;background:none;font-size:10.5px;padding:6px 2px;min-height:48px;color:var(--mut);border-radius:10px}
+.bottomnav button .ic{display:block;font-size:19px;margin-bottom:2px}
+.bottomnav button.on{color:var(--brand);background:var(--greenbg);font-weight:700}
+@media(min-width:820px){nav.tabs{display:flex}.bottomnav{display:none}body{padding-bottom:24px}}
+section.view{display:none}section.view.on{display:block}
+h1{font-size:23px;margin:2px 0 4px}h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+@media(min-width:820px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.stat .ic{font-size:22px}.stat .v{font-size:24px;font-weight:800;margin:6px 0 2px}.stat .l{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid2{display:grid;gap:16px}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}.posgrid{grid-template-columns:1.5fr 1fr;align-items:start}}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}.mut{color:var(--mut);font-size:13px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.b-red{background:var(--redbg);color:var(--red)}.b-green{background:var(--greenbg);color:var(--brand)}.b-amber{background:var(--amberbg);color:#9a6414}
+@media(prefers-color-scheme:dark){.b-amber{color:var(--accent)}}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+input,select.f{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);width:100%}
+.searchbar input{flex:1;min-width:160px;width:auto}.searchbar select{width:auto}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+.pbtn{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;min-height:92px;box-shadow:var(--shadow)}
+.pbtn:active{border-color:var(--brand)}
+.pbtn .em{font-size:24px}.pbtn b{display:block;margin:5px 0 2px;font-size:14.5px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:700}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.tot{display:flex;justify-content:space-between;padding:6px 0;font-size:14.5px}
+.tot.grand{font-size:19px;font-weight:800;border-top:2px solid var(--line);margin-top:6px;padding-top:11px}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;margin-top:14px}
+.btn2{min-height:42px;border:1px solid var(--brand);color:var(--brand);background:none;border-radius:10px;padding:0 14px;font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:24px;border-bottom:2px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar i{display:block;width:100%;max-width:52px;background:var(--brand);border-radius:7px 7px 0 0;min-height:4px}
+.bar.max i{background:var(--accent)}
+.bar span{font-size:11px;color:var(--mut);font-weight:600}
+.bar b{font-size:11px}
+.days{display:flex;gap:8px}.days span{flex:1;text-align:center;font-size:12px;color:var(--mut);padding-top:7px}
+.modal{position:fixed;inset:0;background:rgba(5,20,17,.55);z-index:50;display:none;place-items:end center;padding:12px}
+.modal.on{display:grid}
+@media(min-width:640px){.modal{place-items:center}}
+.receipt{background:#fff;color:#17211e;width:100%;max-width:380px;border-radius:16px;padding:22px;max-height:88vh;overflow:auto}
+.receipt h3{text-align:center;margin:0}.receipt .c{text-align:center;color:#5c6d68;font-size:13px}
+.receipt .dash{border-top:1.5px dashed #b9c6c1;margin:13px 0}
+.toast{position:fixed;inset-inline:16px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;background:#14201d;color:#fff;border-radius:12px;padding:13px 16px;text-align:center;font-weight:600;display:none;max-width:520px;margin:0 auto}
+.toast.on{display:block}
+@media(min-width:820px){.toast{bottom:24px}}
+.formgrid{display:grid;gap:0 12px}@media(min-width:640px){.formgrid{grid-template-columns:1fr 1fr}}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--greenbg);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none}
+footer{color:var(--mut);font-size:12.5px;text-align:center;padding:8px 16px 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🧾</div>
+  <div class="brand"><b>ShopLedger POS</b><span id="tagline"></span></div>
+  <div class="head-right">
+    <span class="sample" id="sampleBadge"></span>
+    <select class="lang" id="langSel" aria-label="Language">
+      <option value="en">English</option><option value="ar">العربية</option><option value="hi">हिन्दी</option>
+      <option value="ur">اردو</option><option value="fr">Français</option><option value="bn">বাংলা</option>
+    </select>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+<div class="modal" id="modal"><div class="receipt" id="receiptBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var T={
+en:{tag:"Point of sale & inventory",sample:"SAMPLE DATA",dash:"Dashboard",pos:"POS Sale",stock:"Products & Stock",dues:"Customer Dues",reports:"Reports",dashSub:"Today at a glance — sample shop data",todaySales:"Today's sales",orders:"Orders today",lowStock:"Low-stock items",totalDues:"Total dues",lowAlerts:"Low-stock alerts",recent:"Recent sales",left:"left",inStock:"In stock",out:"Out of stock",search:"Search product or SKU…",allCat:"All categories",addCart:"Tap a product to add it to the bill",cart:"Current bill",cartEmpty:"Bill is empty. Tap products to add them.",subtotal:"Subtotal",discount:"Discount %",total:"Total",customer:"Customer",walkin:"Walk-in customer",cashPaid:"Cash paid",dueLeft:"Due remaining",complete:"Complete sale & print receipt",needCust:"Part of this bill is due — please choose a customer.",emptyCart:"Add at least one product first.",receipt:"Receipt",invoice:"Invoice",paid:"Paid",due:"Due",thanks:"Thank you for shopping with us!",close:"Close",saleDone:"Sale completed. Stock updated.",products:"products",addProduct:"Add new product",pName:"Product name",category:"Category",price:"Selling price ($)",stockQty:"Stock quantity",unit:"Unit",addBtn:"Add product",added:"Product added to stock.",fillAll:"Please fill name, price and stock.",collect:"Collect",collected:"Due collected.",noDues:"No dues. Everyone has paid.",dueSince:"Due since",phone:"Phone",weekSales:"Sales — last 7 days",weekTotal:"7-day total",bestDay:"Best day",topProducts:"Top selling products",sold:"sold",paySplit:"Cash vs due (today)",cash:"Cash",foot:"Demo with sample data only — no real shop, login or payment.",grocery:"Grocery",dairy:"Dairy & Eggs",household:"Household",snacks:"Snacks",beverage:"Beverages",kg:"kg",litre:"litre",pack:"pack",piece:"piece",dozen:"dozen",days:["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],each:"each"},
+ar:{tag:"نقطة البيع والمخزون",sample:"بيانات تجريبية",dash:"لوحة التحكم",pos:"نقطة البيع",stock:"المنتجات والمخزون",dues:"ديون العملاء",reports:"التقارير",dashSub:"ملخص اليوم — بيانات متجر تجريبية",todaySales:"مبيعات اليوم",orders:"طلبات اليوم",lowStock:"منتجات منخفضة المخزون",totalDues:"إجمالي الديون",lowAlerts:"تنبيهات انخفاض المخزون",recent:"أحدث المبيعات",left:"متبقٍ",inStock:"متوفر",out:"نفد المخزون",search:"ابحث عن منتج أو رمز…",allCat:"كل الفئات",addCart:"اضغط على منتج لإضافته إلى الفاتورة",cart:"الفاتورة الحالية",cartEmpty:"الفاتورة فارغة. اضغط على المنتجات لإضافتها.",subtotal:"المجموع الفرعي",discount:"الخصم %",total:"الإجمالي",customer:"العميل",walkin:"عميل عابر",cashPaid:"المبلغ المدفوع نقدًا",dueLeft:"المتبقي كدين",complete:"إتمام البيع وطباعة الإيصال",needCust:"جزء من الفاتورة دين — اختر عميلًا من فضلك.",emptyCart:"أضف منتجًا واحدًا على الأقل أولًا.",receipt:"إيصال",invoice:"فاتورة",paid:"المدفوع",due:"الدين",thanks:"شكرًا لتسوقكم معنا!",close:"إغلاق",saleDone:"اكتمل البيع. تم تحديث المخزون.",products:"منتج",addProduct:"إضافة منتج جديد",pName:"اسم المنتج",category:"الفئة",price:"سعر البيع ($)",stockQty:"كمية المخزون",unit:"الوحدة",addBtn:"إضافة المنتج",added:"تمت إضافة المنتج إلى المخزون.",fillAll:"يرجى ملء الاسم والسعر والمخزون.",collect:"تحصيل",collected:"تم تحصيل الدين.",noDues:"لا ديون. دفع الجميع.",dueSince:"الدين منذ",phone:"الهاتف",weekSales:"المبيعات — آخر ٧ أيام",weekTotal:"إجمالي ٧ أيام",bestDay:"أفضل يوم",topProducts:"الأكثر مبيعًا",sold:"بيع",paySplit:"النقد مقابل الدين (اليوم)",cash:"نقدًا",foot:"عرض تجريبي ببيانات نموذجية فقط — لا متجر حقيقي ولا تسجيل دخول ولا دفع.",grocery:"مواد غذائية",dairy:"ألبان وبيض",household:"منزلية",snacks:"وجبات خفيفة",beverage:"مشروبات",kg:"كغ",litre:"لتر",pack:"علبة",piece:"قطعة",dozen:"دزينة",days:["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"],each:"للواحد"},
+hi:{tag:"बिक्री केंद्र और स्टॉक",sample:"नमूना डेटा",dash:"डैशबोर्ड",pos:"POS बिक्री",stock:"उत्पाद और स्टॉक",dues:"ग्राहक उधार",reports:"रिपोर्ट",dashSub:"आज का सारांश — नमूना दुकान डेटा",todaySales:"आज की बिक्री",orders:"आज के ऑर्डर",lowStock:"कम स्टॉक वाले आइटम",totalDues:"कुल उधार",lowAlerts:"कम स्टॉक चेतावनी",recent:"हाल की बिक्री",left:"बचा है",inStock:"स्टॉक में",out:"स्टॉक खत्म",search:"उत्पाद या SKU खोजें…",allCat:"सभी श्रेणियाँ",addCart:"बिल में जोड़ने के लिए उत्पाद दबाएँ",cart:"मौजूदा बिल",cartEmpty:"बिल खाली है। उत्पाद दबाकर जोड़ें।",subtotal:"उप-योग",discount:"छूट %",total:"कुल",customer:"ग्राहक",walkin:"आम ग्राहक",cashPaid:"नकद दिया",dueLeft:"बाकी उधार",complete:"बिक्री पूरी करें और रसीद छापें",needCust:"बिल का कुछ हिस्सा उधार है — कृपया ग्राहक चुनें।",emptyCart:"पहले कम से कम एक उत्पाद जोड़ें।",receipt:"रसीद",invoice:"बिल नंबर",paid:"दिया",due:"उधार",thanks:"हमसे खरीदारी के लिए धन्यवाद!",close:"बंद करें",saleDone:"बिक्री पूरी हुई। स्टॉक अपडेट हुआ।",products:"उत्पाद",addProduct:"नया उत्पाद जोड़ें",pName:"उत्पाद का नाम",category:"श्रेणी",price:"बिक्री मूल्य ($)",stockQty:"स्टॉक मात्रा",unit:"इकाई",addBtn:"उत्पाद जोड़ें",added:"उत्पाद स्टॉक में जुड़ गया।",fillAll:"कृपया नाम, मूल्य और स्टॉक भरें।",collect:"वसूलें",collected:"उधार वसूल लिया गया।",noDues:"कोई उधार नहीं। सबने भुगतान किया।",dueSince:"उधार तारीख",phone:"फ़ोन",weekSales:"बिक्री — पिछले 7 दिन",weekTotal:"7 दिन का कुल",bestDay:"सबसे अच्छा दिन",topProducts:"सबसे ज़्यादा बिकने वाले",sold:"बिका",paySplit:"नकद बनाम उधार (आज)",cash:"नकद",foot:"केवल नमूना डेटा वाला डेमो — कोई असली दुकान, लॉगिन या भुगतान नहीं।",grocery:"किराना",dairy:"दूध और अंडे",household:"घरेलू",snacks:"नाश्ता",beverage:"पेय",kg:"किग्रा",litre:"लीटर",pack:"पैक",piece:"पीस",dozen:"दर्जन",days:["शनि","रवि","सोम","मंगल","बुध","गुरु","शुक्र"],each:"प्रति"},
+ur:{tag:"نقطہ فروخت اور اسٹاک",sample:"نمونہ ڈیٹا",dash:"ڈیش بورڈ",pos:"POS فروخت",stock:"مصنوعات اور اسٹاک",dues:"گاہکوں کے ادھار",reports:"رپورٹس",dashSub:"آج کا خلاصہ — نمونہ دکان کا ڈیٹا",todaySales:"آج کی فروخت",orders:"آج کے آرڈر",lowStock:"کم اسٹاک والی اشیا",totalDues:"کل ادھار",lowAlerts:"کم اسٹاک کی تنبیہ",recent:"حالیہ فروخت",left:"باقی",inStock:"اسٹاک میں",out:"اسٹاک ختم",search:"مصنوعہ یا SKU تلاش کریں…",allCat:"تمام زمرے",addCart:"بل میں شامل کرنے کے لیے مصنوعہ دبائیں",cart:"موجودہ بل",cartEmpty:"بل خالی ہے۔ مصنوعات دبا کر شامل کریں۔",subtotal:"ذیلی مجموعہ",discount:"رعایت %",total:"کل",customer:"گاہک",walkin:"عام گاہک",cashPaid:"نقد ادا کیا",dueLeft:"باقی ادھار",complete:"فروخت مکمل کریں اور رسید چھاپیں",needCust:"بل کا کچھ حصہ ادھار ہے — براہ کرم گاہک منتخب کریں۔",emptyCart:"پہلے کم از کم ایک مصنوعہ شامل کریں۔",receipt:"رسید",invoice:"بل نمبر",paid:"ادا کیا",due:"ادھار",thanks:"ہم سے خریداری کا شکریہ!",close:"بند کریں",saleDone:"فروخت مکمل ہوئی۔ اسٹاک اپ ڈیٹ ہو گیا۔",products:"مصنوعات",addProduct:"نئی مصنوعہ شامل کریں",pName:"مصنوعہ کا نام",category:"زمرہ",price:"فروخت قیمت ($)",stockQty:"اسٹاک کی مقدار",unit:"اکائی",addBtn:"مصنوعہ شامل کریں",added:"مصنوعہ اسٹاک میں شامل ہو گئی۔",fillAll:"براہ کرم نام، قیمت اور اسٹاک بھریں۔",collect:"وصول کریں",collected:"ادھار وصول ہو گیا۔",noDues:"کوئی ادھار نہیں۔ سب نے ادا کر دیا۔",dueSince:"ادھار کی تاریخ",phone:"فون",weekSales:"فروخت — گزشتہ 7 دن",weekTotal:"7 دن کا مجموعہ",bestDay:"بہترین دن",topProducts:"سب سے زیادہ بکنے والی",sold:"بکی",paySplit:"نقد بمقابلہ ادھار (آج)",cash:"نقد",foot:"صرف نمونہ ڈیٹا والا ڈیمو — کوئی اصل دکان، لاگ ان یا ادائیگی نہیں۔",grocery:"کریانہ",dairy:"دودھ اور انڈے",household:"گھریلو",snacks:"اسنیکس",beverage:"مشروبات",kg:"کلو",litre:"لیٹر",pack:"پیک",piece:"عدد",dozen:"درجن",days:["ہفتہ","اتوار","پیر","منگل","بدھ","جمعرات","جمعہ"],each:"فی عدد"},
+fr:{tag:"Point de vente et stock",sample:"DONNÉES D'EXEMPLE",dash:"Tableau de bord",pos:"Vente POS",stock:"Produits et stock",dues:"Crédits clients",reports:"Rapports",dashSub:"Aperçu du jour — données d'exemple",todaySales:"Ventes du jour",orders:"Commandes du jour",lowStock:"Articles en stock faible",totalDues:"Total des crédits",lowAlerts:"Alertes de stock faible",recent:"Ventes récentes",left:"restants",inStock:"En stock",out:"Rupture de stock",search:"Rechercher un produit ou SKU…",allCat:"Toutes catégories",addCart:"Touchez un produit pour l'ajouter à la facture",cart:"Facture en cours",cartEmpty:"Facture vide. Touchez des produits pour les ajouter.",subtotal:"Sous-total",discount:"Remise %",total:"Total",customer:"Client",walkin:"Client de passage",cashPaid:"Espèces payées",dueLeft:"Reste à crédit",complete:"Terminer la vente et imprimer le reçu",needCust:"Une partie est à crédit — veuillez choisir un client.",emptyCart:"Ajoutez d'abord au moins un produit.",receipt:"Reçu",invoice:"Facture",paid:"Payé",due:"Crédit",thanks:"Merci de votre visite !",close:"Fermer",saleDone:"Vente terminée. Stock mis à jour.",products:"produits",addProduct:"Ajouter un produit",pName:"Nom du produit",category:"Catégorie",price:"Prix de vente ($)",stockQty:"Quantité en stock",unit:"Unité",addBtn:"Ajouter le produit",added:"Produit ajouté au stock.",fillAll:"Veuillez remplir nom, prix et stock.",collect:"Encaisser",collected:"Crédit encaissé.",noDues:"Aucun crédit. Tout le monde a payé.",dueSince:"Crédit depuis",phone:"Téléphone",weekSales:"Ventes — 7 derniers jours",weekTotal:"Total 7 jours",bestDay:"Meilleur jour",topProducts:"Produits les plus vendus",sold:"vendus",paySplit:"Espèces contre crédit (aujourd'hui)",cash:"Espèces",foot:"Démo avec données d'exemple uniquement — aucune vraie boutique, connexion ou paiement.",grocery:"Épicerie",dairy:"Lait et œufs",household:"Maison",snacks:"Snacks",beverage:"Boissons",kg:"kg",litre:"litre",pack:"paquet",piece:"pièce",dozen:"douzaine",days:["Sam","Dim","Lun","Mar","Mer","Jeu","Ven"],each:"pièce"},
+bn:{tag:"বিক্রয় কেন্দ্র ও স্টক হিসাব",sample:"নমুনা ডেটা",dash:"ড্যাশবোর্ড",pos:"POS বিক্রি",stock:"পণ্য ও স্টক",dues:"ক্রেতার বাকি",reports:"রিপোর্ট",dashSub:"আজকের সারসংক্ষেপ — নমুনা দোকানের ডেটা",todaySales:"আজকের বিক্রি",orders:"আজকের অর্ডার",lowStock:"কম স্টকের পণ্য",totalDues:"মোট বাকি",lowAlerts:"কম স্টকের সতর্কতা",recent:"সাম্প্রতিক বিক্রি",left:"বাকি আছে",inStock:"স্টকে আছে",out:"স্টক শেষ",search:"পণ্য বা SKU খুঁজুন…",allCat:"সব বিভাগ",addCart:"বিলে যোগ করতে পণ্যে চাপ দিন",cart:"চলতি বিল",cartEmpty:"বিল খালি। পণ্যে চাপ দিয়ে যোগ করুন।",subtotal:"উপমোট",discount:"ছাড় %",total:"মোট",customer:"ক্রেতা",walkin:"সাধারণ ক্রেতা",cashPaid:"নগদ দিলেন",dueLeft:"বাকি থাকল",complete:"বিক্রি শেষ করে রসিদ দেখান",needCust:"বিলের কিছু অংশ বাকি থাকবে — ক্রেতা বেছে নিন।",emptyCart:"আগে অন্তত একটি পণ্য যোগ করুন।",receipt:"রসিদ",invoice:"বিল নম্বর",paid:"পরিশোধ",due:"বাকি",thanks:"কেনাকাটার জন্য ধন্যবাদ!",close:"বন্ধ করুন",saleDone:"বিক্রি সম্পন্ন। স্টক হালনাগাদ হয়েছে।",products:"টি পণ্য",addProduct:"নতুন পণ্য যোগ করুন",pName:"পণ্যের নাম",category:"বিভাগ",price:"বিক্রয় মূল্য ($)",stockQty:"স্টকের পরিমাণ",unit:"একক",addBtn:"পণ্য যোগ করুন",added:"পণ্য স্টকে যোগ হয়েছে।",fillAll:"নাম, দাম ও স্টক পূরণ করুন।",collect:"আদায়",collected:"বাকি আদায় হয়েছে।",noDues:"কোনো বাকি নেই। সবাই পরিশোধ করেছেন।",dueSince:"বাকি শুরুর তারিখ",phone:"ফোন",weekSales:"বিক্রি — গত ৭ দিন",weekTotal:"৭ দিনের মোট",bestDay:"সেরা দিন",topProducts:"সবচেয়ে বেশি বিক্রিত পণ্য",sold:"বিক্রি",paySplit:"নগদ বনাম বাকি (আজ)",cash:"নগদ",foot:"শুধু নমুনা ডেটার ডেমো — আসল দোকান, লগইন বা পেমেন্ট নেই।",grocery:"মুদি পণ্য",dairy:"দুধ ও ডিম",household:"গৃহস্থালি",snacks:"স্ন্যাকস",beverage:"পানীয়",kg:"কেজি",litre:"লিটার",pack:"প্যাকেট",piece:"পিস",dozen:"ডজন",days:["শনি","রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র"],each:"প্রতি"}
+};
+var LOC={en:"en-US",ar:"ar-EG",hi:"hi-IN",ur:"ur-PK",fr:"fr-FR",bn:"bn-BD"};
+var lang="en",view="dash";
+function t(k){return T[lang][k]||k}
+function num(n){return new Intl.NumberFormat(LOC[lang],{maximumFractionDigits:2}).format(n)}
+function money(n){return "$"+num(Math.round(n*100)/100)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var products=[
+{id:1,sku:"GRC-001",cat:"grocery",price:1.20,stock:84,unit:"kg",em:"🍚",sold:132,names:{en:"Basmati Rice",ar:"أرز بسمتي",hi:"बासमती चावल",ur:"باسمتی چاول",fr:"Riz basmati",bn:"বাসমতি চাল"}},
+{id:2,sku:"GRC-002",cat:"grocery",price:2.40,stock:46,unit:"litre",em:"🫒",sold:98,names:{en:"Cooking Oil",ar:"زيت طبخ",hi:"खाना पकाने का तेल",ur:"کھانا پکانے کا تیل",fr:"Huile de cuisson",bn:"রান্নার তেল"}},
+{id:3,sku:"GRC-003",cat:"grocery",price:0.95,stock:4,unit:"kg",em:"🧂",sold:76,names:{en:"Sugar",ar:"سكر",hi:"चीनी",ur:"چینی",fr:"Sucre",bn:"চিনি"}},
+{id:4,sku:"BEV-001",cat:"beverage",price:3.50,stock:28,unit:"pack",em:"🍵",sold:64,names:{en:"Black Tea 400g",ar:"شاي أسود ٤٠٠غ",hi:"काली चाय 400g",ur:"کالی چائے 400g",fr:"Thé noir 400g",bn:"কালো চা ৪০০ গ্রাম"}},
+{id:5,sku:"DAI-001",cat:"dairy",price:1.10,stock:36,unit:"litre",em:"🥛",sold:121,names:{en:"Fresh Milk",ar:"حليب طازج",hi:"ताज़ा दूध",ur:"تازہ دودھ",fr:"Lait frais",bn:"তাজা দুধ"}},
+{id:6,sku:"DAI-002",cat:"dairy",price:2.80,stock:19,unit:"dozen",em:"🥚",sold:87,names:{en:"Eggs",ar:"بيض",hi:"अंडे",ur:"انڈے",fr:"Œufs",bn:"ডিম"}},
+{id:7,sku:"GRC-004",cat:"grocery",price:0.85,stock:3,unit:"kg",em:"🌾",sold:69,names:{en:"Wheat Flour",ar:"دقيق قمح",hi:"गेहूँ का आटा",ur:"گندم کا آٹا",fr:"Farine de blé",bn:"গমের আটা"}},
+{id:8,sku:"HOU-001",cat:"household",price:0.75,stock:58,unit:"piece",em:"🧼",sold:54,names:{en:"Bath Soap",ar:"صابون استحمام",hi:"नहाने का साबुन",ur:"نہانے کا صابن",fr:"Savon de toilette",bn:"গোসলের সাবুন"}},
+{id:9,sku:"HOU-002",cat:"household",price:2.20,stock:5,unit:"piece",em:"🧴",sold:41,names:{en:"Shampoo 200ml",ar:"شامبو ٢٠٠مل",hi:"शैम्पू 200ml",ur:"شیمپو 200ml",fr:"Shampoing 200ml",bn:"শ্যাম্পু ২০০ মিলি"}},
+{id:10,sku:"SNK-001",cat:"snacks",price:0.60,stock:120,unit:"pack",em:"🍪",sold:143,names:{en:"Butter Biscuits",ar:"بسكويت بالزبدة",hi:"बटर बिस्कुट",ur:"مکھن بسکٹ",fr:"Biscuits au beurre",bn:"বাটার বিস্কুট"}},
+{id:11,sku:"GRC-005",cat:"grocery",price:1.60,stock:22,unit:"kg",em:"🫘",sold:58,names:{en:"Red Lentils",ar:"عدس أحمر",hi:"लाल दाल",ur:"لال دال",fr:"Lentilles rouges",bn:"মসুর ডাল"}},
+{id:12,sku:"BEV-002",cat:"beverage",price:4.90,stock:0,unit:"pack",em:"☕",sold:37,names:{en:"Ground Coffee 250g",ar:"قهوة مطحونة ٢٥٠غ",hi:"पिसी कॉफ़ी 250g",ur:"پسی کافی 250g",fr:"Café moulu 250g",bn:"গুঁড়ো কফি ২৫০ গ্রাম"}}
+];
+var customers=[
+{id:1,name:"Ayesha Rahman",phone:"+1 555 010 2233",due:42.50,since:"2026-12-14"},
+{id:2,name:"Carlos Mendez",phone:"+1 555 010 4471",due:18.75,since:"2026-12-16"},
+{id:3,name:"Priya Nair",phone:"+1 555 010 8890",due:63.20,since:"2026-12-10"},
+{id:4,name:"Omar Haddad",phone:"+1 555 010 3318",due:0,since:"—"},
+{id:5,name:"Fatima Noor",phone:"+1 555 010 6642",due:27.40,since:"2026-12-18"}
+];
+var todaySales=486.35,orders=37,cashToday=391.10,dueToday=95.25,invSeq=1042;
+var week=[412,468,395,521,604,689,486];
+var recent=[
+{inv:1041,cust:"Priya Nair",total:24.60,method:"cash",time:"16:42"},
+{inv:1040,cust:"Walk-in",total:8.35,method:"cash",time:"16:18"},
+{inv:1039,cust:"Ayesha Rahman",total:31.90,method:"due",time:"15:57"},
+{inv:1038,cust:"Omar Haddad",total:12.75,method:"cash",time:"15:31"}
+];
+var cart={},discount=0,custId="",cashInput="",query="",catFilter="all";
+var VIEWS=[["dash","▦"],["pos","🧾"],["stock","📦"],["dues","👥"],["reports","📊"]];
+
+function pname(p){return p.names[lang]||p.names.en}
+function lowList(){return products.filter(function(p){return p.stock<=5})}
+function totalDues(){return customers.reduce(function(s,c){return s+c.due},0)}
+function cartItems(){return Object.keys(cart).map(function(id){var p=products.find(function(x){return x.id==id});return{p:p,qty:cart[id]}}).filter(function(x){return x.p&&x.qty>0})}
+function totals(){var sub=cartItems().reduce(function(s,x){return s+x.p.price*x.qty},0);var disc=sub*(discount||0)/100;return{sub:sub,disc:disc,total:sub-disc}}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.className="toast on";setTimeout(function(){el.className="toast"},2600)}
+
+function renderNav(){
+  document.getElementById("tabs").innerHTML=VIEWS.map(function(v){return '<button class="'+(view===v[0]?"on":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+" "+t(v[0])+"</button>"}).join("");
+  document.getElementById("bottomnav").innerHTML=VIEWS.map(function(v){return '<button class="'+(view===v[0]?"on":"")+'" onclick="go(\''+v[0]+'\')"><span class="ic">'+v[1]+"</span>"+t(v[0])+"</button>"}).join("");
+}
+function go(v){view=v;render();window.scrollTo(0,0)}
+
+function dashHTML(){
+  var stats=[[ "💰",money(todaySales),t("todaySales")],["🧾",num(orders),t("orders")],["⚠️",num(lowList().length),t("lowStock")],["👥",money(totalDues()),t("totalDues")]];
+  var h="<h1>"+t("dash")+"</h1><p class='sub'>"+t("dashSub")+"</p><div class='stats'>";
+  stats.forEach(function(s){h+="<div class='stat'><div class='ic'>"+s[0]+"</div><div class='v'>"+s[1]+"</div><div class='l'>"+s[2]+"</div></div>"});
+  h+="</div><div class='grid2'><div class='card'><h2>⚠️ "+t("lowAlerts")+"</h2>";
+  if(!lowList().length)h+="<div class='empty'>"+t("inStock")+"</div>";
+  lowList().forEach(function(p){h+="<div class='row'><span style='font-size:22px'>"+p.em+"</span><div class='grow'><b>"+esc(pname(p))+"</b><div class='mut'>"+p.sku+" · "+money(p.price)+"/"+t(p.unit)+"</div></div><span class='badge "+(p.stock===0?"b-red":"b-amber")+"'>"+(p.stock===0?t("out"):num(p.stock)+" "+t(p.unit)+" "+t("left"))+"</span></div>"});
+  h+="</div><div class='card'><h2>🧾 "+t("recent")+"</h2>";
+  recent.forEach(function(r){h+="<div class='row'><div class='grow'><b>#"+num(r.inv)+" · "+esc(r.cust==="Walk-in"?t("walkin"):r.cust)+"</b><div class='mut'>"+r.time+"</div></div><span class='badge "+(r.method==="cash"?"b-green":"b-amber")+"'>"+t(r.method==="cash"?"cash":"due")+"</span><b>"+money(r.total)+"</b></div>"});
+  return h+"</div></div>";
+}
+
+function posHTML(){
+  var h="<h1>"+t("pos")+"</h1><p class='sub'>"+t("addCart")+"</p><div class='grid2 posgrid'><div><div class='pgrid'>";
+  products.forEach(function(p){
+    h+="<button class='pbtn' onclick='addToCart("+p.id+")' "+(p.stock===0?"disabled style='opacity:.45'":"")+"><span class='em'>"+p.em+"</span><b>"+esc(pname(p))+"</b><span class='mut'>"+money(p.price)+" / "+t(p.unit)+"</span><br><span class='badge "+(p.stock===0?"b-red":p.stock<=5?"b-amber":"b-green")+"'>"+(p.stock===0?t("out"):num(p.stock)+" "+t("left"))+"</span></button>";
+  });
+  h+="</div></div><div class='card'><h2>🧾 "+t("cart")+"</h2><div id='cartBox'>"+cartHTML()+"</div></div></div>";
+  return h;
+}
+function cartHTML(){
+  var items=cartItems(),tt=totals();
+  if(!items.length)return "<div class='empty'>"+t("cartEmpty")+"</div>"+billForm(tt);
+  var h="";
+  items.forEach(function(x){
+    h+="<div class='row'><span style='font-size:20px'>"+x.p.em+"</span><div class='grow'><b>"+esc(pname(x.p))+"</b><div class='mut'>"+money(x.p.price)+" × "+num(x.qty)+"</div></div><div class='qty'><button onclick='chgQty("+x.p.id+",-1)' aria-label='-'>−</button><b>"+num(x.qty)+"</b><button onclick='chgQty("+x.p.id+",1)' aria-label='+'>+</button></div><b style='min-width:58px;text-align:end'>"+money(x.p.price*x.qty)+"</b></div>";
+  });
+  return h+billForm(tt);
+}
+function billForm(tt){
+  var paid=cashInput===""?tt.total:parseFloat(cashInput)||0;
+  var due=Math.max(0,tt.total-paid);
+  var h="<div class='tot'><span>"+t("subtotal")+"</span><span>"+money(tt.sub)+"</span></div>";
+  if(tt.disc>0)h+="<div class='tot'><span>"+t("discount")+" ("+num(discount)+"%)</span><span>−"+money(tt.disc)+"</span></div>";
+  h+="<div class='tot grand'><span>"+t("total")+"</span><span>"+money(tt.total)+"</span></div>";
+  h+="<label class='f'>"+t("discount")+"</label><input type='number' min='0' max='100' value='"+discount+"' oninput='discount=Math.min(100,Math.max(0,parseFloat(this.value)||0));refreshCart()'>";
+  h+="<label class='f'>"+t("customer")+"</label><select class='f' onchange='custId=this.value'><option value=''>"+t("walkin")+"</option>";
+  customers.forEach(function(c){h+="<option value='"+c.id+"'"+(String(c.id)===String(custId)?" selected":"")+">"+esc(c.name)+"</option>"});
+  h+="</select><label class='f'>"+t("cashPaid")+" ($)</label><input type='number' min='0' step='0.01' placeholder='"+tt.total.toFixed(2)+"' value='"+esc(cashInput)+"' oninput='cashInput=this.value;refreshDue()'>";
+  h+="<div class='tot'><span>"+t("dueLeft")+"</span><b id='dueVal'>"+money(due)+"</b></div>";
+  h+="<button class='btn' onclick='completeSale()'>"+t("complete")+"</button>";
+  return h;
+}
+function refreshCart(){var b=document.getElementById("cartBox");if(b)b.innerHTML=cartHTML()}
+function refreshDue(){var tt=totals();var paid=cashInput===""?tt.total:parseFloat(cashInput)||0;var el=document.getElementById("dueVal");if(el)el.textContent=money(Math.max(0,tt.total-paid))}
+function addToCart(id){var p=products.find(function(x){return x.id===id});if(!p||p.stock===0)return;cart[id]=Math.min(p.stock,(cart[id]||0)+1);refreshCart()}
+function chgQty(id,d){var p=products.find(function(x){return x.id===id});cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];if(p&&cart[id]>p.stock)cart[id]=p.stock;refreshCart()}
+function completeSale(){
+  var items=cartItems(),tt=totals();
+  if(!items.length){toast(t("emptyCart"));return}
+  var paid=cashInput===""?tt.total:Math.min(tt.total,parseFloat(cashInput)||0);
+  var due=Math.max(0,tt.total-paid);
+  if(due>0.004&&!custId){toast(t("needCust"));return}
+  var cust=customers.find(function(c){return String(c.id)===String(custId)});
+  items.forEach(function(x){x.p.stock-=x.qty;x.p.sold+=x.qty});
+  if(cust&&due>0){cust.due+=due;cust.since=new Date().toISOString().slice(0,10)}
+  todaySales+=tt.total;orders+=1;cashToday+=paid;dueToday+=due;week[6]+=tt.total;invSeq+=1;
+  recent.unshift({inv:invSeq,cust:cust?cust.name:"Walk-in",total:tt.total,method:due>0.004?"due":"cash",time:new Date().toTimeString().slice(0,5)});
+  var h="<h3>🧾 ShopLedger POS</h3><div class='c'>"+t("receipt")+" · "+t("sample")+"<br>"+t("invoice")+" #"+num(invSeq)+" · "+new Date().toLocaleDateString(LOC[lang])+"<br>"+(cust?esc(cust.name):t("walkin"))+"</div><div class='dash'></div>";
+  items.forEach(function(x){h+="<div class='tot'><span>"+esc(pname(x.p))+" × "+num(x.qty)+"</span><span>"+money(x.p.price*x.qty)+"</span></div>"});
+  h+="<div class='dash'></div><div class='tot'><span>"+t("subtotal")+"</span><span>"+money(tt.sub)+"</span></div>";
+  if(tt.disc>0)h+="<div class='tot'><span>"+t("discount")+"</span><span>−"+money(tt.disc)+"</span></div>";
+  h+="<div class='tot grand'><span>"+t("total")+"</span><span>"+money(tt.total)+"</span></div>";
+  h+="<div class='tot'><span>"+t("paid")+"</span><span>"+money(paid)+"</span></div><div class='tot'><span>"+t("due")+"</span><span>"+money(due)+"</span></div>";
+  h+="<div class='dash'></div><div class='c'>"+t("thanks")+"</div><button class='btn' onclick='closeReceipt()'>"+t("close")+"</button>";
+  document.getElementById("receiptBox").innerHTML=h;
+  document.getElementById("modal").className="modal on";
+  cart={};discount=0;cashInput="";custId="";
+  toast(t("saleDone"));
+}
+function closeReceipt(){document.getElementById("modal").className="modal";render()}
+
+function stockHTML(){
+  var cats=["grocery","dairy","household","snacks","beverage"];
+  var list=products.filter(function(p){
+    var q=query.toLowerCase();
+    var match=!q||pname(p).toLowerCase().indexOf(q)>-1||p.sku.toLowerCase().indexOf(q)>-1||p.names.en.toLowerCase().indexOf(q)>-1;
+    return match&&(catFilter==="all"||p.cat===catFilter);
+  });
+  var h="<h1>"+t("stock")+"</h1><p class='sub'>"+num(products.length)+" "+t("products")+" · "+num(lowList().length)+" "+t("lowStock")+"</p>";
+  h+="<div class='searchbar'><input placeholder='"+t("search")+"' value='"+esc(query)+"' oninput='query=this.value;renderList()'><select class='f' onchange='catFilter=this.value;render()'><option value='all'>"+t("allCat")+"</option>";
+  cats.forEach(function(c){h+="<option value='"+c+"'"+(catFilter===c?" selected":"")+">"+t(c)+"</option>"});
+  h+="</select></div><div class='card' id='plist'>"+plistHTML(list)+"</div>";
+  h+="<div class='card'><h2>➕ "+t("addProduct")+"</h2><div class='formgrid'>";
+  h+="<div><label class='f'>"+t("pName")+"</label><input id='npName'></div>";
+  h+="<div><label class='f'>"+t("category")+"</label><select class='f' id='npCat'>"+cats.map(function(c){return "<option value='"+c+"'>"+t(c)+"</option>"}).join("")+"</select></div>";
+  h+="<div><label class='f'>"+t("price")+"</label><input id='npPrice' type='number' min='0' step='0.01'></div>";
+  h+="<div><label class='f'>"+t("stockQty")+"</label><input id='npStock' type='number' min='0'></div>";
+  h+="<div><label class='f'>"+t("unit")+"</label><select class='f' id='npUnit'>"+["kg","litre","pack","piece","dozen"].map(function(u){return "<option value='"+u+"'>"+t(u)+"</option>"}).join("")+"</select></div>";
+  h+="</div><button class='btn' onclick='addProduct()'>"+t("addBtn")+"</button></div>";
+  return h;
+}
+function plistHTML(list){
+  if(!list.length)return "<div class='empty'>—</div>";
+  return list.map(function(p){
+    return "<div class='row'><span style='font-size:24px'>"+p.em+"</span><div class='grow'><b>"+esc(pname(p))+"</b><div class='mut'>"+p.sku+" · "+t(p.cat)+" · "+money(p.price)+"/"+t(p.unit)+"</div></div><span class='badge "+(p.stock===0?"b-red":p.stock<=5?"b-amber":"b-green")+"'>"+(p.stock===0?t("out"):num(p.stock)+" "+t(p.unit))+"</span></div>";
+  }).join("");
+}
+function renderList(){
+  var catsOk=catFilter;
+  var list=products.filter(function(p){var q=query.toLowerCase();return(!q||pname(p).toLowerCase().indexOf(q)>-1||p.sku.toLowerCase().indexOf(q)>-1||p.names.en.toLowerCase().indexOf(q)>-1)&&(catsOk==="all"||p.cat===catsOk)});
+  var el=document.getElementById("plist");if(el)el.innerHTML=plistHTML(list);
+}
+function addProduct(){
+  var name=document.getElementById("npName").value.trim();
+  var price=parseFloat(document.getElementById("npPrice").value);
+  var stock=parseInt(document.getElementById("npStock").value,10);
+  if(!name||!(price>0)||isNaN(stock)||stock<0){toast(t("fillAll"));return}
+  var names={};["en","ar","hi","ur","fr","bn"].forEach(function(l){names[l]=name});
+  products.unshift({id:Date.now(),sku:"NEW-"+String(products.length+1).padStart(3,"0"),cat:document.getElementById("npCat").value,price:price,stock:stock,unit:document.getElementById("npUnit").value,em:"📦",sold:0,names:names});
+  toast(t("added"));render();
+}
+
+function duesHTML(){
+  var h="<h1>"+t("dues")+"</h1><p class='sub'>"+t("totalDues")+": <b>"+money(totalDues())+"</b></p><div class='card'>";
+  var owing=customers.filter(function(c){return c.due>0});
+  if(!owing.length)h+="<div class='empty'>"+t("noDues")+"</div>";
+  customers.forEach(function(c){
+    var ini=c.name.split(" ").map(function(w){return w[0]}).join("");
+    h+="<div class='row'><span class='avatar'>"+ini+"</span><div class='grow'><b>"+esc(c.name)+"</b><div class='mut'>"+t("phone")+": "+c.phone+(c.due>0?" · "+t("dueSince")+" "+c.since:"")+"</div></div>";
+    if(c.due>0)h+="<b>"+money(c.due)+"</b><button class='btn2' onclick='collect("+c.id+")'>"+t("collect")+"</button>";
+    else h+="<span class='badge b-green'>"+money(0)+"</span>";
+    h+="</div>";
+  });
+  return h+"</div>";
+}
+function collect(id){var c=customers.find(function(x){return x.id===id});if(c){cashToday+=c.due;c.due=0;c.since="—"}toast(t("collected"));render()}
+
+function reportsHTML(){
+  var max=Math.max.apply(null,week),sum=week.reduce(function(a,b){return a+b},0);
+  var best=week.indexOf(max);
+  var h="<h1>"+t("reports")+"</h1><p class='sub'>"+t("weekTotal")+": <b>"+money(sum)+"</b> · "+t("bestDay")+": <b>"+t("days")[best]+"</b></p>";
+  h+="<div class='card'><h2>📊 "+t("weekSales")+"</h2><div class='chart'>";
+  week.forEach(function(v,i){h+="<div class='bar"+(v===max?" max":"")+"'><b>"+money(v)+"</b><i style='height:"+Math.round(v/max*72)+"%'></i></div>"});
+  h+="</div><div class='days'>"+t("days").map(function(d){return "<span>"+d+"</span>"}).join("")+"</div></div>";
+  h+="<div class='grid2'><div class='card'><h2>🏆 "+t("topProducts")+"</h2>";
+  products.slice().sort(function(a,b){return b.sold-a.sold}).slice(0,5).forEach(function(p,i){
+    h+="<div class='row'><b style='width:26px'>"+num(i+1)+"</b><span style='font-size:20px'>"+p.em+"</span><div class='grow'><b>"+esc(pname(p))+"</b></div><span class='badge b-green'>"+num(p.sold)+" "+t("sold")+"</span></div>";
+  });
+  var tot=cashToday+dueToday||1;
+  h+="</div><div class='card'><h2>💵 "+t("paySplit")+"</h2>";
+  h+="<div class='tot'><span>"+t("cash")+"</span><b>"+money(cashToday)+" ("+num(Math.round(cashToday/tot*100))+"%)</b></div>";
+  h+="<div style='height:14px;border-radius:99px;background:var(--amberbg);overflow:hidden;margin:8px 0'><div style='height:100%;width:"+Math.round(cashToday/tot*100)+"%;background:var(--brand)'></div></div>";
+  h+="<div class='tot'><span>"+t("due")+"</span><b>"+money(dueToday)+" ("+num(Math.round(dueToday/tot*100))+"%)</b></div></div></div>";
+  return h;
+}
+
+function render(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
+  document.getElementById("tagline").textContent=t("tag");
+  document.getElementById("sampleBadge").textContent=t("sample");
+  document.getElementById("foot").textContent=t("foot");
+  renderNav();
+  var m=document.getElementById("main");
+  m.innerHTML=view==="dash"?dashHTML():view==="pos"?posHTML():view==="stock"?stockHTML():view==="dues"?duesHTML():reportsHTML();
+}
+document.getElementById("langSel").addEventListener("change",function(){lang=this.value;render()});
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeReceipt()});
+render();
+</script>
+</body>
+</html>

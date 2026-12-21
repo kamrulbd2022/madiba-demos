@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SchoolPro — School Management Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f5;--surface:#ffffff;--surface2:#f4f7f9;--ink:#16242e;--muted:#61727e;
+  --line:#dde6ec;--brand:#0b6e5d;--brand2:#0a4f63;--accent:#f2a81d;--good:#12805c;
+  --bad:#c0392b;--warn:#b9770e;--chip:#e6f2ee;--shadow:0 10px 30px rgba(16,42,56,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d151b;--surface:#16222b;--surface2:#1b2a35;--ink:#e8f0f4;--muted:#9db2be;
+  --line:#273a47;--brand:#2bb598;--brand2:#3aa7c4;--accent:#f2a81d;--good:#35c48d;
+  --bad:#ff7a6b;--warn:#f0b34a;--chip:#17352f;--shadow:0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Plus Jakarta Sans","Noto Sans Bengali","Noto Sans Arabic","Noto Sans Devanagari","Noto Nastaliq Urdu",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Header */
+header{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.logo svg{width:26px;height:26px}
+.brand h1{font-size:1.15rem;margin:0;line-height:1.15;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:.78rem;color:var(--muted)}
+.sample{margin-inline-start:auto;background:var(--accent);color:#231600;font-weight:800;font-size:.72rem;
+  padding:6px 10px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+.langs{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.langs button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface2);font-weight:700;font-size:.88rem}
+.langs button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Layout */
+.layout{max-width:1240px;margin:0 auto;padding:16px;display:flex;gap:18px;align-items:flex-start}
+nav.side{flex:0 0 212px;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:10px;box-shadow:var(--shadow);position:sticky;top:132px}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 12px;
+  border:0;border-radius:12px;background:transparent;font-weight:700;text-align:start;font-size:.95rem}
+nav.side button svg{width:20px;height:20px;flex:0 0 20px;color:var(--muted)}
+nav.side button[aria-current="page"]{background:var(--chip);color:var(--brand)}
+nav.side button[aria-current="page"] svg{color:var(--brand)}
+.adminbox{margin-top:10px;padding:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 38px}
+.adminbox b{font-size:.88rem;display:block}
+.adminbox span{font-size:.76rem;color:var(--muted)}
+main{flex:1;min-width:0}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}html{scroll-behavior:auto}}
+.vhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin:4px 0 16px}
+.vhead h2{margin:0;font-size:1.55rem;letter-spacing:-.02em}
+.vhead p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 14px;font-size:1.02rem}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stat{padding:16px}
+.stat .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--chip);color:var(--brand);margin-bottom:10px}
+.stat .ic svg{width:21px;height:21px}
+.stat b{font-size:1.6rem;display:block;line-height:1.1}
+.stat span{color:var(--muted);font-size:.85rem;font-weight:600}
+.stat small{display:block;margin-top:6px;font-weight:700;color:var(--good);font-size:.78rem}
+.cols2{grid-template-columns:1.6fr 1fr;margin-top:14px}
+.colsEq{grid-template-columns:1fr 1fr;margin-top:14px}
+.bars{display:flex;align-items:end;gap:10px;height:150px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:end}
+.bar i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--brand),var(--brand2))}
+.bar.today i{background:linear-gradient(180deg,var(--accent),#d98a06)}
+.bar span{font-size:.74rem;color:var(--muted);font-weight:700}
+.bar b{font-size:.78rem}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:2px}
+.row:first-of-type{padding-top:2px}
+.time{font-weight:800;color:var(--brand2);font-size:.85rem;min-width:86px}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-size:.95rem}
+.grow span{color:var(--muted);font-size:.82rem}
+.pill{background:var(--chip);color:var(--brand);font-weight:800;font-size:.74rem;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pill.amber{background:#fdf0d5;color:#8a5a00}
+.pill.red{background:#fde8e5;color:var(--bad)}
+@media (prefers-color-scheme:dark){.pill.amber{background:#3d2f10;color:#f0b34a}.pill.red{background:#3d1d18}}
+.donutwrap{display:flex;align-items:center;gap:16px}
+.legend div{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:.9rem}
+.dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px}
+
+/* Controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.toolbar .search{flex:1 1 220px;position:relative}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{
+  width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.btn{min-height:46px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  font-weight:800;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#231600}
+.btn:active{transform:translateY(1px)}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.stu{display:flex;align-items:center;gap:11px;min-width:0}
+.stu .avatar{width:38px;height:38px;flex-basis:38px;font-size:.82rem}
+.stu b{display:block;white-space:nowrap}
+.stu span{color:var(--muted);font-size:.8rem}
+.empty{padding:34px 10px;text-align:center;color:var(--muted);font-weight:600}
+
+/* Attendance */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{min-height:42px;padding:8px 13px;border:0;background:var(--surface2);font-weight:800;font-size:.83rem;color:var(--muted)}
+.seg button.on-p{background:var(--good);color:#fff}
+.seg button.on-a{background:var(--bad);color:#fff}
+.seg button.on-l{background:var(--accent);color:#231600}
+.sumline{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sumline .pill{font-size:.83rem;padding:8px 13px}
+
+/* Forms */
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;font-weight:700;font-size:.87rem;margin-bottom:7px}
+.field textarea{min-height:84px;resize:vertical}
+.formfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+/* Receipt / marksheet */
+.receipt{border:2px dashed var(--line);border-radius:14px;padding:18px;background:var(--surface2)}
+.receipt h4{margin:0 0 2px;font-size:1.05rem}
+.receipt .rsub{color:var(--muted);font-size:.82rem;margin-bottom:14px}
+.rrow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dotted var(--line);font-size:.92rem}
+.rrow:last-child{border-bottom:0}
+.rrow span{color:var(--muted)}
+.rtotal{font-size:1.1rem;font-weight:800}
+.markhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.markmeta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.gradeA{color:var(--good);font-weight:800}
+
+/* Notices */
+.notice{display:flex;gap:14px}
+.ndate{flex:0 0 56px;height:56px;border-radius:14px;background:var(--chip);color:var(--brand);
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ndate b{font-size:1.15rem;line-height:1}
+.ndate span{font-size:.7rem;font-weight:800;text-transform:uppercase}
+.notice h4{margin:2px 0 5px;font-size:1rem}
+.notice p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+.notice small{color:var(--muted);font-weight:700;display:block;margin-top:8px}
+.daytabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.daytabs button{min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:800}
+.daytabs button[aria-pressed="true"]{background:var(--brand2);border-color:var(--brand2);color:#fff}
+footer{max-width:1240px;margin:0 auto;padding:6px 16px 30px;color:var(--muted);font-size:.84rem;text-align:center}
+#toast{position:fixed;inset-inline:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:440px;margin:0 auto;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;
+  font-weight:700;text-align:center;opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;z-index:50;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .stats{grid-template-columns:1fr 1fr}
+  .cols2,.colsEq{grid-template-columns:1fr}
+  .layout{flex-direction:column;padding:12px}
+  nav.side{flex:none;width:100%;position:static;display:flex;flex-wrap:wrap;gap:4px}
+  nav.side button{width:auto;flex:1 1 30%;justify-content:center;padding:10px 6px;font-size:.86rem}
+  nav.side button svg{display:none}
+  .adminbox{display:none}
+}
+@media (max-width:640px){
+  .formgrid{grid-template-columns:1fr}
+  .hideM{display:none}
+  td,th{padding:11px 5px}
+  .seg button{padding:8px 9px;font-size:.78rem}
+  .vhead h2{font-size:1.35rem}
+  .time{min-width:74px}
+  .donutwrap{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg></div>
+      <div><h1>SchoolPro</h1><p data-i18n="brandTag"></p></div>
+    </div>
+    <span class="sample" data-i18n="sample"></span>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="en">English</button>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="hi">हिन्दी</button>
+      <button data-lang="ur">اردو</button>
+      <button data-lang="fr">Français</button>
+      <button data-lang="bn">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="sidenav" aria-label="Main"></nav>
+  <main id="main"></main>
+</div>
+<footer data-i18n="footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Translations ============ */
+var T = {
+en:{brandTag:"School Management System",sample:"Sample data",footer:"SchoolPro demo — all names, fees and results shown are sample data for demonstration only.",
+navDash:"Dashboard",navStudents:"Students",navAttendance:"Attendance",navFees:"Fees",navRoutine:"Class Routine",navResults:"Results",navNotices:"Notice Board",
+admin:"Admin",principal:"Principal",
+dashTitle:"Dashboard",dashSub:"Bright Future Academy · Academic year 2026–27",
+totalStudents:"Total students",teachers:"Teachers",attendanceToday:"Attendance today",feesMonth:"Fees this month",
+vsLast:"+4.2% vs last term",teachersSub:"6 new this year",presentOf:"present",collectedPct:"82% collected",
+weeklyAttendance:"Weekly attendance",todaysClasses:"Today's classes",recentNotices:"Recent notices",feeSummary:"Fee collection",
+collected:"Collected",due:"Due",viewAll:"View all",room:"Room",classWord:"Class",
+studentsTitle:"Students",studentsSub:"Search, filter and manage student records.",searchPh:"Search by name, roll or guardian…",
+allClasses:"All classes",addStudent:"Add student",colRoll:"Roll",colName:"Student",colClass:"Class",colGuardian:"Guardian",colPhone:"Phone",colStatus:"Status",
+active:"Active",noResults:"No students match your search.",studentsCount:"students",
+attTitle:"Attendance",attSub:"Mark today's attendance for a class.",selectClass:"Select class",date:"Date",
+present:"Present",absent:"Absent",late:"Late",markAll:"Mark all present",saveAtt:"Save attendance",attSaved:"Attendance saved successfully.",
+attSummary:"present out of",attSummary2:"students",
+feesTitle:"Fee Collection",feesSub:"Collect fees and generate a receipt instantly.",student:"Student",feeType:"Fee type",
+tuition:"Tuition fee",admission:"Admission fee",examFee:"Exam fee",transport:"Transport fee",amount:"Amount ($)",method:"Payment method",
+cash:"Cash",card:"Card",bank:"Bank transfer",mobile:"Mobile banking",collectFee:"Collect fee & print receipt",
+receipt:"Fee receipt",receiptNo:"Receipt no.",paidBy:"Received from",feeFor:"Fee",payMethod:"Method",totalPaid:"Total paid",
+receiptEmpty:"Fill in the form and collect a fee — the receipt will appear here.",recentCollections:"Recent collections",dueList:"Fees due",dueAmount:"Due",
+month:"Month",feeDone:"Fee collected. Receipt generated.",jan:"January",feb:"February",mar:"March",december:"December",
+routineTitle:"Class Routine",routineSub:"Weekly timetable — pick a day to view.",period:"Period",time:"Time",subject:"Subject",teacher:"Teacher",
+dayMon:"Monday",dayTue:"Tuesday",dayWed:"Wednesday",dayThu:"Thursday",dayFri:"Friday",
+subjMath:"Mathematics",subjEng:"English",subjSci:"Science",subjHist:"History",subjGeo:"Geography",subjComp:"Computer",subjArt:"Art",subjPE:"Physical Education",
+resultsTitle:"Exam Results",resultsSub:"Final term marksheet preview.",selectStudent:"Select student",marksheet:"Marksheet",
+fullMarks:"Full marks",obtained:"Obtained",grade:"Grade",total:"Total",average:"Average",gpa:"GPA",position:"Position in class",
+download:"Download marksheet",finalTerm:"Final term examination",remarks:"Remarks",remarkText:"Excellent progress. Keep it up!",
+noticesTitle:"Notice Board",noticesSub:"Announcements for students, parents and teachers.",addNotice:"Publish a notice",
+noticeTitlePh:"Notice title",noticeBodyPh:"Write the notice…",publish:"Publish notice",postedBy:"Posted by",office:"School office",
+noticeDone:"Notice published.",fillRequired:"Please fill in all required fields.",
+formTitle:"Add a new student",formSub:"The student will appear in the list immediately.",fullName:"Full name",classLabel:"Class",
+roll:"Roll number",guardianName:"Guardian name",phone:"Guardian phone",gender:"Gender",male:"Male",female:"Female",
+saveStudent:"Save student",cancel:"Cancel",studentAdded:"Student added successfully.",
+n1t:"Annual sports day on 28 December",n1b:"All students must report to the school field by 8:00 AM in sports uniform. Parents are warmly invited to attend.",
+n2t:"Final term results published",n2b:"Report cards are available from the school office and in the Results section. Please collect them within this week.",
+n3t:"Winter vacation notice",n3b:"The school will remain closed from 1 to 7 January for winter vacation. Classes resume on 8 January.",
+dec:"Dec",janShort:"Jan"},
+
+ar:{brandTag:"نظام إدارة المدارس",sample:"بيانات تجريبية",footer:"عرض SchoolPro — جميع الأسماء والرسوم والنتائج المعروضة بيانات تجريبية للعرض فقط.",
+navDash:"لوحة التحكم",navStudents:"الطلاب",navAttendance:"الحضور",navFees:"الرسوم",navRoutine:"الجدول الدراسي",navResults:"النتائج",navNotices:"لوحة الإعلانات",
+admin:"المسؤول",principal:"المدير",
+dashTitle:"لوحة التحكم",dashSub:"أكاديمية المستقبل المشرق · العام الدراسي 2026–27",
+totalStudents:"إجمالي الطلاب",teachers:"المعلمون",attendanceToday:"حضور اليوم",feesMonth:"رسوم هذا الشهر",
+vsLast:"+4.2٪ عن الفصل الماضي",teachersSub:"6 جدد هذا العام",presentOf:"حاضر",collectedPct:"تم تحصيل 82٪",
+weeklyAttendance:"الحضور الأسبوعي",todaysClasses:"حصص اليوم",recentNotices:"أحدث الإعلانات",feeSummary:"تحصيل الرسوم",
+collected:"المحصّل",due:"المستحق",viewAll:"عرض الكل",room:"غرفة",classWord:"الصف",
+studentsTitle:"الطلاب",studentsSub:"ابحث وصفِّ وأدر سجلات الطلاب.",searchPh:"ابحث بالاسم أو الرقم أو ولي الأمر…",
+allClasses:"كل الصفوف",addStudent:"إضافة طالب",colRoll:"الرقم",colName:"الطالب",colClass:"الصف",colGuardian:"ولي الأمر",colPhone:"الهاتف",colStatus:"الحالة",
+active:"نشط",noResults:"لا يوجد طلاب مطابقون لبحثك.",studentsCount:"طالبًا",
+attTitle:"الحضور",attSub:"سجّل حضور اليوم لأحد الصفوف.",selectClass:"اختر الصف",date:"التاريخ",
+present:"حاضر",absent:"غائب",late:"متأخر",markAll:"تعليم الكل حاضرًا",saveAtt:"حفظ الحضور",attSaved:"تم حفظ الحضور بنجاح.",
+attSummary:"حاضر من أصل",attSummary2:"طالبًا",
+feesTitle:"تحصيل الرسوم",feesSub:"حصّل الرسوم وأصدر إيصالًا فورًا.",student:"الطالب",feeType:"نوع الرسوم",
+tuition:"رسوم دراسية",admission:"رسوم قبول",examFee:"رسوم امتحان",transport:"رسوم نقل",amount:"المبلغ ($)",method:"طريقة الدفع",
+cash:"نقدًا",card:"بطاقة",bank:"تحويل بنكي",mobile:"دفع عبر الهاتف",collectFee:"تحصيل الرسوم وطباعة الإيصال",
+receipt:"إيصال رسوم",receiptNo:"رقم الإيصال",paidBy:"استُلم من",feeFor:"الرسوم",payMethod:"الطريقة",totalPaid:"إجمالي المدفوع",
+receiptEmpty:"املأ النموذج وحصّل رسومًا — سيظهر الإيصال هنا.",recentCollections:"أحدث التحصيلات",dueList:"رسوم مستحقة",dueAmount:"المستحق",
+month:"الشهر",feeDone:"تم تحصيل الرسوم وإصدار الإيصال.",jan:"يناير",feb:"فبراير",mar:"مارس",december:"ديسمبر",
+routineTitle:"الجدول الدراسي",routineSub:"الجدول الأسبوعي — اختر يومًا للعرض.",period:"الحصة",time:"الوقت",subject:"المادة",teacher:"المعلم",
+dayMon:"الاثنين",dayTue:"الثلاثاء",dayWed:"الأربعاء",dayThu:"الخميس",dayFri:"الجمعة",
+subjMath:"الرياضيات",subjEng:"الإنجليزية",subjSci:"العلوم",subjHist:"التاريخ",subjGeo:"الجغرافيا",subjComp:"الحاسوب",subjArt:"الفنون",subjPE:"التربية البدنية",
+resultsTitle:"نتائج الامتحانات",resultsSub:"معاينة كشف درجات الفصل النهائي.",selectStudent:"اختر الطالب",marksheet:"كشف الدرجات",
+fullMarks:"الدرجة الكاملة",obtained:"الدرجة المحققة",grade:"التقدير",total:"المجموع",average:"المعدل",gpa:"المعدل التراكمي",position:"الترتيب في الصف",
+download:"تنزيل كشف الدرجات",finalTerm:"امتحان الفصل النهائي",remarks:"ملاحظات",remarkText:"تقدم ممتاز. واصل العمل الرائع!",
+noticesTitle:"لوحة الإعلانات",noticesSub:"إعلانات للطلاب وأولياء الأمور والمعلمين.",addNotice:"نشر إعلان",
+noticeTitlePh:"عنوان الإعلان",noticeBodyPh:"اكتب الإعلان…",publish:"نشر الإعلان",postedBy:"نشره",office:"إدارة المدرسة",
+noticeDone:"تم نشر الإعلان.",fillRequired:"يرجى ملء جميع الحقول المطلوبة.",
+formTitle:"إضافة طالب جديد",formSub:"سيظهر الطالب في القائمة فورًا.",fullName:"الاسم الكامل",classLabel:"الصف",
+roll:"رقم الطالب",guardianName:"اسم ولي الأمر",phone:"هاتف ولي الأمر",gender:"الجنس",male:"ذكر",female:"أنثى",
+saveStudent:"حفظ الطالب",cancel:"إلغاء",studentAdded:"تمت إضافة الطالب بنجاح.",
+n1t:"اليوم الرياضي السنوي في 28 ديسمبر",n1b:"على جميع الطلاب الحضور إلى ملعب المدرسة قبل الساعة 8:00 صباحًا بالزي الرياضي. أولياء الأمور مدعوون بحرارة للحضور.",
+n2t:"نشر نتائج الفصل النهائي",n2b:"بطاقات التقارير متاحة في إدارة المدرسة وفي قسم النتائج. يرجى استلامها خلال هذا الأسبوع.",
+n3t:"إشعار إجازة الشتاء",n3b:"ستبقى المدرسة مغلقة من 1 إلى 7 يناير لإجازة الشتاء. تُستأنف الدراسة في 8 يناير.",
+dec:"ديسمبر",janShort:"يناير"},
+
+hi:{brandTag:"स्कूल प्रबंधन प्रणाली",sample:"नमूना डेटा",footer:"SchoolPro डेमो — दिखाए गए सभी नाम, शुल्क और परिणाम केवल प्रदर्शन के लिए नमूना डेटा हैं।",
+navDash:"डैशबोर्ड",navStudents:"छात्र",navAttendance:"उपस्थिति",navFees:"शुल्क",navRoutine:"कक्षा समय-सारणी",navResults:"परिणाम",navNotices:"सूचना पट्ट",
+admin:"प्रशासक",principal:"प्रधानाचार्य",
+dashTitle:"डैशबोर्ड",dashSub:"ब्राइट फ्यूचर अकादमी · शैक्षणिक वर्ष 2026–27",
+totalStudents:"कुल छात्र",teachers:"शिक्षक",attendanceToday:"आज की उपस्थिति",feesMonth:"इस माह का शुल्क",
+vsLast:"पिछली अवधि से +4.2%",teachersSub:"इस वर्ष 6 नए",presentOf:"उपस्थित",collectedPct:"82% वसूल हुआ",
+weeklyAttendance:"साप्ताहिक उपस्थिति",todaysClasses:"आज की कक्षाएँ",recentNotices:"हाल की सूचनाएँ",feeSummary:"शुल्क वसूली",
+collected:"वसूल",due:"बकाया",viewAll:"सभी देखें",room:"कक्ष",classWord:"कक्षा",
+studentsTitle:"छात्र",studentsSub:"छात्र रिकॉर्ड खोजें, छाँटें और प्रबंधित करें।",searchPh:"नाम, रोल या अभिभावक से खोजें…",
+allClasses:"सभी कक्षाएँ",addStudent:"छात्र जोड़ें",colRoll:"रोल",colName:"छात्र",colClass:"कक्षा",colGuardian:"अभिभावक",colPhone:"फ़ोन",colStatus:"स्थिति",
+active:"सक्रिय",noResults:"आपकी खोज से कोई छात्र मेल नहीं खाता।",studentsCount:"छात्र",
+attTitle:"उपस्थिति",attSub:"किसी कक्षा की आज की उपस्थिति दर्ज करें।",selectClass:"कक्षा चुनें",date:"तारीख़",
+present:"उपस्थित",absent:"अनुपस्थित",late:"देर से",markAll:"सभी को उपस्थित करें",saveAtt:"उपस्थिति सहेजें",attSaved:"उपस्थिति सफलतापूर्वक सहेजी गई।",
+attSummary:"उपस्थित, कुल",attSummary2:"छात्रों में से",
+feesTitle:"शुल्क वसूली",feesSub:"शुल्क वसूलें और तुरंत रसीद बनाएँ।",student:"छात्र",feeType:"शुल्क का प्रकार",
+tuition:"शिक्षण शुल्क",admission:"प्रवेश शुल्क",examFee:"परीक्षा शुल्क",transport:"परिवहन शुल्क",amount:"राशि ($)",method:"भुगतान विधि",
+cash:"नकद",card:"कार्ड",bank:"बैंक ट्रांसफ़र",mobile:"मोबाइल बैंकिंग",collectFee:"शुल्क लें और रसीद छापें",
+receipt:"शुल्क रसीद",receiptNo:"रसीद संख्या",paidBy:"प्राप्त किया",feeFor:"शुल्क",payMethod:"विधि",totalPaid:"कुल भुगतान",
+receiptEmpty:"फ़ॉर्म भरकर शुल्क वसूलें — रसीद यहाँ दिखेगी।",recentCollections:"हाल की वसूली",dueList:"बकाया शुल्क",dueAmount:"बकाया",
+month:"माह",feeDone:"शुल्क वसूल हुआ। रसीद बन गई।",jan:"जनवरी",feb:"फ़रवरी",mar:"मार्च",december:"दिसंबर",
+routineTitle:"कक्षा समय-सारणी",routineSub:"साप्ताहिक समय-सारणी — दिन चुनकर देखें।",period:"पीरियड",time:"समय",subject:"विषय",teacher:"शिक्षक",
+dayMon:"सोमवार",dayTue:"मंगलवार",dayWed:"बुधवार",dayThu:"गुरुवार",dayFri:"शुक्रवार",
+subjMath:"गणित",subjEng:"अंग्रेज़ी",subjSci:"विज्ञान",subjHist:"इतिहास",subjGeo:"भूगोल",subjComp:"कंप्यूटर",subjArt:"कला",subjPE:"शारीरिक शिक्षा",
+resultsTitle:"परीक्षा परिणाम",resultsSub:"अंतिम अवधि की अंकतालिका का पूर्वावलोकन।",selectStudent:"छात्र चुनें",marksheet:"अंकतालिका",
+fullMarks:"पूर्णांक",obtained:"प्राप्तांक",grade:"ग्रेड",total:"कुल",average:"औसत",gpa:"GPA",position:"कक्षा में स्थान",
+download:"अंकतालिका डाउनलोड करें",finalTerm:"अंतिम अवधि परीक्षा",remarks:"टिप्पणी",remarkText:"उत्कृष्ट प्रगति। ऐसे ही आगे बढ़ते रहें!",
+noticesTitle:"सूचना पट्ट",noticesSub:"छात्रों, अभिभावकों और शिक्षकों के लिए घोषणाएँ।",addNotice:"सूचना प्रकाशित करें",
+noticeTitlePh:"सूचना का शीर्षक",noticeBodyPh:"सूचना लिखें…",publish:"सूचना प्रकाशित करें",postedBy:"प्रकाशित किया",office:"स्कूल कार्यालय",
+noticeDone:"सूचना प्रकाशित हुई।",fillRequired:"कृपया सभी आवश्यक फ़ील्ड भरें।",
+formTitle:"नया छात्र जोड़ें",formSub:"छात्र तुरंत सूची में दिखेगा।",fullName:"पूरा नाम",classLabel:"कक्षा",
+roll:"रोल नंबर",guardianName:"अभिभावक का नाम",phone:"अभिभावक का फ़ोन",gender:"लिंग",male:"पुरुष",female:"महिला",
+saveStudent:"छात्र सहेजें",cancel:"रद्द करें",studentAdded:"छात्र सफलतापूर्वक जोड़ा गया।",
+n1t:"28 दिसंबर को वार्षिक खेल दिवस",n1b:"सभी छात्र सुबह 8:00 बजे खेल पोशाक में स्कूल मैदान में उपस्थित हों। अभिभावक सादर आमंत्रित हैं।",
+n2t:"अंतिम अवधि के परिणाम प्रकाशित",n2b:"रिपोर्ट कार्ड स्कूल कार्यालय और परिणाम अनुभाग में उपलब्ध हैं। कृपया इस सप्ताह ले लें।",
+n3t:"शीतकालीन अवकाश सूचना",n3b:"शीतकालीन अवकाश के लिए स्कूल 1 से 7 जनवरी तक बंद रहेगा। कक्षाएँ 8 जनवरी से शुरू होंगी।",
+dec:"दिसं",janShort:"जन"},
+
+ur:{brandTag:"اسکول مینجمنٹ سسٹم",sample:"نمونہ ڈیٹا",footer:"SchoolPro ڈیمو — دکھائے گئے تمام نام، فیسیں اور نتائج صرف نمائش کے لیے نمونہ ڈیٹا ہیں۔",
+navDash:"ڈیش بورڈ",navStudents:"طلبہ",navAttendance:"حاضری",navFees:"فیس",navRoutine:"کلاس کا شیڈول",navResults:"نتائج",navNotices:"نوٹس بورڈ",
+admin:"ایڈمن",principal:"پرنسپل",
+dashTitle:"ڈیش بورڈ",dashSub:"برائٹ فیوچر اکیڈمی · تعلیمی سال 2026–27",
+totalStudents:"کل طلبہ",teachers:"اساتذہ",attendanceToday:"آج کی حاضری",feesMonth:"اس مہینے کی فیس",
+vsLast:"پچھلی مدت سے +4.2٪",teachersSub:"اس سال 6 نئے",presentOf:"حاضر",collectedPct:"82٪ وصول ہوئی",
+weeklyAttendance:"ہفتہ وار حاضری",todaysClasses:"آج کی کلاسیں",recentNotices:"حالیہ نوٹس",feeSummary:"فیس وصولی",
+collected:"وصول شدہ",due:"واجب الادا",viewAll:"سب دیکھیں",room:"کمرہ",classWord:"کلاس",
+studentsTitle:"طلبہ",studentsSub:"طلبہ کے ریکارڈ تلاش کریں، چھانٹیں اور منظم کریں۔",searchPh:"نام، رول یا سرپرست سے تلاش کریں…",
+allClasses:"تمام کلاسیں",addStudent:"طالب علم شامل کریں",colRoll:"رول",colName:"طالب علم",colClass:"کلاس",colGuardian:"سرپرست",colPhone:"فون",colStatus:"حیثیت",
+active:"فعال",noResults:"آپ کی تلاش سے کوئی طالب علم میل نہیں کھاتا۔",studentsCount:"طلبہ",
+attTitle:"حاضری",attSub:"کسی کلاس کی آج کی حاضری درج کریں۔",selectClass:"کلاس منتخب کریں",date:"تاریخ",
+present:"حاضر",absent:"غائب",late:"تاخیر سے",markAll:"سب کو حاضر کریں",saveAtt:"حاضری محفوظ کریں",attSaved:"حاضری کامیابی سے محفوظ ہو گئی۔",
+attSummary:"حاضر، کل",attSummary2:"طلبہ میں سے",
+feesTitle:"فیس وصولی",feesSub:"فیس وصول کریں اور فوراً رسید بنائیں۔",student:"طالب علم",feeType:"فیس کی قسم",
+tuition:"ٹیوشن فیس",admission:"داخلہ فیس",examFee:"امتحان فیس",transport:"نقل و حمل فیس",amount:"رقم ($)",method:"ادائیگی کا طریقہ",
+cash:"نقد",card:"کارڈ",bank:"بینک ٹرانسفر",mobile:"موبائل بینکنگ",collectFee:"فیس وصول کریں اور رسید چھاپیں",
+receipt:"فیس کی رسید",receiptNo:"رسید نمبر",paidBy:"وصول کیا از",feeFor:"فیس",payMethod:"طریقہ",totalPaid:"کل ادائیگی",
+receiptEmpty:"فارم بھر کر فیس وصول کریں — رسید یہاں نظر آئے گی۔",recentCollections:"حالیہ وصولیاں",dueList:"واجب الادا فیس",dueAmount:"واجب",
+month:"مہینہ",feeDone:"فیس وصول ہو گئی۔ رسید بن گئی۔",jan:"جنوری",feb:"فروری",mar:"مارچ",december:"دسمبر",
+routineTitle:"کلاس کا شیڈول",routineSub:"ہفتہ وار شیڈول — دن منتخب کر کے دیکھیں۔",period:"پیریڈ",time:"وقت",subject:"مضمون",teacher:"استاد",
+dayMon:"پیر",dayTue:"منگل",dayWed:"بدھ",dayThu:"جمعرات",dayFri:"جمعہ",
+subjMath:"ریاضی",subjEng:"انگریزی",subjSci:"سائنس",subjHist:"تاریخ",subjGeo:"جغرافیہ",subjComp:"کمپیوٹر",subjArt:"فن",subjPE:"جسمانی تعلیم",
+resultsTitle:"امتحانی نتائج",resultsSub:"حتمی مدت کی مارک شیٹ کا پیش نظارہ۔",selectStudent:"طالب علم منتخب کریں",marksheet:"مارک شیٹ",
+fullMarks:"کل نمبر",obtained:"حاصل کردہ",grade:"گریڈ",total:"مجموعہ",average:"اوسط",gpa:"GPA",position:"کلاس میں پوزیشن",
+download:"مارک شیٹ ڈاؤن لوڈ کریں",finalTerm:"حتمی مدت کا امتحان",remarks:"تبصرہ",remarkText:"شاندار پیش رفت۔ اسی طرح جاری رکھیں!",
+noticesTitle:"نوٹس بورڈ",noticesSub:"طلبہ، والدین اور اساتذہ کے لیے اعلانات۔",addNotice:"نوٹس شائع کریں",
+noticeTitlePh:"نوٹس کا عنوان",noticeBodyPh:"نوٹس لکھیں…",publish:"نوٹس شائع کریں",postedBy:"شائع کیا",office:"اسکول دفتر",
+noticeDone:"نوٹس شائع ہو گیا۔",fillRequired:"براہ کرم تمام ضروری خانے پُر کریں۔",
+formTitle:"نیا طالب علم شامل کریں",formSub:"طالب علم فوراً فہرست میں نظر آئے گا۔",fullName:"پورا نام",classLabel:"کلاس",
+roll:"رول نمبر",guardianName:"سرپرست کا نام",phone:"سرپرست کا فون",gender:"جنس",male:"مرد",female:"خاتون",
+saveStudent:"طالب علم محفوظ کریں",cancel:"منسوخ کریں",studentAdded:"طالب علم کامیابی سے شامل ہو گیا۔",
+n1t:"28 دسمبر کو سالانہ کھیلوں کا دن",n1b:"تمام طلبہ صبح 8:00 بجے کھیلوں کے لباس میں اسکول کے میدان میں حاضر ہوں۔ والدین کو پرتپاک دعوت ہے۔",
+n2t:"حتمی مدت کے نتائج شائع ہو گئے",n2b:"رپورٹ کارڈ اسکول دفتر اور نتائج کے حصے میں دستیاب ہیں۔ براہ کرم اسی ہفتے وصول کر لیں۔",
+n3t:"موسم سرما کی تعطیلات کا نوٹس",n3b:"موسم سرما کی تعطیلات کے لیے اسکول 1 سے 7 جنوری تک بند رہے گا۔ کلاسیں 8 جنوری سے شروع ہوں گی۔",
+dec:"دسمبر",janShort:"جنوری"},
+
+fr:{brandTag:"Système de gestion scolaire",sample:"Données d'exemple",footer:"Démo SchoolPro — tous les noms, frais et résultats affichés sont des données d'exemple à titre de démonstration.",
+navDash:"Tableau de bord",navStudents:"Élèves",navAttendance:"Présence",navFees:"Frais",navRoutine:"Emploi du temps",navResults:"Résultats",navNotices:"Tableau d'affichage",
+admin:"Admin",principal:"Directeur",
+dashTitle:"Tableau de bord",dashSub:"Académie Bright Future · Année scolaire 2026–27",
+totalStudents:"Total des élèves",teachers:"Enseignants",attendanceToday:"Présence du jour",feesMonth:"Frais ce mois-ci",
+vsLast:"+4,2 % vs trimestre dernier",teachersSub:"6 nouveaux cette année",presentOf:"présents",collectedPct:"82 % collectés",
+weeklyAttendance:"Présence hebdomadaire",todaysClasses:"Cours d'aujourd'hui",recentNotices:"Annonces récentes",feeSummary:"Collecte des frais",
+collected:"Collectés",due:"En attente",viewAll:"Tout voir",room:"Salle",classWord:"Classe",
+studentsTitle:"Élèves",studentsSub:"Recherchez, filtrez et gérez les dossiers des élèves.",searchPh:"Rechercher par nom, numéro ou tuteur…",
+allClasses:"Toutes les classes",addStudent:"Ajouter un élève",colRoll:"N°",colName:"Élève",colClass:"Classe",colGuardian:"Tuteur",colPhone:"Téléphone",colStatus:"Statut",
+active:"Actif",noResults:"Aucun élève ne correspond à votre recherche.",studentsCount:"élèves",
+attTitle:"Présence",attSub:"Marquez la présence du jour pour une classe.",selectClass:"Choisir la classe",date:"Date",
+present:"Présent",absent:"Absent",late:"En retard",markAll:"Tous présents",saveAtt:"Enregistrer la présence",attSaved:"Présence enregistrée avec succès.",
+attSummary:"présents sur",attSummary2:"élèves",
+feesTitle:"Collecte des frais",feesSub:"Collectez les frais et générez un reçu instantanément.",student:"Élève",feeType:"Type de frais",
+tuition:"Frais de scolarité",admission:"Frais d'admission",examFee:"Frais d'examen",transport:"Frais de transport",amount:"Montant ($)",method:"Mode de paiement",
+cash:"Espèces",card:"Carte",bank:"Virement bancaire",mobile:"Paiement mobile",collectFee:"Collecter et imprimer le reçu",
+receipt:"Reçu de frais",receiptNo:"N° de reçu",paidBy:"Reçu de",feeFor:"Frais",payMethod:"Mode",totalPaid:"Total payé",
+receiptEmpty:"Remplissez le formulaire et collectez un frais — le reçu apparaîtra ici.",recentCollections:"Collectes récentes",dueList:"Frais en attente",dueAmount:"Dû",
+month:"Mois",feeDone:"Frais collectés. Reçu généré.",jan:"Janvier",feb:"Février",mar:"Mars",december:"Décembre",
+routineTitle:"Emploi du temps",routineSub:"Emploi du temps hebdomadaire — choisissez un jour.",period:"Période",time:"Heure",subject:"Matière",teacher:"Enseignant",
+dayMon:"Lundi",dayTue:"Mardi",dayWed:"Mercredi",dayThu:"Jeudi",dayFri:"Vendredi",
+subjMath:"Mathématiques",subjEng:"Anglais",subjSci:"Sciences",subjHist:"Histoire",subjGeo:"Géographie",subjComp:"Informatique",subjArt:"Arts",subjPE:"Éducation physique",
+resultsTitle:"Résultats d'examen",resultsSub:"Aperçu du relevé de notes du trimestre final.",selectStudent:"Choisir un élève",marksheet:"Relevé de notes",
+fullMarks:"Note maximale",obtained:"Obtenue",grade:"Mention",total:"Total",average:"Moyenne",gpa:"GPA",position:"Rang dans la classe",
+download:"Télécharger le relevé",finalTerm:"Examen du trimestre final",remarks:"Remarques",remarkText:"Excellents progrès. Continuez ainsi !",
+noticesTitle:"Tableau d'affichage",noticesSub:"Annonces pour les élèves, parents et enseignants.",addNotice:"Publier une annonce",
+noticeTitlePh:"Titre de l'annonce",noticeBodyPh:"Écrivez l'annonce…",publish:"Publier l'annonce",postedBy:"Publié par",office:"Bureau de l'école",
+noticeDone:"Annonce publiée.",fillRequired:"Veuillez remplir tous les champs requis.",
+formTitle:"Ajouter un nouvel élève",formSub:"L'élève apparaîtra immédiatement dans la liste.",fullName:"Nom complet",classLabel:"Classe",
+roll:"Numéro d'élève",guardianName:"Nom du tuteur",phone:"Téléphone du tuteur",gender:"Sexe",male:"Masculin",female:"Féminin",
+saveStudent:"Enregistrer l'élève",cancel:"Annuler",studentAdded:"Élève ajouté avec succès.",
+n1t:"Journée sportive annuelle le 28 décembre",n1b:"Tous les élèves doivent se présenter au terrain de l'école à 8 h 00 en tenue de sport. Les parents sont chaleureusement invités.",
+n2t:"Résultats du trimestre final publiés",n2b:"Les bulletins sont disponibles au bureau de l'école et dans la section Résultats. Veuillez les récupérer cette semaine.",
+n3t:"Avis de vacances d'hiver",n3b:"L'école sera fermée du 1er au 7 janvier pour les vacances d'hiver. Les cours reprennent le 8 janvier.",
+dec:"déc.",janShort:"janv."},
+
+bn:{brandTag:"স্কুল ম্যানেজমেন্ট সিস্টেম",sample:"নমুনা ডেটা",footer:"SchoolPro ডেমো — দেখানো সব নাম, ফি ও রেজাল্ট শুধু প্রদর্শনের জন্য নমুনা ডেটা।",
+navDash:"ড্যাশবোর্ড",navStudents:"ছাত্রছাত্রী",navAttendance:"হাজিরা",navFees:"ফি",navRoutine:"ক্লাস রুটিন",navResults:"রেজাল্ট",navNotices:"নোটিশ বোর্ড",
+admin:"অ্যাডমিন",principal:"প্রধান শিক্ষক",
+dashTitle:"ড্যাশবোর্ড",dashSub:"ব্রাইট ফিউচার একাডেমি · শিক্ষাবর্ষ ২০২৬–২৭",
+totalStudents:"মোট ছাত্রছাত্রী",teachers:"শিক্ষক",attendanceToday:"আজকের হাজিরা",feesMonth:"এই মাসের ফি",
+vsLast:"গত টার্মের চেয়ে +৪.২%",teachersSub:"এ বছর ৬ জন নতুন",presentOf:"উপস্থিত",collectedPct:"৮২% আদায় হয়েছে",
+weeklyAttendance:"সাপ্তাহিক হাজিরা",todaysClasses:"আজকের ক্লাস",recentNotices:"সাম্প্রতিক নোটিশ",feeSummary:"ফি আদায়",
+collected:"আদায়",due:"বকেয়া",viewAll:"সব দেখুন",room:"কক্ষ",classWord:"শ্রেণি",
+studentsTitle:"ছাত্রছাত্রী",studentsSub:"ছাত্রছাত্রীর তথ্য খুঁজুন, ছাঁকুন ও পরিচালনা করুন।",searchPh:"নাম, রোল বা অভিভাবক দিয়ে খুঁজুন…",
+allClasses:"সব শ্রেণি",addStudent:"ছাত্র যোগ করুন",colRoll:"রোল",colName:"ছাত্রছাত্রী",colClass:"শ্রেণি",colGuardian:"অভিভাবক",colPhone:"ফোন",colStatus:"অবস্থা",
+active:"সক্রিয়",noResults:"আপনার খোঁজের সঙ্গে কোনো ছাত্র মেলেনি।",studentsCount:"জন ছাত্রছাত্রী",
+attTitle:"হাজিরা",attSub:"একটি শ্রেণির আজকের হাজিরা দিন।",selectClass:"শ্রেণি বাছুন",date:"তারিখ",
+present:"উপস্থিত",absent:"অনুপস্থিত",late:"দেরি",markAll:"সবাইকে উপস্থিত করুন",saveAtt:"হাজিরা সংরক্ষণ করুন",attSaved:"হাজিরা সফলভাবে সংরক্ষিত হয়েছে।",
+attSummary:"জন উপস্থিত, মোট",attSummary2:"জনের মধ্যে",
+feesTitle:"ফি আদায়",feesSub:"ফি নিন এবং সঙ্গে সঙ্গে রসিদ তৈরি করুন।",student:"ছাত্রছাত্রী",feeType:"ফির ধরন",
+tuition:"টিউশন ফি",admission:"ভর্তি ফি",examFee:"পরীক্ষার ফি",transport:"পরিবহন ফি",amount:"পরিমাণ ($)",method:"পেমেন্টের মাধ্যম",
+cash:"নগদ",card:"কার্ড",bank:"ব্যাংক ট্রান্সফার",mobile:"মোবাইল ব্যাংকিং",collectFee:"ফি নিন ও রসিদ ছাপুন",
+receipt:"ফির রসিদ",receiptNo:"রসিদ নং",paidBy:"যার কাছ থেকে পাওয়া",feeFor:"ফি",payMethod:"মাধ্যম",totalPaid:"মোট পরিশোধ",
+receiptEmpty:"ফর্মটি পূরণ করে ফি নিন — রসিদ এখানে দেখা যাবে।",recentCollections:"সাম্প্রতিক আদায়",dueList:"বকেয়া ফি",dueAmount:"বকেয়া",
+month:"মাস",feeDone:"ফি আদায় হয়েছে। রসিদ তৈরি হয়েছে।",jan:"জানুয়ারি",feb:"ফেব্রুয়ারি",mar:"মার্চ",december:"ডিসেম্বর",
+routineTitle:"ক্লাস রুটিন",routineSub:"সাপ্তাহিক রুটিন — দিন বেছে দেখুন।",period:"পিরিয়ড",time:"সময়",subject:"বিষয়",teacher:"শিক্ষক",
+dayMon:"সোমবার",dayTue:"মঙ্গলবার",dayWed:"বুধবার",dayThu:"বৃহস্পতিবার",dayFri:"শুক্রবার",
+subjMath:"গণিত",subjEng:"ইংরেজি",subjSci:"বিজ্ঞান",subjHist:"ইতিহাস",subjGeo:"ভূগোল",subjComp:"কম্পিউটার",subjArt:"চারুকলা",subjPE:"শারীরিক শিক্ষা",
+resultsTitle:"পরীক্ষার রেজাল্ট",resultsSub:"চূড়ান্ত টার্মের মার্কশিটের প্রিভিউ।",selectStudent:"ছাত্র বাছুন",marksheet:"মার্কশিট",
+fullMarks:"পূর্ণমান",obtained:"প্রাপ্ত নম্বর",grade:"গ্রেড",total:"মোট",average:"গড়",gpa:"জিপিএ",position:"শ্রেণিতে অবস্থান",
+download:"মার্কশিট ডাউনলোড করুন",finalTerm:"চূড়ান্ত টার্ম পরীক্ষা",remarks:"মন্তব্য",remarkText:"চমৎকার অগ্রগতি। এভাবেই এগিয়ে যাও!",
+noticesTitle:"নোটিশ বোর্ড",noticesSub:"ছাত্রছাত্রী, অভিভাবক ও শিক্ষকদের জন্য ঘোষণা।",addNotice:"নোটিশ প্রকাশ করুন",
+noticeTitlePh:"নোটিশের শিরোনাম",noticeBodyPh:"নোটিশ লিখুন…",publish:"নোটিশ প্রকাশ করুন",postedBy:"প্রকাশ করেছেন",office:"স্কুল অফিস",
+noticeDone:"নোটিশ প্রকাশিত হয়েছে।",fillRequired:"অনুগ্রহ করে সব প্রয়োজনীয় ঘর পূরণ করুন।",
+formTitle:"নতুন ছাত্র যোগ করুন",formSub:"ছাত্রটি সঙ্গে সঙ্গে তালিকায় দেখা যাবে।",fullName:"পুরো নাম",classLabel:"শ্রেণি",
+roll:"রোল নম্বর",guardianName:"অভিভাবকের নাম",phone:"অভিভাবকের ফোন",gender:"লিঙ্গ",male:"ছেলে",female:"মেয়ে",
+saveStudent:"ছাত্র সংরক্ষণ করুন",cancel:"বাতিল",studentAdded:"ছাত্র সফলভাবে যোগ হয়েছে।",
+n1t:"২৮ ডিসেম্বর বার্ষিক ক্রীড়া দিবস",n1b:"সব ছাত্রছাত্রীকে সকাল ৮টার মধ্যে খেলার পোশাকে স্কুল মাঠে উপস্থিত থাকতে হবে। অভিভাবকদের সাদর আমন্ত্রণ জানানো হচ্ছে।",
+n2t:"চূড়ান্ত টার্মের রেজাল্ট প্রকাশিত",n2b:"রিপোর্ট কার্ড স্কুল অফিসে ও রেজাল্ট অংশে পাওয়া যাচ্ছে। অনুগ্রহ করে এই সপ্তাহেই সংগ্রহ করুন।",
+n3t:"শীতকালীন ছুটির নোটিশ",n3b:"শীতকালীন ছুটির জন্য ১ থেকে ৭ জানুয়ারি স্কুল বন্ধ থাকবে। ৮ জানুয়ারি থেকে ক্লাস শুরু হবে।",
+dec:"ডিসে",janShort:"জানু"}
+};
+
+/* ============ Sample data ============ */
+var students=[
+ {id:1,name:"Ayesha Rahman",cls:"8-A",roll:1,guardian:"Mahmud Rahman",phone:"+880 1712-000001",due:0,marks:[92,88,95,84,90,96]},
+ {id:2,name:"Arjun Sharma",cls:"8-A",roll:2,guardian:"Rajesh Sharma",phone:"+91 98110 00002",due:45,marks:[85,79,88,76,82,90]},
+ {id:3,name:"Fatima Al-Sayed",cls:"8-A",roll:3,guardian:"Omar Al-Sayed",phone:"+971 50 000 0003",due:0,marks:[96,94,92,90,93,98]},
+ {id:4,name:"Lucas Martin",cls:"8-A",roll:4,guardian:"Pierre Martin",phone:"+33 6 00 00 00 04",due:60,marks:[78,85,74,88,80,76]},
+ {id:5,name:"Priya Nair",cls:"8-B",roll:1,guardian:"Anil Nair",phone:"+91 98470 00005",due:0,marks:[90,91,89,85,87,94]},
+ {id:6,name:"Yusuf Ahmed",cls:"8-B",roll:2,guardian:"Karim Ahmed",phone:"+880 1812-000006",due:45,marks:[72,68,75,70,66,80]},
+ {id:7,name:"Sara Khan",cls:"9-A",roll:1,guardian:"Imran Khan",phone:"+92 300 0000007",due:0,marks:[94,90,96,88,92,95]},
+ {id:8,name:"Rohan Das",cls:"9-A",roll:2,guardian:"Sujit Das",phone:"+880 1912-000008",due:30,marks:[81,77,84,79,75,86]},
+ {id:9,name:"Marie Dupont",cls:"9-A",roll:3,guardian:"Jean Dupont",phone:"+33 6 00 00 00 09",due:0,marks:[88,93,86,91,89,84]},
+ {id:10,name:"Bilal Hussain",cls:"9-B",roll:1,guardian:"Tariq Hussain",phone:"+92 321 0000010",due:75,marks:[69,74,71,65,73,78]},
+ {id:11,name:"Ananya Roy",cls:"10-A",roll:1,guardian:"Debashis Roy",phone:"+91 98301 00011",due:0,marks:[97,95,98,93,96,99]},
+ {id:12,name:"Omar Farouk",cls:"10-A",roll:2,guardian:"Hassan Farouk",phone:"+20 100 000 0012",due:50,marks:[83,80,79,85,81,88]}
+];
+var classes=["8-A","8-B","9-A","9-B","10-A"];
+var attendance={}; students.forEach(function(s){attendance[s.id]="p";});
+attendance[6]="a"; attendance[10]="l";
+var collections=[
+ {name:"Ayesha Rahman",type:"tuition",month:"december",amount:120,method:"card"},
+ {name:"Sara Khan",type:"tuition",month:"december",amount:120,method:"mobile"},
+ {name:"Ananya Roy",type:"examFee",month:"december",amount:35,method:"cash"}
+];
+var notices=[
+ {day:"28",mon:"dec",t:"n1t",b:"n1b",by:"principal"},
+ {day:"18",mon:"dec",t:"n2t",b:"n2b",by:"office"},
+ {day:"01",mon:"janShort",t:"n3t",b:"n3b",by:"principal"}
+];
+var routine={
+ dayMon:[["subjMath","Ms. Carter","8:00–8:45","201"],["subjEng","Mr. Lewis","8:50–9:35","201"],["subjSci","Dr. Patel","9:40–10:25","Lab 1"],["subjHist","Ms. Nguyen","10:45–11:30","201"],["subjComp","Mr. Osei","11:35–12:20","IT 2"]],
+ dayTue:[["subjEng","Mr. Lewis","8:00–8:45","201"],["subjMath","Ms. Carter","8:50–9:35","201"],["subjGeo","Mrs. Brooks","9:40–10:25","203"],["subjArt","Ms. Moreau","10:45–11:30","Art 1"],["subjPE","Coach Reed","11:35–12:20","Field"]],
+ dayWed:[["subjSci","Dr. Patel","8:00–8:45","Lab 1"],["subjMath","Ms. Carter","8:50–9:35","201"],["subjEng","Mr. Lewis","9:40–10:25","201"],["subjComp","Mr. Osei","10:45–11:30","IT 2"],["subjHist","Ms. Nguyen","11:35–12:20","201"]],
+ dayThu:[["subjMath","Ms. Carter","8:00–8:45","201"],["subjGeo","Mrs. Brooks","8:50–9:35","203"],["subjSci","Dr. Patel","9:40–10:25","Lab 1"],["subjEng","Mr. Lewis","10:45–11:30","201"],["subjArt","Ms. Moreau","11:35–12:20","Art 1"]],
+ dayFri:[["subjEng","Mr. Lewis","8:00–8:45","201"],["subjComp","Mr. Osei","8:50–9:35","IT 2"],["subjMath","Ms. Carter","9:40–10:25","201"],["subjPE","Coach Reed","10:45–11:30","Field"],["subjSci","Dr. Patel","11:35–12:20","Lab 1"]]
+};
+var subjects=["subjMath","subjEng","subjSci","subjHist","subjGeo","subjComp"];
+
+/* ============ State & helpers ============ */
+var lang="en", view="dash", attClass="8-A", routineDay="dayMon", resultId=1, receipt=null, nextId=13, receiptSeq=1042;
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function initials(n){return n.split(" ").map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();}
+var hues=["#0b6e5d","#0a4f63","#7a4fa3","#b35c1e","#2456a6","#a63d63"];
+function avatar(s){return '<span class="avatar" style="background:'+hues[s.id%hues.length]+'">'+initials(s.name)+'</span>';}
+function money(n){return "$"+Number(n).toLocaleString("en-US");}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(el._h);el._h=setTimeout(function(){el.classList.remove("show");},2800);}
+function attPct(){var p=students.filter(function(s){return attendance[s.id]!=="a";}).length;
+  return Math.round(p/students.length*100);}
+function grade(m){return m>=90?"A+":m>=80?"A":m>=70?"B":m>=60?"C":"D";}
+
+var ICONS={
+ dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6"/></svg>',
+ attendance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4.5"/></svg>',
+ fees:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>',
+ routine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+ results:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9.5 13h5M9.5 17h5"/></svg>',
+ notices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13.5V18a2 2 0 0 0 4 0v-3.2"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>'
+};
+var NAV=[["dash","navDash"],["students","navStudents"],["attendance","navAttendance"],["fees","navFees"],
+         ["routine","navRoutine"],["results","navResults"],["notices","navNotices"]];
+
+function vhead(title,sub,extra){
+  return '<div class="vhead"><div><h2>'+t(title)+'</h2><p>'+t(sub)+'</p></div>'+(extra||"")+'</div>';
+}
+function noticeRow(n){
+  return '<div class="row notice"><div class="ndate"><b>'+n.day+'</b><span>'+t(n.mon)+'</span></div>'+
+   '<div class="grow"><h4>'+esc(n.custom?n.title:t(n.t))+'</h4><p>'+esc(n.custom?n.body:t(n.b))+'</p>'+
+   '<small>'+t("postedBy")+': '+t(n.by)+'</small></div></div>';
+}
+
+/* ============ Views ============ */
+function viewDash(){
+  var days=["dayMon","dayTue","dayWed","dayThu","dayFri"], pcts=[94,96,92,95,attPct()];
+  var bars=days.map(function(d,i){
+    return '<div class="bar'+(i===4?" today":"")+'"><b>'+pcts[i]+'%</b><i style="height:'+(pcts[i]*1.15)+'px"></i><span>'+t(d).slice(0,3)+'</span></div>';
+  }).join("");
+  var today=routine.dayFri.slice(0,4).map(function(r){
+    return '<div class="row"><span class="time">'+r[2]+'</span><div class="grow"><b>'+t(r[0])+'</b><span>'+r[1]+' · '+t("classWord")+' 8-A</span></div><span class="pill">'+t("room")+' '+r[3]+'</span></div>';
+  }).join("");
+  var circ=2*Math.PI*44, filled=circ*0.82;
+  return vhead("dashTitle","dashSub")+
+  '<div class="grid stats">'+
+    stat("students","1,248","totalStudents","vsLast")+
+    stat("students","48","teachers","teachersSub")+
+    stat("attendance",attPct()+"%","attendanceToday",null,students.filter(function(s){return attendance[s.id]!=="a";}).length+" / "+students.length+" "+t("presentOf"))+
+    stat("fees","$38,450","feesMonth","collectedPct")+
+  '</div>'+
+  '<div class="grid cols2"><section class="card"><h3>'+t("weeklyAttendance")+'</h3><div class="bars">'+bars+'</div></section>'+
+  '<section class="card"><h3>'+t("feeSummary")+'</h3><div class="donutwrap">'+
+    '<svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="82%">'+
+    '<circle cx="56" cy="56" r="44" fill="none" stroke="var(--line)" stroke-width="13"/>'+
+    '<circle cx="56" cy="56" r="44" fill="none" stroke="var(--brand)" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+filled+' '+circ+'" transform="rotate(-90 56 56)"/>'+
+    '<text x="56" y="62" text-anchor="middle" font-size="21" font-weight="800" fill="var(--ink)">82%</text></svg>'+
+    '<div class="legend"><div><span class="dot" style="background:var(--brand)"></span>'+t("collected")+' · <b>$38,450</b></div>'+
+    '<div><span class="dot" style="background:var(--line)"></span>'+t("due")+' · <b>$8,430</b></div></div></div></section></div>'+
+  '<div class="grid colsEq"><section class="card"><h3>'+t("todaysClasses")+'</h3>'+today+'</section>'+
+  '<section class="card"><h3>'+t("recentNotices")+'</h3>'+notices.slice(0,2).map(noticeRow).join("")+
+  '<button class="btn" data-go="notices" style="margin-top:14px">'+t("viewAll")+'</button></section></div>';
+}
+function stat(icon,val,label,subKey,subText){
+  return '<section class="card stat"><div class="ic">'+ICONS[icon]+'</div><b>'+val+'</b><span>'+t(label)+'</span><small>'+(subText||t(subKey))+'</small></section>';
+}
+
+function viewStudents(){
+  var opts='<option value="">'+t("allClasses")+'</option>'+classes.map(function(c){
+    return '<option value="'+c+'">'+t("classWord")+' '+c+'</option>';}).join("");
+  return vhead("studentsTitle","studentsSub",
+    '<button class="btn primary" id="addBtn">'+ICONS.plus+t("addStudent")+'</button>')+
+  '<div class="toolbar"><div class="search"><input id="q" type="search" placeholder="'+t("searchPh")+'" aria-label="'+t("searchPh")+'"></div>'+
+  '<select id="clsFilter" style="flex:0 1 190px" aria-label="'+t("allClasses")+'">'+opts+'</select></div>'+
+  '<section class="card" style="padding:6px 18px"><div id="stuTable"></div></section>'+
+  '<div id="addFormWrap"></div>';
+}
+function studentRows(){
+  var q=(document.getElementById("q").value||"").toLowerCase();
+  var cf=document.getElementById("clsFilter").value;
+  var list=students.filter(function(s){
+    return (!cf||s.cls===cf)&&(!q||(s.name+" "+s.roll+" "+s.guardian).toLowerCase().indexOf(q)>-1);});
+  if(!list.length) return '<p class="empty">'+t("noResults")+'</p>';
+  return '<table><thead><tr><th>'+t("colRoll")+'</th><th>'+t("colName")+'</th><th>'+t("colClass")+'</th>'+
+   '<th class="hideM">'+t("colGuardian")+'</th><th class="hideM">'+t("colPhone")+'</th><th>'+t("colStatus")+'</th></tr></thead><tbody>'+
+   list.map(function(s){
+     return '<tr><td><b>'+s.roll+'</b></td><td><div class="stu">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><span>'+t("classWord")+' '+s.cls+'</span></div></div></td>'+
+     '<td>'+s.cls+'</td><td class="hideM">'+esc(s.guardian)+'</td><td class="hideM" dir="ltr">'+esc(s.phone)+'</td>'+
+     '<td><span class="pill">'+t("active")+'</span></td></tr>';}).join("")+
+   '</tbody></table><p style="color:var(--muted);font-size:.85rem;font-weight:700">'+list.length+' '+t("studentsCount")+'</p>';
+}
+function addForm(){
+  var opts=classes.map(function(c){return '<option value="'+c+'">'+t("classWord")+' '+c+'</option>';}).join("");
+  return '<section class="card" style="margin-top:14px"><h3>'+t("formTitle")+'</h3><p style="color:var(--muted);margin:-8px 0 16px;font-size:.9rem">'+t("formSub")+'</p>'+
+  '<form id="stuForm"><div class="formgrid">'+
+   field("fullName",'<input name="name" required autocomplete="off">')+
+   field("classLabel",'<select name="cls">'+opts+'</select>')+
+   field("roll",'<input name="roll" type="number" min="1" required>')+
+   field("gender",'<select name="gender"><option>'+t("female")+'</option><option>'+t("male")+'</option></select>')+
+   field("guardianName",'<input name="guardian" required autocomplete="off">')+
+   field("phone",'<input name="phone" type="tel" required autocomplete="off">')+
+  '</div><div class="formfoot"><button class="btn primary" type="submit">'+t("saveStudent")+'</button>'+
+  '<button class="btn" type="button" id="cancelAdd">'+t("cancel")+'</button></div></form></section>';
+}
+function field(labelKey,input){
+  return '<div class="field"><label>'+t(labelKey)+'</label>'+input+'</div>';
+}
+
+function viewAttendance(){
+  var opts=classes.map(function(c){return '<option value="'+c+'"'+(c===attClass?" selected":"")+'>'+t("classWord")+' '+c+'</option>';}).join("");
+  var today=new Date().toISOString().slice(0,10);
+  return vhead("attTitle","attSub")+
+  '<div class="toolbar"><select id="attCls" style="flex:1 1 180px" aria-label="'+t("selectClass")+'">'+opts+'</select>'+
+  '<input id="attDate" type="date" value="'+today+'" style="flex:1 1 180px;min-height:46px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)" aria-label="'+t("date")+'">'+
+  '<button class="btn" id="markAll">'+t("markAll")+'</button></div>'+
+  '<section class="card" style="padding:6px 18px"><div id="attList"></div><div class="sumline" id="attSum"></div>'+
+  '<div class="formfoot"><button class="btn primary" id="saveAtt">'+t("saveAtt")+'</button></div></section>';
+}
+function attRows(){
+  var list=students.filter(function(s){return s.cls===attClass;});
+  var html=list.map(function(s){
+    var st=attendance[s.id];
+    function segBtn(v,label){return '<button type="button" data-att="'+s.id+':'+v+'" class="'+(st===v?"on-"+v:"")+'" aria-pressed="'+(st===v)+'">'+t(label)+'</button>';}
+    return '<div class="row"><div class="stu grow">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><span>'+t("colRoll")+' '+s.roll+'</span></div></div>'+
+      '<div class="seg">'+segBtn("p","present")+segBtn("a","absent")+segBtn("l","late")+'</div></div>';
+  }).join("");
+  var p=list.filter(function(s){return attendance[s.id]==="p";}).length;
+  var a=list.filter(function(s){return attendance[s.id]==="a";}).length;
+  var l=list.filter(function(s){return attendance[s.id]==="l";}).length;
+  return {html:html,sum:'<span class="pill">'+t("present")+': '+p+'</span><span class="pill red">'+t("absent")+': '+a+'</span>'+
+    '<span class="pill amber">'+t("late")+': '+l+'</span><span class="pill">'+p+' '+t("attSummary")+' '+list.length+' '+t("attSummary2")+'</span>'};
+}
+
+function viewFees(){
+  var stuOpts=students.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+' · '+s.cls+'</option>';}).join("");
+  var typeOpts=["tuition","admission","examFee","transport"].map(function(k){return '<option value="'+k+'">'+t(k)+'</option>';}).join("");
+  var monOpts=["jan","feb","mar","december"].map(function(k){return '<option value="'+k+'"'+(k==="december"?" selected":"")+'>'+t(k)+'</option>';}).join("");
+  var methOpts=["cash","card","bank","mobile"].map(function(k){return '<option value="'+k+'">'+t(k)+'</option>';}).join("");
+  var recent=collections.map(function(c){
+    return '<div class="row"><div class="grow"><b>'+esc(c.name)+'</b><span>'+t(c.type)+' · '+t(c.month)+' · '+t(c.method)+'</span></div><b>'+money(c.amount)+'</b></div>';
+  }).join("");
+  var dues=students.filter(function(s){return s.due>0;}).map(function(s){
+    return '<div class="row"><div class="stu grow">'+avatar(s)+'<div><b>'+esc(s.name)+'</b><span>'+t("classWord")+' '+s.cls+'</span></div></div>'+
+    '<span class="pill amber">'+t("dueAmount")+' '+money(s.due)+'</span></div>';
+  }).join("");
+  return vhead("feesTitle","feesSub")+
+  '<div class="grid colsEq" style="margin-top:0"><section class="card"><h3>'+t("feesTitle")+'</h3>'+
+  '<form id="feeForm"><div class="formgrid">'+
+   field("student",'<select name="sid">'+stuOpts+'</select>')+
+   field("feeType",'<select name="type">'+typeOpts+'</select>')+
+   field("month",'<select name="month">'+monOpts+'</select>')+
+   field("amount",'<input name="amount" type="number" min="1" value="120" required>')+
+   field("method",'<select name="method">'+methOpts+'</select>')+
+  '</div><div class="formfoot"><button class="btn primary" type="submit">'+t("collectFee")+'</button></div></form>'+
+  '<div id="receiptWrap" style="margin-top:18px">'+receiptHtml()+'</div></section>'+
+  '<div class="grid" style="align-content:start"><section class="card"><h3>'+t("recentCollections")+'</h3>'+recent+'</section>'+
+  '<section class="card"><h3>'+t("dueList")+'</h3>'+dues+'</section></div></div>';
+}
+function receiptHtml(){
+  if(!receipt) return '<div class="receipt"><p style="margin:0;color:var(--muted)">'+t("receiptEmpty")+'</p></div>';
+  var r=receipt;
+  return '<div class="receipt"><h4>SchoolPro · '+t("receipt")+'</h4><div class="rsub">Bright Future Academy · '+t("receiptNo")+' #'+r.no+' · '+r.date+'</div>'+
+   rrow(t("paidBy"),esc(r.name)+' ('+r.cls+')')+rrow(t("feeFor"),t(r.type)+' · '+t(r.month))+
+   rrow(t("payMethod"),t(r.method))+
+   '<div class="rrow rtotal"><span>'+t("totalPaid")+'</span><b>'+money(r.amount)+'</b></div></div>';
+}
+function rrow(a,b){return '<div class="rrow"><span>'+a+'</span><b>'+b+'</b></div>';}
+
+function viewRoutine(){
+  var tabs=["dayMon","dayTue","dayWed","dayThu","dayFri"].map(function(d){
+    return '<button data-day="'+d+'" aria-pressed="'+(d===routineDay)+'">'+t(d)+'</button>';}).join("");
+  var rows=routine[routineDay].map(function(r,i){
+    return '<tr><td><b>'+(i+1)+'</b></td><td dir="ltr" style="text-align:start">'+r[2]+'</td><td><b>'+t(r[0])+'</b></td>'+
+    '<td>'+r[1]+'</td><td><span class="pill">'+t("room")+' '+r[3]+'</span></td></tr>';}).join("");
+  return vhead("routineTitle","routineSub")+'<div class="daytabs">'+tabs+'</div>'+
+  '<section class="card" style="padding:6px 18px"><table><thead><tr><th>'+t("period")+'</th><th>'+t("time")+'</th><th>'+t("subject")+'</th>'+
+  '<th class="hideM">'+t("teacher")+'</th><th>'+t("room")+'</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+}
+
+function viewResults(){
+  var s=students.filter(function(x){return x.id===resultId;})[0]||students[0];
+  var opts=students.map(function(x){return '<option value="'+x.id+'"'+(x.id===s.id?" selected":"")+'>'+esc(x.name)+' · '+x.cls+'</option>';}).join("");
+  var total=s.marks.reduce(function(a,b){return a+b;},0);
+  var avg=(total/s.marks.length);
+  var rows=subjects.map(function(sub,i){
+    return '<tr><td><b>'+t(sub)+'</b></td><td>100</td><td><b>'+s.marks[i]+'</b></td><td class="gradeA">'+grade(s.marks[i])+'</td></tr>';}).join("");
+  var ranked=students.slice().sort(function(a,b){
+    return b.marks.reduce(function(x,y){return x+y;},0)-a.marks.reduce(function(x,y){return x+y;},0);});
+  var pos=ranked.indexOf(s)+1;
+  return vhead("resultsTitle","resultsSub")+
+  '<div class="toolbar"><select id="resStu" style="flex:1 1 240px" aria-label="'+t("selectStudent")+'">'+opts+'</select>'+
+  '<button class="btn accent" id="dlMark">'+ICONS.dl+t("download")+'</button></div>'+
+  '<section class="card"><div class="markhead"><div class="stu">'+avatar(s)+'<div><b style="font-size:1.1rem">'+esc(s.name)+'</b>'+
+  '<span>'+t("classWord")+' '+s.cls+' · '+t("colRoll")+' '+s.roll+'</span></div></div>'+
+  '<span class="pill" style="margin-inline-start:auto">'+t("finalTerm")+'</span></div>'+
+  '<table><thead><tr><th>'+t("subject")+'</th><th>'+t("fullMarks")+'</th><th>'+t("obtained")+'</th><th>'+t("grade")+'</th></tr></thead>'+
+  '<tbody>'+rows+'</tbody></table>'+
+  '<div class="markmeta"><span class="pill">'+t("total")+': '+total+' / 600</span>'+
+  '<span class="pill">'+t("average")+': '+avg.toFixed(1)+'%</span>'+
+  '<span class="pill">'+t("gpa")+': '+(avg/25).toFixed(2)+' / 4.00</span>'+
+  '<span class="pill amber">'+t("position")+': '+pos+'</span></div>'+
+  '<p style="margin:6px 0 0"><b>'+t("remarks")+':</b> '+t("remarkText")+'</p></section>';
+}
+
+function viewNotices(){
+  return vhead("noticesTitle","noticesSub")+
+  '<div class="grid cols2" style="margin-top:0"><section class="card" style="padding:10px 18px">'+notices.map(noticeRow).join("")+'</section>'+
+  '<section class="card"><h3>'+t("addNotice")+'</h3><form id="noticeForm"><div class="grid">'+
+   field("noticeTitlePh",'<input name="title" required placeholder="'+t("noticeTitlePh")+'">')+
+   '<div class="field"><label>'+t("noticeBodyPh")+'</label><textarea name="body" required placeholder="'+t("noticeBodyPh")+'"></textarea></div>'+
+  '</div><div class="formfoot"><button class="btn primary" type="submit">'+t("publish")+'</button></div></form></section></div>';
+}
+
+/* ============ Render & events ============ */
+function renderNav(){
+  document.getElementById("sidenav").innerHTML=NAV.map(function(n){
+    return '<button data-go="'+n[0]+'" aria-current="'+(view===n[0]?"page":"false")+'">'+ICONS[n[0]]+t(n[1])+'</button>';
+  }).join("")+'<div class="adminbox"><span class="avatar">SA</span><div><b>Sarah Ahmed</b><span>'+t("principal")+' · '+t("admin")+'</span></div></div>';
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click",function(){view=b.getAttribute("data-go");render();window.scrollTo(0,0);});
+  });
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
+  document.querySelectorAll(".langs button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lang")===lang?"true":"false");});
+  renderNav();
+  var main=document.getElementById("main");
+  if(view==="dash") main.innerHTML=viewDash();
+  else if(view==="students"){main.innerHTML=viewStudents();bindStudents();}
+  else if(view==="attendance"){main.innerHTML=viewAttendance();bindAttendance();}
+  else if(view==="fees"){main.innerHTML=viewFees();bindFees();}
+  else if(view==="routine"){main.innerHTML=viewRoutine();bindRoutine();}
+  else if(view==="results"){main.innerHTML=viewResults();bindResults();}
+  else if(view==="notices"){main.innerHTML=viewNotices();bindNotices();}
+  document.querySelectorAll("#main [data-go]").forEach(function(b){
+    b.addEventListener("click",function(){view=b.getAttribute("data-go");render();window.scrollTo(0,0);});
+  });
+}
+function bindStudents(){
+  var upd=function(){document.getElementById("stuTable").innerHTML=studentRows();};
+  upd();
+  document.getElementById("q").addEventListener("input",upd);
+  document.getElementById("clsFilter").addEventListener("change",upd);
+  document.getElementById("addBtn").addEventListener("click",function(){
+    var w=document.getElementById("addFormWrap");
+    w.innerHTML=addForm();w.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("cancelAdd").addEventListener("click",function(){w.innerHTML="";});
+    document.getElementById("stuForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      var f=new FormData(e.target);
+      var name=String(f.get("name")||"").trim(),guardian=String(f.get("guardian")||"").trim(),
+          phone=String(f.get("phone")||"").trim(),roll=parseInt(f.get("roll"),10);
+      if(!name||!guardian||!phone||!roll){toast(t("fillRequired"));return;}
+      students.unshift({id:nextId++,name:name,cls:String(f.get("cls")),roll:roll,guardian:guardian,
+        phone:phone,due:0,marks:[80,82,78,85,81,88]});
+      attendance[students[0].id]="p";
+      w.innerHTML="";upd();toast(t("studentAdded"));
+    });
+  });
+}
+function bindAttendance(){
+  var upd=function(){var r=attRows();
+    document.getElementById("attList").innerHTML=r.html;
+    document.getElementById("attSum").innerHTML=r.sum;
+    document.querySelectorAll("[data-att]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var parts=b.getAttribute("data-att").split(":");
+        attendance[parts[0]]=parts[1];upd();
+      });});
+  };
+  upd();
+  document.getElementById("attCls").addEventListener("change",function(e){attClass=e.target.value;upd();});
+  document.getElementById("markAll").addEventListener("click",function(){
+    students.forEach(function(s){if(s.cls===attClass)attendance[s.id]="p";});upd();});
+  document.getElementById("saveAtt").addEventListener("click",function(){toast(t("attSaved"));});
+}
+function bindFees(){
+  document.getElementById("feeForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var f=new FormData(e.target);
+    var s=students.filter(function(x){return x.id===parseInt(f.get("sid"),10);})[0];
+    var amount=parseFloat(f.get("amount"));
+    if(!s||!amount||amount<=0){toast(t("fillRequired"));return;}
+    receipt={no:receiptSeq++,name:s.name,cls:s.cls,type:String(f.get("type")),month:String(f.get("month")),
+      method:String(f.get("method")),amount:amount,date:new Date().toISOString().slice(0,10)};
+    collections.unshift({name:s.name,type:receipt.type,month:receipt.month,amount:amount,method:receipt.method});
+    s.due=Math.max(0,s.due-amount);
+    render();toast(t("feeDone"));
+  });
+}
+function bindRoutine(){
+  document.querySelectorAll("[data-day]").forEach(function(b){
+    b.addEventListener("click",function(){routineDay=b.getAttribute("data-day");render();});});
+}
+function bindResults(){
+  document.getElementById("resStu").addEventListener("change",function(e){
+    resultId=parseInt(e.target.value,10);render();});
+  document.getElementById("dlMark").addEventListener("click",function(){
+    var s=students.filter(function(x){return x.id===resultId;})[0];
+    var total=s.marks.reduce(function(a,b){return a+b;},0);
+    var lines=["SchoolPro — "+t("marksheet"),"Bright Future Academy · "+t("finalTerm"),"",
+      t("student")+": "+s.name+"  |  "+t("classWord")+" "+s.cls+"  |  "+t("colRoll")+" "+s.roll,""];
+    subjects.forEach(function(sub,i){lines.push(t(sub)+": "+s.marks[i]+"/100 ("+grade(s.marks[i])+")");});
+    lines.push("",t("total")+": "+total+"/600",t("average")+": "+(total/6).toFixed(1)+"%",
+      t("remarks")+": "+t("remarkText"),"",t("sample"));
+    var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="marksheet-"+s.name.replace(/\s+/g,"-").toLowerCase()+".txt";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  });
+}
+function bindNotices(){
+  document.getElementById("noticeForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var f=new FormData(e.target);
+    var title=String(f.get("title")||"").trim(),body=String(f.get("body")||"").trim();
+    if(!title||!body){toast(t("fillRequired"));return;}
+    var d=new Date();
+    notices.unshift({custom:true,title:title,body:body,by:"office",
+      day:String(d.getDate()).padStart(2,"0"),mon:"dec"});
+    render();toast(t("noticeDone"));
+  });
+}
+document.querySelectorAll(".langs button").forEach(function(b){
+  b.addEventListener("click",function(){lang=b.getAttribute("data-lang");render();});
+});
+render();
+</script>
+</body>
+</html>

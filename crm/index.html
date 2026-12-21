@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ClientDesk CRM — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f5; --card:#ffffff; --ink:#14232e; --muted:#647684; --line:#dde5ea;
+  --navy:#0f2a43; --teal:#0e7c6b; --teal-soft:#e2f2ee; --amber:#d98a1f; --amber-soft:#fdf0dc;
+  --red:#c0392b; --red-soft:#fbe9e7; --blue-soft:#e3edf7; --radius:14px;
+  --shadow:0 1px 3px rgba(15,42,67,.08),0 6px 18px rgba(15,42,67,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d151c;--card:#16222c;--ink:#e8eff4;--muted:#93a7b5;--line:#263845;
+  --navy:#0a1e30;--teal:#2bb59c;--teal-soft:#12332d;--amber:#eda93f;--amber-soft:#3a2c12;
+  --red:#ef7d6e;--red-soft:#3d1d18;--blue-soft:#1b3049;--shadow:0 1px 3px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Inter","Hind Siliguri","Noto Sans Devanagari","Noto Naskh Arabic",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+html[lang="ar"] body{font-family:"Noto Naskh Arabic","Inter",sans-serif}
+html[lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",sans-serif;line-height:1.9}
+html[lang="hi"] body{font-family:"Noto Sans Devanagari","Inter",sans-serif}
+html[lang="bn"] body{font-family:"Hind Siliguri","Inter",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* header */
+header{background:var(--navy);color:#fff;padding:14px 16px 12px}
+.head-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--teal);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand{flex:1;min-width:140px}
+.brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px}
+.brand p{margin:1px 0 0;font-size:12.5px;color:#b9cdd9}
+.sample-badge{background:var(--amber);color:#241703;font-size:11.5px;font-weight:700;
+  padding:4px 10px;border-radius:999px;white-space:nowrap}
+.lang-wrap{display:flex;align-items:center;gap:8px}
+.lang-wrap label{font-size:12.5px;color:#b9cdd9}
+#langSel{min-height:40px;border-radius:10px;border:1px solid #33536d;background:#16344f;color:#fff;
+  padding:6px 10px;font-weight:600}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e8a13a;color:#241703;
+  display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+
+/* nav */
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;gap:2px;padding:8px 8px}
+.nav-btn{flex:1;min-width:0;min-height:48px;border:0;background:transparent;border-radius:10px;
+  padding:6px 2px;font-weight:600;font-size:11.5px;line-height:1.25;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center;text-align:center}
+.nav-btn svg{width:18px;height:18px;flex:none}
+.nav-btn.active{background:var(--teal-soft);color:var(--teal)}
+.nav-btn .count{background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+
+main{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+section{display:none}
+section.active{display:block}
+.sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+.sec-head h2{margin:0;font-size:21px;font-weight:800;flex:1}
+.sec-head p{margin:0;width:100%;color:var(--muted);font-size:13.5px}
+.btn{min-height:42px;border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;
+  background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:7px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px}
+.btn:active{transform:translateY(1px)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.stat .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:9px}
+.stat .ic svg{width:19px;height:19px}
+.stat .num{font-size:23px;font-weight:800;line-height:1.15}
+.stat .lbl{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stat .delta{font-size:12px;font-weight:700;margin-top:6px}
+.up{color:var(--teal)} .warn{color:var(--amber)}
+
+/* panels */
+.grid2{display:grid;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.panel .sub{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:18px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end;min-width:0}
+.bar-val{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.bar{width:100%;max-width:52px;border-radius:7px 7px 3px 3px;background:var(--teal);min-height:6px}
+.bar.hot{background:var(--amber)}
+.bar-lbl{font-size:12px;color:var(--muted);font-weight:600}
+.funnel-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13.5px}
+.funnel-row .fl{width:118px;flex:none;font-weight:600}
+.funnel-track{flex:1;background:var(--bg);border-radius:999px;height:12px;overflow:hidden}
+.funnel-fill{height:100%;border-radius:999px}
+.funnel-row .fv{width:76px;flex:none;text-align:end;font-weight:700;font-size:13px}
+.remind{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.remind:last-child{border-bottom:0;padding-bottom:2px}
+.remind .dot{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center}
+.remind .dot svg{width:17px;height:17px}
+.remind b{display:block;font-size:14.5px}
+.remind span{font-size:12.5px;color:var(--muted)}
+.when{margin-inline-start:auto;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+
+/* forms */
+.form-panel{display:none}
+.form-panel.open{display:block}
+.form-grid{display:grid;gap:11px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field input,.field select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;background:var(--card);font-size:15px}
+.form-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.search-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search-box input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;padding-inline-start:40px;background:var(--card);font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:7px 15px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* customer cards */
+.cust-list{display:grid;gap:12px}
+.cust{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.cust-top{display:flex;gap:12px;align-items:center}
+.cust-av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.cust-top h4{margin:0;font-size:16px}
+.cust-top p{margin:1px 0 0;font-size:13px;color:var(--muted)}
+.tag{margin-inline-start:auto;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tag.vip{background:var(--amber-soft);color:var(--amber)}
+.tag.active{background:var(--teal-soft);color:var(--teal)}
+.tag.lead{background:var(--blue-soft);color:#2f6db3}
+.tag.inactive{background:var(--bg);color:var(--muted)}
+.cust-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:13px;font-size:13px}
+.cust-meta div span{display:block;color:var(--muted);font-size:11.5px;margin-bottom:1px}
+.cust-meta div b{font-weight:700;word-break:break-word}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14.5px}
+
+/* pipeline */
+.board{display:grid;gap:14px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
+.stage-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.stage-head .sdot{width:11px;height:11px;border-radius:50%;flex:none}
+.stage-head h4{margin:0;font-size:15px;flex:1}
+.stage-head .stotal{font-size:12.5px;font-weight:800;color:var(--muted)}
+.deal{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.deal:last-child{margin-bottom:0}
+.deal h5{margin:0 0 2px;font-size:14.5px}
+.deal p{margin:0;font-size:12.5px;color:var(--muted)}
+.deal .drow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.deal .dval{font-weight:800;font-size:15px;flex:1}
+.move-btn{min-width:40px;min-height:38px;border:1px solid var(--line);background:var(--card);
+  border-radius:9px;font-size:16px;font-weight:700;display:grid;place-items:center;padding:4px 10px}
+.move-btn:disabled{opacity:.32;cursor:default}
+.stage-empty{font-size:13px;color:var(--muted);text-align:center;padding:14px 6px;border:1px dashed var(--line);border-radius:11px}
+
+/* invoices */
+.inv-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.inv{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);margin-bottom:12px}
+.inv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inv-top h4{margin:0;font-size:15.5px;flex:1;min-width:130px}
+.inv-top h4 span{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.inv-amt{font-size:18px;font-weight:800}
+.pill{font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:999px}
+.pill.paid{background:var(--teal-soft);color:var(--teal)}
+.pill.due{background:var(--amber-soft);color:var(--amber)}
+.pill.overdue{background:var(--red-soft);color:var(--red)}
+.inv-meta{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.inv-meta .sp{flex:1}
+
+/* tasks */
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:11px}
+.tick{width:40px;height:40px;flex:none;border-radius:50%;border:2px solid var(--line);background:transparent;
+  display:grid;place-items:center;color:transparent}
+.tick svg{width:18px;height:18px}
+.task.done .tick{background:var(--teal);border-color:var(--teal);color:#fff}
+.task-body{flex:1;min-width:0}
+.task-body b{display:block;font-size:15px}
+.task.done .task-body b{text-decoration:line-through;color:var(--muted)}
+.task-body span{font-size:12.5px;color:var(--muted)}
+.prio{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.prio.high{background:var(--red-soft);color:var(--red)}
+.prio.medium{background:var(--amber-soft);color:var(--amber)}
+.prio.low{background:var(--blue-soft);color:#2f6db3}
+
+footer{max-width:1180px;margin:0 auto;padding:0 14px 34px;color:var(--muted);font-size:12.5px;text-align:center}
+#toast{position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px;font-weight:600;font-size:14.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .25s,transform .25s;z-index:50;text-align:center;max-width:520px;margin:0 auto}
+#toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}.btn:active{transform:none}}
+
+@media (min-width:720px){
+  .nav-btn{flex-direction:row;font-size:14.5px;min-height:44px;padding:8px 14px;gap:7px}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:1.5fr 1fr}
+  .cust-list{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .board{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:1024px){
+  .board{grid-template-columns:repeat(4,1fr);align-items:start}
+  .cust-list{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+    <div class="brand">
+      <h1>ClientDesk CRM</h1>
+      <p data-i18n="tagline"></p>
+    </div>
+    <span class="sample-badge" data-i18n="sample"></span>
+    <div class="lang-wrap">
+      <label for="langSel" data-i18n="language"></label>
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ur">اردو</option>
+        <option value="fr">Français</option>
+        <option value="bn">বাংলা</option>
+      </select>
+    </div>
+    <div class="avatar" aria-hidden="true">SK</div>
+  </div>
+</header>
+
+<nav><div class="nav-in" id="navBar"></div></nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="sec-dashboard" class="active">
+    <div class="sec-head"><h2 data-i18n="welcome"></h2><p data-i18n="welcomeSub"></p></div>
+    <div class="stats" id="statsRow"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3 data-i18n="salesChart"></h3><p class="sub" data-i18n="salesChartSub"></p>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="reminders"></h3><p class="sub" data-i18n="remindersSub"></p>
+        <div id="remindList"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="pipelineSummary"></h3><p class="sub" data-i18n="pipelineSummarySub"></p>
+      <div id="funnel"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section id="sec-customers">
+    <div class="sec-head"><h2 data-i18n="customers"></h2>
+      <button class="btn" id="toggleCustForm" type="button"></button>
+      <p data-i18n="customersSub"></p></div>
+    <div class="panel form-panel" id="custFormPanel">
+      <h3 data-i18n="addCustomer"></h3><p class="sub" data-i18n="addCustomerSub"></p>
+      <form id="custForm">
+        <div class="form-grid">
+          <div class="field"><label for="cfName" data-i18n="name"></label><input id="cfName" required autocomplete="off"></div>
+          <div class="field"><label for="cfCompany" data-i18n="company"></label><input id="cfCompany" required autocomplete="off"></div>
+          <div class="field"><label for="cfPhone" data-i18n="phone"></label><input id="cfPhone" type="tel" autocomplete="off"></div>
+          <div class="field"><label for="cfEmail" data-i18n="email"></label><input id="cfEmail" type="email" autocomplete="off"></div>
+          <div class="field"><label for="cfValue" data-i18n="dealValue"></label><input id="cfValue" type="number" min="0" step="any" value="1000"></div>
+          <div class="field"><label for="cfStatus" data-i18n="status"></label><select id="cfStatus"></select></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit" data-i18n="saveCustomer"></button>
+          <button class="btn ghost" type="button" id="cancelCust" data-i18n="cancel"></button>
+        </div>
+      </form>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="custSearch" type="search" autocomplete="off">
+      </div>
+    </div>
+    <div class="chips" id="custChips"></div>
+    <div class="cust-list" id="custList"></div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section id="sec-pipeline">
+    <div class="sec-head"><h2 data-i18n="pipeline"></h2><p data-i18n="pipelineSub"></p></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- INVOICES -->
+  <section id="sec-invoices">
+    <div class="sec-head"><h2 data-i18n="invoices"></h2>
+      <button class="btn" id="toggleInvForm" type="button"></button>
+      <p data-i18n="invoicesSub"></p></div>
+    <div class="inv-totals" id="invTotals"></div>
+    <div class="panel form-panel" id="invFormPanel">
+      <h3 data-i18n="createInvoice"></h3><p class="sub" data-i18n="createInvoiceSub"></p>
+      <form id="invForm">
+        <div class="form-grid">
+          <div class="field"><label for="ifCustomer" data-i18n="customer"></label><select id="ifCustomer"></select></div>
+          <div class="field"><label for="ifAmount" data-i18n="amount"></label><input id="ifAmount" type="number" min="1" step="any" required value="500"></div>
+          <div class="field"><label for="ifDue" data-i18n="dueDate"></label><input id="ifDue" type="date" required></div>
+          <div class="field"><label for="ifStatus" data-i18n="status"></label><select id="ifStatus"></select></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit" data-i18n="saveInvoice"></button>
+          <button class="btn ghost" type="button" id="cancelInv" data-i18n="cancel"></button>
+        </div>
+      </form>
+    </div>
+    <div class="chips" id="invChips"></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="sec-tasks">
+    <div class="sec-head"><h2 data-i18n="tasks"></h2><p data-i18n="tasksSub"></p></div>
+    <div class="panel">
+      <h3 data-i18n="addTask"></h3><p class="sub" data-i18n="addTaskSub"></p>
+      <form id="taskForm">
+        <div class="form-grid">
+          <div class="field"><label for="tfTitle" data-i18n="taskTitle"></label><input id="tfTitle" required autocomplete="off"></div>
+          <div class="field"><label for="tfCustomer" data-i18n="customer"></label><select id="tfCustomer"></select></div>
+          <div class="field"><label for="tfDue" data-i18n="dueDate"></label><input id="tfDue" type="date" required></div>
+          <div class="field"><label for="tfPrio" data-i18n="priority"></label><select id="tfPrio"></select></div>
+        </div>
+        <div class="form-actions"><button class="btn" type="submit" data-i18n="saveTask"></button></div>
+      </form>
+    </div>
+    <div class="chips" id="taskChips"></div>
+    <div id="taskList"></div>
+  </section>
+</main>
+
+<footer data-i18n="footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ translations ============ */
+var T = {
+en:{tagline:"Customers, deals, invoices & tasks in one place",sample:"Sample data",language:"Language",
+dashboard:"Dashboard",customers:"Customers",pipeline:"Pipeline",invoices:"Invoices",tasks:"Tasks",
+welcome:"Good morning, Sara",welcomeSub:"Here is what needs your attention today.",
+totalCustomers:"Total customers",openDeals:"Open deals value",revenue:"Collected (paid invoices)",
+dueAmount:"Outstanding due",pendingTasks:"Pending tasks",conversion:"Win rate",
+vsLast:"+12% vs last month",dealsCount:"deals in progress",invoicesCount:"invoices paid",
+overdueCount:"overdue",dueTodayCount:"due today",wonDeals:"deals won",
+salesChart:"Sales — last 6 months",salesChartSub:"Paid invoice revenue per month",
+reminders:"Follow-up reminders",remindersSub:"Calls and tasks due soon",
+pipelineSummary:"Pipeline summary",pipelineSummarySub:"Value sitting in each stage",
+customersSub:"Search, filter and add customers. Tap a card's details to follow up.",
+addCustomer:"Add customer",addCustomerSub:"New customers appear in the list and invoice form instantly.",
+name:"Full name",company:"Company",phone:"Phone",email:"Email",dealValue:"Deal value ($)",
+status:"Status",saveCustomer:"Save customer",cancel:"Cancel",
+searchPh:"Search name, company or phone…",all:"All",
+st_vip:"VIP",st_active:"Active",st_lead:"Lead",st_inactive:"Inactive",
+lastContact:"Last contact",nextFollow:"Next follow-up",totalValue:"Lifetime value",
+noCustomers:"No customers match your search.",
+pipelineSub:"Move each deal forward or back with the arrow buttons as it progresses.",
+stage0:"New lead",stage1:"Contacted",stage2:"Proposal sent",stage3:"Won",
+expected:"Expected close",moveBack:"Move back",moveNext:"Move forward",noDeals:"No deals here",
+invoicesSub:"Create invoices and mark them paid when money arrives.",
+createInvoice:"Create invoice",createInvoiceSub:"Invoice number is generated automatically.",
+customer:"Customer",amount:"Amount ($)",dueDate:"Due date",saveInvoice:"Save invoice",
+paid:"Paid",due:"Due",overdue:"Overdue",markPaid:"Mark paid",issued:"Issued",dueOn:"Due",
+totalPaid:"Total collected",totalDue:"Total outstanding",noInvoices:"No invoices in this view.",
+tasksSub:"Tap the circle to complete a task. Overdue items stay on top.",
+addTask:"Add task",addTaskSub:"Link a task to a customer so follow-ups never slip.",
+taskTitle:"Task title",taskTitlePh:"e.g. Call about renewal",priority:"Priority",
+high:"High",medium:"Medium",low:"Low",saveTask:"Add task",
+open:"Open",done:"Done",noTasks:"Nothing here. Enjoy the quiet.",
+today:"Today",tomorrow:"Tomorrow",yesterday:"Yesterday",inDays:"in {n} days",daysAgo:"{n} days ago",
+callCustomer:"Call {name}",followUpWith:"Follow up with {name}",
+toastCustomer:"Customer added",toastInvoice:"Invoice created",toastTask:"Task added",
+toastPaid:"Invoice marked as paid",toastMoved:"Deal moved to {stage}",
+toastDone:"Task completed",toastReopened:"Task reopened",
+footer:"ClientDesk CRM demo — all names, amounts and dates are sample data for preview only.",
+months:["Jul","Aug","Sep","Oct","Nov","Dec"]},
+ar:{tagline:"العملاء والصفقات والفواتير والمهام في مكان واحد",sample:"بيانات تجريبية",language:"اللغة",
+dashboard:"لوحة التحكم",customers:"العملاء",pipeline:"مسار المبيعات",invoices:"الفواتير",tasks:"المهام",
+welcome:"صباح الخير، سارة",welcomeSub:"إليك ما يحتاج إلى انتباهك اليوم.",
+totalCustomers:"إجمالي العملاء",openDeals:"قيمة الصفقات المفتوحة",revenue:"المحصّل (فواتير مدفوعة)",
+dueAmount:"المبلغ المستحق",pendingTasks:"مهام معلّقة",conversion:"نسبة الفوز",
+vsLast:"+١٢٪ عن الشهر الماضي",dealsCount:"صفقة قيد التنفيذ",invoicesCount:"فاتورة مدفوعة",
+overdueCount:"متأخرة",dueTodayCount:"تستحق اليوم",wonDeals:"صفقة ناجحة",
+salesChart:"المبيعات — آخر ٦ أشهر",salesChartSub:"إيرادات الفواتير المدفوعة شهريًا",
+reminders:"تذكيرات المتابعة",remindersSub:"مكالمات ومهام قريبة الاستحقاق",
+pipelineSummary:"ملخص المسار",pipelineSummarySub:"القيمة الموجودة في كل مرحلة",
+customersSub:"ابحث وصفِّ وأضف العملاء، وتابع التفاصيل من كل بطاقة.",
+addCustomer:"إضافة عميل",addCustomerSub:"يظهر العميل الجديد فورًا في القائمة ونموذج الفواتير.",
+name:"الاسم الكامل",company:"الشركة",phone:"الهاتف",email:"البريد الإلكتروني",dealValue:"قيمة الصفقة ($)",
+status:"الحالة",saveCustomer:"حفظ العميل",cancel:"إلغاء",
+searchPh:"ابحث بالاسم أو الشركة أو الهاتف…",all:"الكل",
+st_vip:"مميز",st_active:"نشط",st_lead:"محتمل",st_inactive:"غير نشط",
+lastContact:"آخر تواصل",nextFollow:"المتابعة القادمة",totalValue:"القيمة الإجمالية",
+noCustomers:"لا يوجد عملاء يطابقون بحثك.",
+pipelineSub:"حرّك كل صفقة إلى الأمام أو الخلف بأزرار الأسهم مع تقدّمها.",
+stage0:"عميل محتمل جديد",stage1:"تم التواصل",stage2:"أُرسل العرض",stage3:"تم الفوز",
+expected:"الإغلاق المتوقع",moveBack:"إرجاع",moveNext:"تقديم",noDeals:"لا صفقات هنا",
+invoicesSub:"أنشئ الفواتير وعلّمها مدفوعة عند وصول المبلغ.",
+createInvoice:"إنشاء فاتورة",createInvoiceSub:"يُنشأ رقم الفاتورة تلقائيًا.",
+customer:"العميل",amount:"المبلغ ($)",dueDate:"تاريخ الاستحقاق",saveInvoice:"حفظ الفاتورة",
+paid:"مدفوعة",due:"مستحقة",overdue:"متأخرة",markPaid:"تعليم كمدفوعة",issued:"صدرت",dueOn:"تستحق",
+totalPaid:"إجمالي المحصّل",totalDue:"إجمالي المستحق",noInvoices:"لا فواتير في هذا العرض.",
+tasksSub:"اضغط الدائرة لإكمال المهمة. تبقى المتأخرة في الأعلى.",
+addTask:"إضافة مهمة",addTaskSub:"اربط المهمة بعميل حتى لا تضيع أي متابعة.",
+taskTitle:"عنوان المهمة",taskTitlePh:"مثال: الاتصال بشأن التجديد",priority:"الأولوية",
+high:"عالية",medium:"متوسطة",low:"منخفضة",saveTask:"إضافة المهمة",
+open:"مفتوحة",done:"منجزة",noTasks:"لا شيء هنا. استمتع بالهدوء.",
+today:"اليوم",tomorrow:"غدًا",yesterday:"أمس",inDays:"بعد {n} أيام",daysAgo:"قبل {n} أيام",
+callCustomer:"الاتصال بـ {name}",followUpWith:"متابعة مع {name}",
+toastCustomer:"تمت إضافة العميل",toastInvoice:"تم إنشاء الفاتورة",toastTask:"تمت إضافة المهمة",
+toastPaid:"عُلّمت الفاتورة مدفوعة",toastMoved:"نُقلت الصفقة إلى {stage}",
+toastDone:"أُكملت المهمة",toastReopened:"أُعيد فتح المهمة",
+footer:"عرض ClientDesk CRM — كل الأسماء والمبالغ والتواريخ بيانات تجريبية للمعاينة فقط.",
+months:["يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]},
+hi:{tagline:"ग्राहक, डील, बिल और कार्य — सब एक जगह",sample:"नमूना डेटा",language:"भाषा",
+dashboard:"डैशबोर्ड",customers:"ग्राहक",pipeline:"सेल्स पाइपलाइन",invoices:"बिल",tasks:"कार्य",
+welcome:"सुप्रभात, सारा",welcomeSub:"आज जिन कामों पर ध्यान देना है, वे यहाँ हैं।",
+totalCustomers:"कुल ग्राहक",openDeals:"खुली डील का मूल्य",revenue:"वसूला गया (भुगतान हुए बिल)",
+dueAmount:"बकाया राशि",pendingTasks:"बाकी कार्य",conversion:"जीत की दर",
+vsLast:"पिछले महीने से +12%",dealsCount:"डील चल रही हैं",invoicesCount:"बिल का भुगतान हुआ",
+overdueCount:"देर से बकाया",dueTodayCount:"आज देय",wonDeals:"डील जीतीं",
+salesChart:"बिक्री — पिछले 6 महीने",salesChartSub:"हर महीने भुगतान हुए बिल की आय",
+reminders:"फॉलो-अप रिमाइंडर",remindersSub:"जल्द देय कॉल और कार्य",
+pipelineSummary:"पाइपलाइन सारांश",pipelineSummarySub:"हर चरण में मौजूद मूल्य",
+customersSub:"ग्राहक खोजें, फ़िल्टर करें और जोड़ें।",
+addCustomer:"ग्राहक जोड़ें",addCustomerSub:"नया ग्राहक सूची और बिल फ़ॉर्म में तुरंत दिखेगा।",
+name:"पूरा नाम",company:"कंपनी",phone:"फ़ोन",email:"ईमेल",dealValue:"डील मूल्य ($)",
+status:"स्थिति",saveCustomer:"ग्राहक सहेजें",cancel:"रद्द करें",
+searchPh:"नाम, कंपनी या फ़ोन खोजें…",all:"सभी",
+st_vip:"VIP",st_active:"सक्रिय",st_lead:"संभावित",st_inactive:"निष्क्रिय",
+lastContact:"आखिरी संपर्क",nextFollow:"अगला फॉलो-अप",totalValue:"कुल मूल्य",
+noCustomers:"आपकी खोज से कोई ग्राहक नहीं मिला।",
+pipelineSub:"डील आगे बढ़ने पर तीर बटनों से उसे आगे या पीछे ले जाएँ।",
+stage0:"नया लीड",stage1:"संपर्क हुआ",stage2:"प्रस्ताव भेजा",stage3:"जीता",
+expected:"अपेक्षित समापन",moveBack:"पीछे ले जाएँ",moveNext:"आगे ले जाएँ",noDeals:"यहाँ कोई डील नहीं",
+invoicesSub:"बिल बनाएँ और पैसे आने पर भुगतान चिह्नित करें।",
+createInvoice:"बिल बनाएँ",createInvoiceSub:"बिल नंबर अपने आप बनता है।",
+customer:"ग्राहक",amount:"राशि ($)",dueDate:"देय तिथि",saveInvoice:"बिल सहेजें",
+paid:"भुगतान हुआ",due:"बकाया",overdue:"देर से बकाया",markPaid:"भुगतान चिह्नित करें",issued:"जारी",dueOn:"देय",
+totalPaid:"कुल वसूला",totalDue:"कुल बकाया",noInvoices:"इस दृश्य में कोई बिल नहीं।",
+tasksSub:"कार्य पूरा करने के लिए गोले पर टैप करें। देर वाले ऊपर रहते हैं।",
+addTask:"कार्य जोड़ें",addTaskSub:"कार्य को ग्राहक से जोड़ें ताकि फॉलो-अप न छूटे।",
+taskTitle:"कार्य का शीर्षक",taskTitlePh:"जैसे: नवीनीकरण पर कॉल करें",priority:"प्राथमिकता",
+high:"उच्च",medium:"मध्यम",low:"कम",saveTask:"कार्य जोड़ें",
+open:"खुले",done:"पूरे",noTasks:"यहाँ कुछ नहीं है।",
+today:"आज",tomorrow:"कल",yesterday:"कल (बीता)",inDays:"{n} दिन में",daysAgo:"{n} दिन पहले",
+callCustomer:"{name} को कॉल करें",followUpWith:"{name} से फॉलो-अप",
+toastCustomer:"ग्राहक जोड़ा गया",toastInvoice:"बिल बनाया गया",toastTask:"कार्य जोड़ा गया",
+toastPaid:"बिल भुगतान चिह्नित हुआ",toastMoved:"डील {stage} में गई",
+toastDone:"कार्य पूरा हुआ",toastReopened:"कार्य फिर खुला",
+footer:"ClientDesk CRM डेमो — सभी नाम, राशि और तिथियाँ केवल नमूना डेटा हैं।",
+months:["जुला","अग","सित","अक्टू","नव","दिस"]},
+ur:{tagline:"گاہک، ڈیلز، بل اور کام — سب ایک جگہ",sample:"نمونہ ڈیٹا",language:"زبان",
+dashboard:"ڈیش بورڈ",customers:"گاہک",pipeline:"سیلز پائپ لائن",invoices:"بل",tasks:"کام",
+welcome:"صبح بخیر، سارہ",welcomeSub:"آج جن کاموں پر توجہ چاہیے، وہ یہاں ہیں۔",
+totalCustomers:"کل گاہک",openDeals:"کھلی ڈیلز کی مالیت",revenue:"وصول شدہ (ادا بل)",
+dueAmount:"واجب الادا رقم",pendingTasks:"باقی کام",conversion:"کامیابی کی شرح",
+vsLast:"پچھلے ماہ سے +12٪",dealsCount:"ڈیلز جاری ہیں",invoicesCount:"بل ادا ہوئے",
+overdueCount:"تاخیر شدہ",dueTodayCount:"آج واجب",wonDeals:"ڈیلز جیتیں",
+salesChart:"فروخت — پچھلے 6 ماہ",salesChartSub:"ہر ماہ ادا شدہ بلوں کی آمدنی",
+reminders:"فالو اپ یاد دہانیاں",remindersSub:"جلد واجب کالز اور کام",
+pipelineSummary:"پائپ لائن کا خلاصہ",pipelineSummarySub:"ہر مرحلے میں موجود مالیت",
+customersSub:"گاہک تلاش کریں، فلٹر کریں اور شامل کریں۔",
+addCustomer:"گاہک شامل کریں",addCustomerSub:"نیا گاہک فہرست اور بل فارم میں فوراً نظر آئے گا۔",
+name:"پورا نام",company:"کمپنی",phone:"فون",email:"ای میل",dealValue:"ڈیل کی مالیت ($)",
+status:"حالت",saveCustomer:"گاہک محفوظ کریں",cancel:"منسوخ",
+searchPh:"نام، کمپنی یا فون تلاش کریں…",all:"تمام",
+st_vip:"خاص",st_active:"فعال",st_lead:"ممکنہ",st_inactive:"غیر فعال",
+lastContact:"آخری رابطہ",nextFollow:"اگلا فالو اپ",totalValue:"کل مالیت",
+noCustomers:"آپ کی تلاش سے کوئی گاہک نہیں ملا۔",
+pipelineSub:"ڈیل آگے بڑھنے پر تیر والے بٹنوں سے اسے آگے یا پیچھے لے جائیں۔",
+stage0:"نیا لیڈ",stage1:"رابطہ ہوا",stage2:"تجویز بھیجی",stage3:"جیت گئی",
+expected:"متوقع تکمیل",moveBack:"پیچھے لے جائیں",moveNext:"آگے لے جائیں",noDeals:"یہاں کوئی ڈیل نہیں",
+invoicesSub:"بل بنائیں اور رقم آنے پر ادا شدہ نشان لگائیں۔",
+createInvoice:"بل بنائیں",createInvoiceSub:"بل نمبر خودکار طور پر بنتا ہے۔",
+customer:"گاہک",amount:"رقم ($)",dueDate:"واجب تاریخ",saveInvoice:"بل محفوظ کریں",
+paid:"ادا شدہ",due:"واجب",overdue:"تاخیر شدہ",markPaid:"ادا شدہ نشان لگائیں",issued:"جاری",dueOn:"واجب",
+totalPaid:"کل وصول شدہ",totalDue:"کل واجب",noInvoices:"اس منظر میں کوئی بل نہیں۔",
+tasksSub:"کام مکمل کرنے کے لیے دائرے پر دبائیں۔ تاخیر والے اوپر رہتے ہیں۔",
+addTask:"کام شامل کریں",addTaskSub:"کام کو گاہک سے جوڑیں تاکہ فالو اپ نہ چھوٹے۔",
+taskTitle:"کام کا عنوان",taskTitlePh:"مثلاً: تجدید پر کال کریں",priority:"ترجیح",
+high:"زیادہ",medium:"درمیانی",low:"کم",saveTask:"کام شامل کریں",
+open:"کھلے",done:"مکمل",noTasks:"یہاں کچھ نہیں ہے۔",
+today:"آج",tomorrow:"کل",yesterday:"گزرا کل",inDays:"{n} دن میں",daysAgo:"{n} دن پہلے",
+callCustomer:"{name} کو کال کریں",followUpWith:"{name} سے فالو اپ",
+toastCustomer:"گاہک شامل ہو گیا",toastInvoice:"بل بن گیا",toastTask:"کام شامل ہو گیا",
+toastPaid:"بل ادا شدہ نشان زد ہوا",toastMoved:"ڈیل {stage} میں چلی گئی",
+toastDone:"کام مکمل ہوا",toastReopened:"کام دوبارہ کھل گیا",
+footer:"ClientDesk CRM ڈیمو — تمام نام، رقوم اور تاریخیں صرف نمونہ ڈیٹا ہیں۔",
+months:["جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"]},
+fr:{tagline:"Clients, affaires, factures et tâches au même endroit",sample:"Données d'exemple",language:"Langue",
+dashboard:"Tableau de bord",customers:"Clients",pipeline:"Pipeline",invoices:"Factures",tasks:"Tâches",
+welcome:"Bonjour, Sara",welcomeSub:"Voici ce qui demande votre attention aujourd'hui.",
+totalCustomers:"Clients au total",openDeals:"Valeur des affaires ouvertes",revenue:"Encaissé (factures payées)",
+dueAmount:"Montant en attente",pendingTasks:"Tâches en cours",conversion:"Taux de réussite",
+vsLast:"+12 % vs mois dernier",dealsCount:"affaires en cours",invoicesCount:"factures payées",
+overdueCount:"en retard",dueTodayCount:"pour aujourd'hui",wonDeals:"affaires gagnées",
+salesChart:"Ventes — 6 derniers mois",salesChartSub:"Revenu des factures payées par mois",
+reminders:"Rappels de suivi",remindersSub:"Appels et tâches à venir",
+pipelineSummary:"Résumé du pipeline",pipelineSummarySub:"Valeur présente à chaque étape",
+customersSub:"Recherchez, filtrez et ajoutez des clients.",
+addCustomer:"Ajouter un client",addCustomerSub:"Le nouveau client apparaît aussitôt dans la liste et le formulaire de facture.",
+name:"Nom complet",company:"Entreprise",phone:"Téléphone",email:"E-mail",dealValue:"Valeur de l'affaire ($)",
+status:"Statut",saveCustomer:"Enregistrer le client",cancel:"Annuler",
+searchPh:"Rechercher un nom, une entreprise, un téléphone…",all:"Tous",
+st_vip:"VIP",st_active:"Actif",st_lead:"Prospect",st_inactive:"Inactif",
+lastContact:"Dernier contact",nextFollow:"Prochain suivi",totalValue:"Valeur totale",
+noCustomers:"Aucun client ne correspond à votre recherche.",
+pipelineSub:"Faites avancer ou reculer chaque affaire avec les flèches.",
+stage0:"Nouveau prospect",stage1:"Contacté",stage2:"Proposition envoyée",stage3:"Gagnée",
+expected:"Clôture prévue",moveBack:"Reculer",moveNext:"Avancer",noDeals:"Aucune affaire ici",
+invoicesSub:"Créez des factures et marquez-les payées à réception.",
+createInvoice:"Créer une facture",createInvoiceSub:"Le numéro de facture est généré automatiquement.",
+customer:"Client",amount:"Montant ($)",dueDate:"Date d'échéance",saveInvoice:"Enregistrer la facture",
+paid:"Payée",due:"À payer",overdue:"En retard",markPaid:"Marquer payée",issued:"Émise",dueOn:"Échéance",
+totalPaid:"Total encaissé",totalDue:"Total en attente",noInvoices:"Aucune facture dans cette vue.",
+tasksSub:"Touchez le cercle pour terminer une tâche. Les retards restent en haut.",
+addTask:"Ajouter une tâche",addTaskSub:"Liez la tâche à un client pour ne manquer aucun suivi.",
+taskTitle:"Titre de la tâche",taskTitlePh:"ex. Appeler pour le renouvellement",priority:"Priorité",
+high:"Haute",medium:"Moyenne",low:"Basse",saveTask:"Ajouter la tâche",
+open:"Ouvertes",done:"Terminées",noTasks:"Rien ici. Profitez du calme.",
+today:"Aujourd'hui",tomorrow:"Demain",yesterday:"Hier",inDays:"dans {n} jours",daysAgo:"il y a {n} jours",
+callCustomer:"Appeler {name}",followUpWith:"Suivi avec {name}",
+toastCustomer:"Client ajouté",toastInvoice:"Facture créée",toastTask:"Tâche ajoutée",
+toastPaid:"Facture marquée payée",toastMoved:"Affaire déplacée vers {stage}",
+toastDone:"Tâche terminée",toastReopened:"Tâche rouverte",
+footer:"Démo ClientDesk CRM — tous les noms, montants et dates sont des données d'exemple.",
+months:["juil.","août","sept.","oct.","nov.","déc."]},
+bn:{tagline:"ক্রেতা, ডিল, বিল আর কাজ — সব এক জায়গায়",sample:"নমুনা ডেটা",language:"ভাষা",
+dashboard:"ড্যাশবোর্ড",customers:"ক্রেতা",pipeline:"সেলস পাইপলাইন",invoices:"বিল",tasks:"কাজ",
+welcome:"শুভ সকাল, সারা",welcomeSub:"আজ যেসব কাজে মনোযোগ দরকার, সেগুলো এখানে।",
+totalCustomers:"মোট ক্রেতা",openDeals:"চলমান ডিলের মূল্য",revenue:"আদায় হয়েছে (পরিশোধিত বিল)",
+dueAmount:"বকেয়া টাকা",pendingTasks:"বাকি কাজ",conversion:"জেতার হার",
+vsLast:"গত মাসের চেয়ে +১২%",dealsCount:"ডিল চলছে",invoicesCount:"বিল পরিশোধ হয়েছে",
+overdueCount:"মেয়াদ পেরিয়েছে",dueTodayCount:"আজকের কাজ",wonDeals:"ডিল জিতেছে",
+salesChart:"বিক্রি — গত ৬ মাস",salesChartSub:"প্রতি মাসে পরিশোধিত বিলের আয়",
+reminders:"ফলো-আপ রিমাইন্ডার",remindersSub:"শীঘ্রই আসা কল ও কাজ",
+pipelineSummary:"পাইপলাইন সারসংক্ষেপ",pipelineSummarySub:"প্রতিটি ধাপে থাকা মূল্য",
+customersSub:"ক্রেতা খুঁজুন, ফিল্টার করুন আর নতুন যোগ করুন।",
+addCustomer:"ক্রেতা যোগ করুন",addCustomerSub:"নতুন ক্রেতা তালিকা ও বিলের ফর্মে সঙ্গে সঙ্গে দেখা যাবে।",
+name:"পুরো নাম",company:"কোম্পানি",phone:"ফোন",email:"ইমেইল",dealValue:"ডিলের মূল্য ($)",
+status:"অবস্থা",saveCustomer:"ক্রেতা সেভ করুন",cancel:"বাতিল",
+searchPh:"নাম, কোম্পানি বা ফোন খুঁজুন…",all:"সব",
+st_vip:"VIP",st_active:"সক্রিয়",st_lead:"সম্ভাব্য",st_inactive:"নিষ্ক্রিয়",
+lastContact:"শেষ যোগাযোগ",nextFollow:"পরের ফলো-আপ",totalValue:"মোট মূল্য",
+noCustomers:"খোঁজে কোনো ক্রেতা মিলল না।",
+pipelineSub:"ডিল এগোলে তীর বোতাম দিয়ে সামনে বা পেছনে নিন।",
+stage0:"নতুন লিড",stage1:"যোগাযোগ হয়েছে",stage2:"প্রস্তাব পাঠানো",stage3:"জিতেছে",
+expected:"সম্ভাব্য শেষ",moveBack:"পেছনে নিন",moveNext:"সামনে নিন",noDeals:"এখানে কোনো ডিল নেই",
+invoicesSub:"বিল তৈরি করুন, টাকা এলে পরিশোধিত চিহ্ন দিন।",
+createInvoice:"বিল তৈরি করুন",createInvoiceSub:"বিল নম্বর নিজে থেকেই তৈরি হবে।",
+customer:"ক্রেতা",amount:"টাকার পরিমাণ ($)",dueDate:"পরিশোধের তারিখ",saveInvoice:"বিল সেভ করুন",
+paid:"পরিশোধিত",due:"বকেয়া",overdue:"মেয়াদ পেরিয়েছে",markPaid:"পরিশোধিত করুন",issued:"দেওয়া হয়েছে",dueOn:"শেষ তারিখ",
+totalPaid:"মোট আদায়",totalDue:"মোট বকেয়া",noInvoices:"এই তালিকায় কোনো বিল নেই।",
+tasksSub:"কাজ শেষ করতে বৃত্তে চাপ দিন। দেরি হওয়া কাজ উপরে থাকবে।",
+addTask:"কাজ যোগ করুন",addTaskSub:"কাজটি ক্রেতার সঙ্গে যুক্ত রাখুন, ফলো-আপ মিস হবে না।",
+taskTitle:"কাজের নাম",taskTitlePh:"যেমন: নবায়ন নিয়ে কল করুন",priority:"গুরুত্ব",
+high:"বেশি",medium:"মাঝারি",low:"কম",saveTask:"কাজ যোগ করুন",
+open:"বাকি",done:"শেষ",noTasks:"এখানে কিছু নেই।",
+today:"আজ",tomorrow:"আগামীকাল",yesterday:"গতকাল",inDays:"{n} দিনে",daysAgo:"{n} দিন আগে",
+callCustomer:"{name}-কে কল করুন",followUpWith:"{name}-এর ফলো-আপ",
+toastCustomer:"ক্রেতা যোগ হয়েছে",toastInvoice:"বিল তৈরি হয়েছে",toastTask:"কাজ যোগ হয়েছে",
+toastPaid:"বিল পরিশোধিত হয়েছে",toastMoved:"ডিল গেছে {stage} ধাপে",
+toastDone:"কাজ শেষ হয়েছে",toastReopened:"কাজ আবার খুলেছে",
+footer:"ClientDesk CRM ডেমো — সব নাম, টাকা ও তারিখ শুধু দেখার জন্য নমুনা ডেটা।",
+months:["জুলা","আগ","সেপ্টে","অক্টো","নভে","ডিসে"]}
+};
+var LOCALES={en:"en-US",ar:"ar-EG",hi:"hi-IN",ur:"ur-PK",fr:"fr-FR",bn:"bn-BD"};
+var lang="en";
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
+function fmtMoney(n){return new Intl.NumberFormat(LOCALES[lang],{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n);}
+function fmtNum(n){return new Intl.NumberFormat(LOCALES[lang]).format(n);}
+function dayOffset(d){var x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()+d);return x;}
+function fmtDate(d){return new Intl.DateTimeFormat(LOCALES[lang],{day:"numeric",month:"short",year:"numeric"}).format(d);}
+function relDay(d){
+  if(d===0)return t("today"); if(d===1)return t("tomorrow"); if(d===-1)return t("yesterday");
+  if(d>1)return t("inDays").replace("{n}",fmtNum(d));
+  return t("daysAgo").replace("{n}",fmtNum(-d));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ============ sample data ============ */
+var AV_COLORS=["#0e7c6b","#2f6db3","#d98a1f","#8e44ad","#c0392b","#16a085","#d35400","#34495e","#27ae60","#7d3c98"];
+var customers=[
+ {id:1,name:"Ahmed Al Mansoori",company:"Desert Rose Trading",phone:"+971 50 214 8890",email:"ahmed@desertrose.example",status:"vip",value:48200,last:-1,follow:0},
+ {id:2,name:"Priya Sharma",company:"Sharma Textiles",phone:"+91 98200 44117",email:"priya@sharmatex.example",status:"active",value:31500,last:-3,follow:1},
+ {id:3,name:"Karim Benali",company:"Atlas Logistics",phone:"+212 661 908 442",email:"karim@atlaslog.example",status:"active",value:27800,last:-2,follow:2},
+ {id:4,name:"Fatima Noor",company:"Noor Beauty Supplies",phone:"+92 300 845 2210",email:"fatima@noorbeauty.example",status:"lead",value:6400,last:-5,follow:0},
+ {id:5,name:"Rahim Uddin",company:"Rahim Electronics",phone:"+880 1712 556 903",email:"rahim@rahimelec.example",status:"active",value:19900,last:-4,follow:3},
+ {id:6,name:"Claire Dubois",company:"Maison Dubois",phone:"+33 6 84 22 91 07",email:"claire@maisondubois.example",status:"vip",value:52700,last:-1,follow:1},
+ {id:7,name:"Omar Haddad",company:"Haddad Foods",phone:"+961 71 440 218",email:"omar@haddadfoods.example",status:"lead",value:8300,last:-7,follow:4},
+ {id:8,name:"Anita Patel",company:"Patel Pharma",phone:"+91 98980 33126",email:"anita@patelpharma.example",status:"inactive",value:12400,last:-26,follow:9}
+];
+var deals=[
+ {id:1,title:"Annual software licence",customer:"Desert Rose Trading",value:12000,stage:2,close:6},
+ {id:2,title:"Bulk fabric order — spring",customer:"Sharma Textiles",value:8400,stage:1,close:9},
+ {id:3,title:"Fleet tracking setup",customer:"Atlas Logistics",value:15750,stage:2,close:12},
+ {id:4,title:"First wholesale order",customer:"Noor Beauty Supplies",value:3200,stage:0,close:14},
+ {id:5,title:"POS terminals × 6",customer:"Rahim Electronics",value:6900,stage:1,close:5},
+ {id:6,title:"Boutique rebrand package",customer:"Maison Dubois",value:21000,stage:3,close:-4},
+ {id:7,title:"Cold storage contract",customer:"Haddad Foods",value:11200,stage:0,close:18},
+ {id:8,title:"Support renewal 2027",customer:"Desert Rose Trading",value:5400,stage:3,close:-9},
+ {id:9,title:"Online store launch",customer:"Sharma Textiles",value:9800,stage:2,close:8}
+];
+var invoices=[
+ {id:1042,customer:"Maison Dubois",amount:21000,issued:-18,due:-4,status:"paid"},
+ {id:1043,customer:"Desert Rose Trading",amount:5400,issued:-12,due:-2,status:"paid"},
+ {id:1044,customer:"Atlas Logistics",amount:7875,issued:-10,due:4,status:"due"},
+ {id:1045,customer:"Sharma Textiles",amount:4200,issued:-16,due:-6,status:"due"},
+ {id:1046,customer:"Rahim Electronics",amount:3450,issued:-6,due:8,status:"due"},
+ {id:1047,customer:"Patel Pharma",amount:2600,issued:-30,due:-16,status:"paid"}
+];
+var tasks=[
+ {id:1,titleKey:"callCustomer",name:"Ahmed Al Mansoori",customer:"Desert Rose Trading",due:0,prio:"high",done:false},
+ {id:2,titleKey:"followUpWith",name:"Fatima Noor",customer:"Noor Beauty Supplies",due:-1,prio:"high",done:false},
+ {id:3,title:"Send proposal v2 with discount table",customer:"Atlas Logistics",due:1,prio:"medium",done:false},
+ {id:4,title:"Prepare spring catalogue PDF",customer:"Sharma Textiles",due:3,prio:"low",done:false},
+ {id:5,title:"Confirm delivery slot for POS terminals",customer:"Rahim Electronics",due:2,prio:"medium",done:false},
+ {id:6,title:"Thank-you note after rebrand launch",customer:"Maison Dubois",due:-2,prio:"low",done:true}
+];
+var SALES=[12400,15800,14200,18900,21400,24800];
+var STAGE_COLORS=["#2f6db3","#d98a1f","#8e44ad","#0e7c6b"];
+var nextCustId=9,nextInvId=1048,nextTaskId=7;
+var custFilter="all",invFilter="all",taskFilter="open",currentTab="dashboard";
+
+/* ============ toast ============ */
+var toastTimer=null;
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2600);}
+
+/* ============ nav ============ */
+var NAV=[
+ {id:"dashboard",icon:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'},
+ {id:"customers",icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 15.3c1.6.7 2.7 2.2 3.1 4.7"/>'},
+ {id:"pipeline",icon:'<path d="M4 5h16M6 12h12M9 19h6"/>'},
+ {id:"invoices",icon:'<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21zM9 8h6M9 12h6"/>'},
+ {id:"tasks",icon:'<path d="m4 12.5 5 5L20 6.5"/>'}
+];
+function renderNav(){
+  var pending=tasks.filter(function(x){return !x.done;}).length;
+  document.getElementById("navBar").innerHTML=NAV.map(function(n){
+    return '<button type="button" class="nav-btn'+(currentTab===n.id?" active":"")+'" data-tab="'+n.id+'">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n.icon+'</svg>'
+      +esc(t(n.id))+(n.id==="tasks"&&pending?'<span class="count">'+fmtNum(pending)+'</span>':"")+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-btn"),function(b){
+    b.addEventListener("click",function(){showTab(b.getAttribute("data-tab"));});
+  });
+}
+function showTab(id){
+  currentTab=id;
+  NAV.forEach(function(n){document.getElementById("sec-"+n.id).classList.toggle("active",n.id===id);});
+  renderNav();window.scrollTo({top:0});
+}
+
+/* ============ dashboard ============ */
+function renderDashboard(){
+  var open=deals.filter(function(d){return d.stage<3;});
+  var openVal=open.reduce(function(s,d){return s+d.value;},0);
+  var paid=invoices.filter(function(i){return i.status==="paid";});
+  var paidSum=paid.reduce(function(s,i){return s+i.amount;},0);
+  var dueInv=invoices.filter(function(i){return i.status==="due";});
+  var dueSum=dueInv.reduce(function(s,i){return s+i.amount;},0);
+  var overdue=dueInv.filter(function(i){return i.due<0;}).length;
+  var pending=tasks.filter(function(x){return !x.done;});
+  var dueToday=pending.filter(function(x){return x.due<=0;}).length;
+  var won=deals.filter(function(d){return d.stage===3;}).length;
+  var rate=deals.length?Math.round(won/deals.length*100):0;
+  var cards=[
+   {ic:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/>',bg:"var(--blue-soft)",fg:"#2f6db3",
+    num:fmtNum(customers.length),lbl:t("totalCustomers"),delta:'<span class="up">▲ '+esc(t("vsLast"))+"</span>"},
+   {ic:'<path d="M4 5h16M6 12h12M9 19h6"/>',bg:"var(--amber-soft)",fg:"var(--amber)",
+    num:fmtMoney(openVal),lbl:t("openDeals"),delta:fmtNum(open.length)+" "+esc(t("dealsCount"))},
+   {ic:'<path d="M12 3v18M7 7.5c0-1.7 2.2-2.5 5-2.5s5 .8 5 2.5-2 2.3-5 3-5 1.3-5 3 2.2 2.5 5 2.5 5-.8 5-2.5"/>',bg:"var(--teal-soft)",fg:"var(--teal)",
+    num:fmtMoney(paidSum),lbl:t("revenue"),delta:fmtNum(paid.length)+" "+esc(t("invoicesCount"))},
+   {ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',bg:"var(--red-soft)",fg:"var(--red)",
+    num:fmtMoney(dueSum),lbl:t("dueAmount"),delta:'<span class="warn">'+fmtNum(overdue)+" "+esc(t("overdueCount"))+"</span>"},
+   {ic:'<path d="m4 12.5 5 5L20 6.5"/>',bg:"var(--blue-soft)",fg:"#2f6db3",
+    num:fmtNum(pending.length),lbl:t("pendingTasks"),delta:fmtNum(dueToday)+" "+esc(t("dueTodayCount"))},
+   {ic:'<path d="M5 20a9 9 0 1 1 14 0"/><path d="M12 15l4.5-5"/>',bg:"var(--teal-soft)",fg:"var(--teal)",
+    num:fmtNum(rate)+"%",lbl:t("conversion"),delta:fmtNum(won)+" "+esc(t("wonDeals"))}
+  ];
+  document.getElementById("statsRow").innerHTML=cards.slice(0,4).concat(cards.slice(4)).map(function(c){
+    return '<div class="stat"><div class="ic" style="background:'+c.bg+';color:'+c.fg+'">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.ic+'</svg></div>'
+      +'<div class="num">'+c.num+'</div><div class="lbl">'+esc(c.lbl)+'</div><div class="delta">'+c.delta+"</div></div>";
+  }).join("");
+
+  var max=Math.max.apply(null,SALES);
+  document.getElementById("chart").innerHTML=SALES.map(function(v,i){
+    var h=Math.round(v/max*118);
+    return '<div class="bar-col"><span class="bar-val">'+fmtMoney(v)+'</span>'
+      +'<div class="bar'+(i===SALES.length-1?" hot":"")+'" style="height:'+h+'px"></div>'
+      +'<span class="bar-lbl">'+esc(t("months")[i])+"</span></div>";
+  }).join("");
+
+  var rems=[];
+  customers.filter(function(c){return c.follow<=2;}).forEach(function(c){
+    rems.push({when:c.follow,title:t("followUpWith").replace("{name}",c.name),sub:c.company+" · "+c.phone,call:true});});
+  tasks.filter(function(x){return !x.done&&x.due<=1;}).forEach(function(x){
+    rems.push({when:x.due,title:taskTitle(x),sub:x.customer,call:false});});
+  rems.sort(function(a,b){return a.when-b.when;});
+  document.getElementById("remindList").innerHTML=rems.length?rems.slice(0,6).map(function(r){
+    var late=r.when<0;
+    return '<div class="remind"><div class="dot" style="background:'+(late?"var(--red-soft)":"var(--teal-soft)")
+      +';color:'+(late?"var(--red)":"var(--teal)")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+      +(r.call?'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'
+               :'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
+      +'</svg></div><div><b>'+esc(r.title)+'</b><span>'+esc(r.sub)+'</span></div>'
+      +'<span class="when" style="background:'+(late?"var(--red-soft)":"var(--amber-soft)")
+      +';color:'+(late?"var(--red)":"var(--amber)")+'">'+esc(relDay(r.when))+"</span></div>";
+  }).join(""):'<p class="empty">'+esc(t("noTasks"))+"</p>";
+
+  var stageVals=[0,1,2,3].map(function(s){
+    return deals.filter(function(d){return d.stage===s;}).reduce(function(a,d){return a+d.value;},0);});
+  var smax=Math.max.apply(null,stageVals.concat([1]));
+  document.getElementById("funnel").innerHTML=stageVals.map(function(v,s){
+    return '<div class="funnel-row"><span class="fl">'+esc(t("stage"+s))+'</span>'
+      +'<div class="funnel-track"><div class="funnel-fill" style="width:'+Math.round(v/smax*100)
+      +'%;background:'+STAGE_COLORS[s]+'"></div></div><span class="fv">'+fmtMoney(v)+"</span></div>";
+  }).join("");
+}
+
+/* ============ customers ============ */
+function initials(name){return name.split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();}
+function renderChips(elId,items,current,cb){
+  var el=document.getElementById(elId);
+  el.innerHTML=items.map(function(it){
+    return '<button type="button" class="chip'+(current===it.id?" active":"")+'" data-chip="'+it.id+'">'+esc(it.label)+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(b){
+    b.addEventListener("click",function(){cb(b.getAttribute("data-chip"));});
+  });
+}
+function renderCustomers(){
+  renderChips("custChips",[{id:"all",label:t("all")},{id:"vip",label:t("st_vip")},
+    {id:"active",label:t("st_active")},{id:"lead",label:t("st_lead")},{id:"inactive",label:t("st_inactive")}],
+    custFilter,function(v){custFilter=v;renderCustomers();});
+  var q=(document.getElementById("custSearch").value||"").toLowerCase();
+  var list=customers.filter(function(c){
+    if(custFilter!=="all"&&c.status!==custFilter)return false;
+    return !q||(c.name+" "+c.company+" "+c.phone).toLowerCase().indexOf(q)>-1;
+  });
+  document.getElementById("custList").innerHTML=list.length?list.map(function(c,i){
+    return '<article class="cust"><div class="cust-top">'
+      +'<div class="cust-av" style="background:'+AV_COLORS[(c.id-1)%AV_COLORS.length]+'">'+esc(initials(c.name))+'</div>'
+      +'<div><h4>'+esc(c.name)+'</h4><p>'+esc(c.company)+'</p></div>'
+      +'<span class="tag '+c.status+'">'+esc(t("st_"+c.status))+"</span></div>"
+      +'<div class="cust-meta">'
+      +'<div><span>'+esc(t("phone"))+'</span><b dir="ltr">'+esc(c.phone||"—")+"</b></div>"
+      +'<div><span>'+esc(t("totalValue"))+'</span><b>'+fmtMoney(c.value)+"</b></div>"
+      +'<div><span>'+esc(t("email"))+'</span><b>'+esc(c.email||"—")+"</b></div>"
+      +'<div><span>'+esc(t("nextFollow"))+'</span><b>'+esc(relDay(c.follow))+" · "+esc(fmtDate(dayOffset(c.follow)))+"</b></div>"
+      +'<div><span>'+esc(t("lastContact"))+'</span><b>'+esc(relDay(c.last))+"</b></div>"
+      +"</div></article>";
+  }).join(""):'<p class="empty">'+esc(t("noCustomers"))+"</p>";
+}
+
+/* ============ pipeline ============ */
+function renderPipeline(){
+  var rtl=document.documentElement.dir==="rtl";
+  document.getElementById("board").innerHTML=[0,1,2,3].map(function(s){
+    var list=deals.filter(function(d){return d.stage===s;});
+    var total=list.reduce(function(a,d){return a+d.value;},0);
+    var cards=list.length?list.map(function(d){
+      return '<div class="deal"><h5>'+esc(d.title)+'</h5><p>'+esc(d.customer)+" · "+esc(t("expected"))
+        +" "+esc(fmtDate(dayOffset(d.close)))+'</p><div class="drow"><span class="dval">'+fmtMoney(d.value)+"</span>"
+        +'<button type="button" class="move-btn" data-move="-1" data-id="'+d.id+'" '+(s===0?"disabled":"")
+        +' aria-label="'+esc(t("moveBack"))+'" title="'+esc(t("moveBack"))+'">'+(rtl?"›":"‹")+"</button>"
+        +'<button type="button" class="move-btn" data-move="1" data-id="'+d.id+'" '+(s===3?"disabled":"")
+        +' aria-label="'+esc(t("moveNext"))+'" title="'+esc(t("moveNext"))+'">'+(rtl?"‹":"›")+"</button>"
+        +"</div></div>";
+    }).join(""):'<div class="stage-empty">'+esc(t("noDeals"))+"</div>";
+    return '<div class="stage"><div class="stage-head"><span class="sdot" style="background:'
+      +STAGE_COLORS[s]+'"></span><h4>'+esc(t("stage"+s))+' <span style="color:var(--muted)">('+fmtNum(list.length)
+      +')</span></h4><span class="stotal">'+fmtMoney(total)+"</span></div>"+cards+"</div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-move]"),function(b){
+    b.addEventListener("click",function(){
+      var d=deals.filter(function(x){return x.id===+b.getAttribute("data-id");})[0];
+      if(!d)return;
+      d.stage=Math.max(0,Math.min(3,d.stage+ +b.getAttribute("data-move")));
+      renderPipeline();renderDashboard();
+      toast(t("toastMoved").replace("{stage}",t("stage"+d.stage)));
+    });
+  });
+}
+
+/* ============ invoices ============ */
+function invState(i){return i.status==="paid"?"paid":(i.due<0?"overdue":"due");}
+function renderInvoices(){
+  var paidSum=invoices.filter(function(i){return i.status==="paid";}).reduce(function(s,i){return s+i.amount;},0);
+  var dueSum=invoices.filter(function(i){return i.status==="due";}).reduce(function(s,i){return s+i.amount;},0);
+  document.getElementById("invTotals").innerHTML=
+    '<div class="stat"><div class="num" style="color:var(--teal)">'+fmtMoney(paidSum)+'</div><div class="lbl">'+esc(t("totalPaid"))+"</div></div>"
+    +'<div class="stat"><div class="num" style="color:var(--amber)">'+fmtMoney(dueSum)+'</div><div class="lbl">'+esc(t("totalDue"))+"</div></div>";
+  renderChips("invChips",[{id:"all",label:t("all")},{id:"paid",label:t("paid")},
+    {id:"due",label:t("due")},{id:"overdue",label:t("overdue")}],
+    invFilter,function(v){invFilter=v;renderInvoices();});
+  var list=invoices.filter(function(i){return invFilter==="all"||invState(i)===invFilter;})
+    .slice().sort(function(a,b){return b.id-a.id;});
+  document.getElementById("invList").innerHTML=list.length?list.map(function(i){
+    var st=invState(i);
+    return '<article class="inv"><div class="inv-top"><h4>INV-'+fmtNum(i.id)+"<span>"+esc(i.customer)
+      +'</span></h4><span class="inv-amt">'+fmtMoney(i.amount)+'</span>'
+      +'<span class="pill '+st+'">'+esc(t(st))+"</span></div>"
+      +'<div class="inv-meta"><span>'+esc(t("issued"))+": "+esc(fmtDate(dayOffset(i.issued)))+"</span>"
+      +"<span>·</span><span>"+esc(t("dueOn"))+": "+esc(fmtDate(dayOffset(i.due)))
+      +" ("+esc(relDay(i.due))+')</span><span class="sp"></span>'
+      +(i.status==="due"?'<button type="button" class="btn small" data-pay="'+i.id+'">'+esc(t("markPaid"))+"</button>":"")
+      +"</div></article>";
+  }).join(""):'<p class="empty">'+esc(t("noInvoices"))+"</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pay]"),function(b){
+    b.addEventListener("click",function(){
+      var inv=invoices.filter(function(x){return x.id===+b.getAttribute("data-pay");})[0];
+      if(inv){inv.status="paid";renderInvoices();renderDashboard();toast(t("toastPaid"));}
+    });
+  });
+}
+
+/* ============ tasks ============ */
+function taskTitle(x){return x.titleKey?t(x.titleKey).replace("{name}",x.name):x.title;}
+function renderTasks(){
+  renderChips("taskChips",[{id:"all",label:t("all")},{id:"open",label:t("open")},{id:"done",label:t("done")}],
+    taskFilter,function(v){taskFilter=v;renderTasks();});
+  var list=tasks.filter(function(x){
+    return taskFilter==="all"||(taskFilter==="done"?x.done:!x.done);})
+    .slice().sort(function(a,b){return (a.done-b.done)||(a.due-b.due);});
+  document.getElementById("taskList").innerHTML=list.length?list.map(function(x){
+    return '<div class="task'+(x.done?" done":"")+'">'
+      +'<button type="button" class="tick" data-tick="'+x.id+'" aria-label="'+esc(x.done?t("open"):t("done"))+'">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg></button>'
+      +'<div class="task-body"><b>'+esc(taskTitle(x))+'</b><span>'+esc(x.customer)+" · "
+      +esc(fmtDate(dayOffset(x.due)))+" ("+esc(relDay(x.due))+")</span></div>"
+      +'<span class="prio '+x.prio+'">'+esc(t(x.prio))+"</span></div>";
+  }).join(""):'<p class="empty">'+esc(t("noTasks"))+"</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tick]"),function(b){
+    b.addEventListener("click",function(){
+      var x=tasks.filter(function(y){return y.id===+b.getAttribute("data-tick");})[0];
+      if(!x)return;x.done=!x.done;
+      renderTasks();renderDashboard();renderNav();
+      toast(x.done?t("toastDone"):t("toastReopened"));
+    });
+  });
+}
+
+/* ============ forms & selects ============ */
+function fillSelects(){
+  document.getElementById("cfStatus").innerHTML=["vip","active","lead","inactive"].map(function(s){
+    return '<option value="'+s+'">'+esc(t("st_"+s))+"</option>";}).join("");
+  document.getElementById("cfStatus").value="lead";
+  document.getElementById("ifStatus").innerHTML=
+    '<option value="due">'+esc(t("due"))+'</option><option value="paid">'+esc(t("paid"))+"</option>";
+  document.getElementById("tfPrio").innerHTML=["high","medium","low"].map(function(p){
+    return '<option value="'+p+'">'+esc(t(p))+"</option>";}).join("");
+  document.getElementById("tfPrio").value="medium";
+  var opts=customers.map(function(c){
+    return '<option value="'+esc(c.company)+'">'+esc(c.name)+" — "+esc(c.company)+"</option>";}).join("");
+  document.getElementById("ifCustomer").innerHTML=opts;
+  document.getElementById("tfCustomer").innerHTML=opts;
+}
+function dateInputVal(offset){
+  var d=dayOffset(offset);
+  function p(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function offsetFromInput(v){
+  var parts=v.split("-").map(Number);
+  var d=new Date(parts[0],parts[1]-1,parts[2]);d.setHours(0,0,0,0);
+  var today=new Date();today.setHours(0,0,0,0);
+  return Math.round((d-today)/86400000);
+}
+function bindForms(){
+  var cp=document.getElementById("custFormPanel"),ip=document.getElementById("invFormPanel");
+  document.getElementById("toggleCustForm").addEventListener("click",function(){cp.classList.toggle("open");});
+  document.getElementById("cancelCust").addEventListener("click",function(){cp.classList.remove("open");});
+  document.getElementById("toggleInvForm").addEventListener("click",function(){ip.classList.toggle("open");});
+  document.getElementById("cancelInv").addEventListener("click",function(){ip.classList.remove("open");});
+  document.getElementById("custSearch").addEventListener("input",renderCustomers);
+
+  document.getElementById("custForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    customers.unshift({id:nextCustId++,
+      name:document.getElementById("cfName").value.trim(),
+      company:document.getElementById("cfCompany").value.trim(),
+      phone:document.getElementById("cfPhone").value.trim(),
+      email:document.getElementById("cfEmail").value.trim(),
+      value:+document.getElementById("cfValue").value||0,
+      status:document.getElementById("cfStatus").value,last:0,follow:2});
+    e.target.reset();document.getElementById("cfValue").value=1000;
+    cp.classList.remove("open");custFilter="all";
+    fillSelects();renderCustomers();renderDashboard();toast(t("toastCustomer"));
+  });
+  document.getElementById("invForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    invoices.push({id:nextInvId++,
+      customer:document.getElementById("ifCustomer").value,
+      amount:+document.getElementById("ifAmount").value||0,
+      issued:0,due:offsetFromInput(document.getElementById("ifDue").value),
+      status:document.getElementById("ifStatus").value});
+    ip.classList.remove("open");invFilter="all";
+    renderInvoices();renderDashboard();toast(t("toastInvoice"));
+  });
+  document.getElementById("taskForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    tasks.push({id:nextTaskId++,
+      title:document.getElementById("tfTitle").value.trim(),
+      customer:document.getElementById("tfCustomer").value,
+      due:offsetFromInput(document.getElementById("tfDue").value),
+      prio:document.getElementById("tfPrio").value,done:false});
+    document.getElementById("tfTitle").value="";taskFilter="open";
+    renderTasks();renderDashboard();renderNav();toast(t("toastTask"));
+  });
+}
+
+/* ============ language ============ */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
+    el.textContent=t(el.getAttribute("data-i18n"));});
+  document.getElementById("toggleCustForm").textContent="+ "+t("addCustomer");
+  document.getElementById("toggleInvForm").textContent="+ "+t("createInvoice");
+  document.getElementById("custSearch").placeholder=t("searchPh");
+  document.getElementById("tfTitle").placeholder=t("taskTitlePh");
+  fillSelects();renderNav();renderDashboard();renderCustomers();
+  renderPipeline();renderInvoices();renderTasks();
+}
+document.getElementById("langSel").addEventListener("change",function(e){
+  lang=e.target.value;applyLang();
+});
+
+/* init */
+document.getElementById("ifDue").value=dateInputVal(14);
+document.getElementById("tfDue").value=dateInputVal(1);
+bindForms();
+applyLang();
+</script>
+</body>
+</html>
